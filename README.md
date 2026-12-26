@@ -4,7 +4,7 @@ Bu klasör Türkçe, İngilizce ve Rusça çalışan statik bir tanıtım sitesi
 
 ## Yayına alma
 
-`index.html`, `urunler.html`, `style.css`, `experience.css`, `about.css`, `urunler.css`, `fonts.css`, `etkilesim.css`, `assets/` ve `js/` öğelerini aynı dizin yapısıyla web sunucusuna yükleyin. Canlı sitede değişiklik yapılmadı. Mevcut alt sayfalara giden bağlantılar korunacaksa eski adreslerden aşağıdaki bölümlere yönlendirme tanımlanabilir.
+`index.html`, `urunler.html`, `cnc.html`, `cnc.css`, `style.css`, `experience.css`, `about.css`, `urunler.css`, `fonts.css`, `etkilesim.css`, `assets/` ve `js/` öğelerini aynı dizin yapısıyla web sunucusuna yükleyin. Canlı sitede değişiklik yapılmadı. Mevcut alt sayfalara giden bağlantılar korunacaksa eski adreslerden aşağıdaki bölümlere yönlendirme tanımlanabilir.
 
 | Önceki sayfa | Yeni bölüm |
 | --- | --- |
@@ -58,14 +58,20 @@ Bu klasör Türkçe, İngilizce ve Rusça çalışan statik bir tanıtım sitesi
 
 İçerik, fotoğraflar ve broşürler [SMSMED](https://www.smsmedikal.com.tr/index.html) sitesinden alındı. Sayfa geçişleri için [EDL](https://staging17.edl-inc.com/#chiropractic), menü hareketleri için [MBI](https://www.mbidirectmail.com/) referans alındı. Ürün sunumu için [Baykar AKINCI](https://baykartech.com/tr/neler-yapiyoruz/akinci) ve [KIZILELMA](https://baykartech.com/tr/neler-yapiyoruz/kizilelma) sayfaları incelendi. Three.js, Chakra Petch ve Manrope yerel olarak yüklenir. Lisans dosyaları kütüphane ve yazı tiplerinin yanında bulunur.
 ## Etkileşimler
-Üç tasarım örneği ayrı `onizleme` dalındaki `ornekler.html` sayfasında saklanıyor. DNA bölümünde fareyi modelin üzerinde tutun ve tekerleği kullanın. Modelden ayrıldığınızda parçalar birleşir. Parçaların konumları ve hareketi temsilidir.
+Üç tasarım örneği ayrı `onizleme` dalındaki `ornekler.html` sayfasında saklanıyor. DNA bölümünde imleci modelin üzerine getirin. Modelden ayrıldığınızda parçalar birleşir. Parçaların konumları ve hareketi temsilidir.
 
 Teknik servis için kullanılan [lehimleme fotoğrafı](https://www.pexels.com/photo/a-wire-being-soldered-on-the-motherboard-6755136/) Tima Miroshnichenko tarafından çekilmiştir. Konum haritası ve yol tarifi internet bağlantısı gerektirir. Tasarım araştırmasında [Taste Skill](https://github.com/leonxlnx/taste-skill) ve [Dribbble](https://dribbble.com/tags/website-template) incelendi.
 
 ## Parça görünümü ve CNC
 
-Ana sayfadaki altı üründe fareyi modelin üzerine götürün. Aşağı kaydırdığınızda parçalar tamamen ayrılır. Yukarı kaydırdığınızda veya işaretçiyi dışarı aldığınızda birleşir. Normal sayfa kaydırması ürün dışında kesintisiz çalışır. Yeşil elektronik kartlar örnek çizimlerdir. Modeller servis ve söküm talimatı olarak kullanılmamalıdır. Katalogda her ürünün bilgi oklarını **Detayları gizle** düğmesiyle kapatabilirsiniz.
+Ana sayfadaki altı üründe fareyi modelin üzerine götürün. Parçalar kendiliğinden ayrılır ve imleç dışarı çıktığında yeniden birleşir. Fare tekerleği sayfayı kaydırır. Yeşil elektronik kartlar örnek çizimlerdir. Modeller servis ve söküm talimatı olarak kullanılmamalıdır. Katalogda her ürünün bilgi oklarını **Detayları gizle** düğmesiyle kapatabilirsiniz.
 
 `#cnc` bölümünde döner kesicinin dairesel kanaldaki hareketi gösterilir. Ürünler ve CNC animasyonu aynı Three.js sahne altyapısını kullanır.
 
 Dijital asistan mesajın konusunu tarayıcı içinde belirler. **WhatsApp’a aktar** düğmesi konu ve mesaj metnini SMSMED’in WhatsApp sohbetinde taslak olarak açar. Gönderimi ziyaretçi tamamlar. Asistanın konu örnekleri ve hedef numara `js/chat.js` dosyasındadır.
+
+### CNC inceleme sayfası
+
+**CNC Çözümlerimiz** bölümünden [CNC inceleme sayfasına](cnc.html) geçebilirsiniz. Seçtiğiniz parçanın üç boyutlu modelini sürükleyerek veya yön tuşlarıyla döndürün. Ayrıntılara tıklayınca teknik resimdeki ölçü ve modeldeki konum vurgulanır. Parçalar, malzemeler, ölçüler ve çizimler örnektir. Üretim için kullanılamaz.
+
+Süreç başlıkları için Skydef Mühendislik’in [prototip](https://www.skydef.com.tr/hizmetlerimiz/prototip-calismalari/), [hassas imalat](https://www.skydef.com.tr/hizmetlerimiz/hassas-talasli-imalat/), [kalıp](https://www.skydef.com.tr/hizmetlerimiz/kalip-uretimi/), [fikstür](https://www.skydef.com.tr/hizmetlerimiz/motor-montaj-fiksturleri/) ve [ölçüm](https://www.skydef.com.tr/hizmetlerimiz/3d-olcum-hizmeti/) sayfaları incelendi.

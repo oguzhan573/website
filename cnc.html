@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#040b21">
+  <link rel="icon" href="assets/icon.svg">
+  <title>CNC Çözümlerimiz | SMSMED Medikal</title>
+  <link rel="stylesheet" href="fonts.css">
+  <link rel="stylesheet" href="etkilesim.css">
+  <link rel="stylesheet" href="cnc.css">
+  <script defer src="assets/lib/three.min.js"></script>
+  <script defer src="js/studio.js"></script>
+  <script defer src="js/precision.js"></script>
+  <script defer src="js/machining.js"></script>
+  <script defer src="js/chat.js"></script>
+</head>
+<body id="machining">
+  <nav class="top">
+    <a href="index.html#anasayfa"><img src="assets/brand.svg" alt="SMSMED"></a>
+    <a href="index.html#cnc" data-t="back">← Ana sayfa</a>
+    <a href="#surec" data-t="processLink">Üretim süreci</a>
+    <a href="index.html#iletisim" data-t="contact">İletişim ↗</a>
+  </nav>
+  <main>
+    <h1 data-t="title">CNC Çözümlerimiz</h1>
+    <p class="introText" data-t="intro"></p>
+    <div id="parts" role="group"></div>
+    <section id="inspection" aria-labelledby="partName">
+      <div class="titleLine">
+        <h2 id="partName" aria-live="polite"></h2>
+        <span id="material"></span>
+      </div>
+      <div class="pair">
+        <div class="model">
+          <div class="caption"><b data-t="model"></b><span>360°</span></div>
+          <div id="area">
+            <canvas tabindex="0"></canvas>
+            <div id="pin" hidden></div>
+            <p id="fallback" hidden data-t="fallback"></p>
+          </div>
+          <div class="tools">
+            <button id="spin" type="button"></button>
+            <button id="minus" type="button">−</button>
+            <button id="plus" type="button">+</button>
+            <button id="reset" type="button">↺</button>
+          </div>
+          <small data-t="gesture"></small>
+        </div>
+        <div class="drawing">
+          <div class="caption"><b data-t="drawing"></b><span id="drawingNo"></span></div>
+          <div id="blueprint"></div>
+          <div class="titleBlock"><span data-t="units"></span><span data-t="sample"></span></div>
+        </div>
+      </div>
+      <p class="warning" data-t="warning"></p>
+      <div id="features" role="group"></div>
+      <p id="description" aria-live="polite"></p>
+    </section>
+    <section id="surec">
+      <div><small data-t="overview"></small><h2 data-t="process"></h2><a class="talk" href="index.html#iletisim" data-t="ask"></a></div>
+      <div id="steps"></div>
+    </section>
+  </main>
+  <footer><a href="#machining">SMSMED ↑</a><a href="mailto:info@smsmedikal.com.tr">info@smsmedikal.com.tr</a></footer>
+</body>
+</html>
