@@ -36,7 +36,9 @@
     $('#categories').insertAdjacentHTML('beforeend',`<a href="#${group.slug}"><span></span><small></small></a>`);
   }
   $('#categories').insertAdjacentHTML('beforeend',`<button data-catalog="-1"><span data-i="catalog"></span>${icon('layers')}</button>`);
-  copy.hoverParts=['Fare tekerleğiyle ↓ parçaları ayırın, ↑ yeniden birleştirin.','Scroll down over the model to separate the parts. Scroll up to reassemble.','Прокрутите вниз над моделью для разборки, вверх для сборки.'];
+  copy.hoverParts=['İmleci ürünün dışına taşıdığınızda parçalar birleşir.','Move the pointer away to reassemble the product.','Уберите указатель, чтобы собрать изделие.'];
+  copy.cncInspect=['CNC çözümlerini incele','Explore CNC solutions','Подробнее о ЧПУ'];
+  copy.cncNote=['Temsili işleme animasyonu','Illustrative machining animation','Схема обработки'];
   copy.boardNote=['Yeşil kontrol kartı temsilidir.','The green control board is illustrative.','Зелёная плата показана условно.'];
   copy.boards=['Elektronik kart onarımı ve yazılım desteği','Circuit board repair and software support','Ремонт плат и поддержка ПО'];
   copy.route=['Yol tarifi al','Get directions','Проложить маршрут'];

@@ -281,18 +281,13 @@
     const button=figure.querySelector('button');
     const over=e=>{
       if(e.pointerType==='touch'||view.index!==-1||e.buttons||Math.abs(smsJourney.position()-i-2)>.17)return;
-      if(hover!==i){hover=i;target=.86;schedule()}
+      if(hover!==i){hover=i;target=1;schedule()}
     };
     button.addEventListener('pointerenter',over);button.addEventListener('pointermove',over);
     button.addEventListener('pointerleave',leave);
     button.addEventListener('pointerdown',leave);
-    button.addEventListener('wheel',e=>{
-      if(hover!==i||view.index!==-1||!e.deltaY||e.ctrlKey||Math.abs(smsJourney.position()-i-2)>.17)return;
-      const step=Math.sign(e.deltaY)*Math.min(1,Math.max(.14,Math.abs(e.deltaY)*(e.deltaMode?.07:.006)));
-      const next=Math.max(0,Math.min(1,target+step));
-      if(next===target)return;
-      e.preventDefault();target=next;schedule();
-    },{passive:false});
+    button.addEventListener('pointercancel',leave);
+    button.addEventListener('pointerup',over);
   });
   addEventListener('blur',leave);
   function annotate(obj,cam){
