@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SMSMED · Tasarım örnekleri</title>
+<link href="fonts.css" rel="stylesheet"><style>
+*{box-sizing:border-box}body{margin:0;height:100dvh;display:flex;flex-direction:column;background:#e6ebec;color:#0e2431;font:600 14px Manrope,sans-serif}
+header,nav{display:flex;align-items:center;gap:10px}header{padding:11px 2vw;flex-wrap:wrap;gap:12px 2vw;justify-content:space-between;border-bottom:1px solid #152a3638}
+b{font-weight:800;letter-spacing:.1em}a,select,button{font:inherit;border:0;background:transparent;color:inherit;cursor:pointer;padding:9px 11px;border-radius:4px;text-decoration:none}
+button[aria-pressed=true]{background:#112632;color:white}button:hover,a:hover{box-shadow:inset 0 0 0 1px #11263244}
+select{border:1px solid #182a333a}iframe{width:100%;flex:1;border:0}
+button:before{display:inline-block;content:"";width:9px;height:9px;background:var(--color);border-radius:50%;margin-right:7px}
+@media(max-width:920px){header{font-size:12px;justify-content:center;gap:6px;padding:6px}b{display:none}nav{gap:2px}button,select,a{padding:6px 8px}}
+</style></head>
+<body><header><b>SMSMED</b><nav aria-label="Tasarım">
+<button style="--color:#87bfcc" data-theme="atlas">Atlas</button>
+<button style="--color:#dea871" data-theme="grafit">Grafit</button>
+<button style="--color:#5386e7" data-theme="meridyen">Meridyen</button>
+</nav><nav><select aria-label="Örnek bölüm">
+<option value="index.html#ameliyat-masalari">Ameliyat masaları</option>
+<option value="index.html#anestezi-cihazlari">Anestezi cihazları</option>
+<option value="urunler.html?grup=ameliyat-masalari#liste">Fotoğraf ve 3D</option>
+<option value="urunler.html?grup=yedek-parcalar#liste">Yedek parçalar</option>
+<option value="index.html#teknik-servis">Teknik servis</option>
+<option value="index.html#iletisim">İletişim</option>
+<option value="index.html#anasayfa">Ana sayfa</option>
+</select><a target="_blank" rel="noopener">Tam sayfa ↗</a></nav></header>
+<iframe title="SMSMED önizleme"></iframe>
+<script>
+let theme='atlas';
+const select=document.querySelector('select'),frame=document.querySelector('iframe'),link=document.querySelector('a');
+function show(){
+ const url=new URL(select.value,location.href);
+ url.searchParams.set('tasarim',theme);
+ frame.src=link.href=url.href;
+ for(const button of document.querySelectorAll('button'))button.setAttribute('aria-pressed',String(theme===button.dataset.theme));
+}
+for(const button of document.querySelectorAll('button'))button.onclick=()=>{theme=button.dataset.theme;show()};
+select.onchange=show;show();
+</script></body></html>
