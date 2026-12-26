@@ -270,17 +270,9 @@
     });
     warm(0);
   }
-  const notes=[
-   [['Sırt minderi','Backrest pad','Подушка спинки'],['Yükseklik kolonu','Lift column','Колонна']],
-   [['Vaporizatör','Vaporiser','Испаритель'],['CO₂ absorberi','CO₂ absorber','Абсорбер CO₂']],
-   [['Mafsallı kol','Jointed arm','Шарнирный рычаг'],['LED başlık','LED head','Светильник LED']],
-   [['Sırt minderi','Backrest','Спинка'],['Yükseltme kolonu','Lift column','Колонна']],
-   [['Röntgen tablası','X-ray tabletop','Столешница'],['Makaslı mekanizma','Scissor lift','Подъёмник']],
-   [['Tuş takımı','Keypad','Клавиатура'],['Spiral kablo','Coiled lead','Витой кабель']]
-  ];
   const callouts=document.createElement('div');
   callouts.className='partNames';callouts.hidden=true;
-  callouts.innerHTML='<svg><defs><marker id="tip" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path fill="#9bdfed" d="M0 0L6 3L0 6Z"/></marker></defs>'+notes[0].map(()=>'<polyline marker-end="url(#tip)"/><circle r="3"/>').join('')+'</svg><span></span><span></span>';
+  callouts.innerHTML='<svg><defs><marker id="tip" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path fill="#9bdfed" d="M0 0L6 3L0 6Z"/></marker></defs>'+Array.from({length:4},()=>'<polyline marker-end="url(#tip)"/><circle r="3"/>').join('')+'</svg>'+'<span></span>'.repeat(4);
   document.body.append(callouts);
   let hover=-1,amount=0,target=0,prior=-1;
   const names=callouts.querySelectorAll('span'),dots=callouts.querySelectorAll('circle'),wires=callouts.querySelectorAll('polyline');
@@ -289,14 +281,14 @@
     const button=figure.querySelector('button');
     const over=e=>{
       if(e.pointerType==='touch'||view.index!==-1||e.buttons||Math.abs(smsJourney.position()-i-2)>.17)return;
-      if(hover!==i){hover=i;target=.36;schedule()}
+      if(hover!==i){hover=i;target=.86;schedule()}
     };
     button.addEventListener('pointerenter',over);button.addEventListener('pointermove',over);
     button.addEventListener('pointerleave',leave);
     button.addEventListener('pointerdown',leave);
     button.addEventListener('wheel',e=>{
       if(hover!==i||view.index!==-1||!e.deltaY||e.ctrlKey||Math.abs(smsJourney.position()-i-2)>.17)return;
-      const step=Math.sign(e.deltaY)*Math.min(1,Math.max(.06,Math.abs(e.deltaY)*(e.deltaMode?.07:.006)));
+      const step=Math.sign(e.deltaY)*Math.min(1,Math.max(.14,Math.abs(e.deltaY)*(e.deltaMode?.07:.006)));
       const next=Math.max(0,Math.min(1,target+step));
       if(next===target)return;
       e.preventDefault();target=next;schedule();
@@ -308,21 +300,36 @@
     if(id!==prior||view.index!==-1)return;
     const box=figures[id].getBoundingClientRect(),lang=['tr','en','ru'].indexOf(document.documentElement.lang);
     callouts.hidden=false;
-    const margin=Math.max(6,width*.012);
+    const margin=Math.max(2,box.width*.01);
+    const entries=smsParts[meta.index].map(([,p,title],j)=>({
+      title,point:meta.points[j].clone().add(meta.targets[j].position).project(cam)
+    }));
+    // Keep each pair in left-to-right order, even after rotating the model.
+    for(const j of [0,2])if(entries[j].point.x>entries[j+1].point.x)
+      [entries[j],entries[j+1]]=[entries[j+1],entries[j]];
+    const hint=figures[id].querySelector('.board-note');
+    if(hint)hint.hidden=!meta.board?.visible||meta.explode<.4;
     names.forEach((label,j)=>{
-      const q=meta.points[j].clone().add(meta.targets[j].position).project(cam);
-      const x=(1+q.x)*width/2,y=(1-q.y)*height/2;
-      const str=notes[id][j][lang]||notes[id][j][0];if(label.textContent!==str)label.textContent=str;
-      const lx=j?box.right-label.offsetWidth-margin:box.left+margin;
-      const ly=j?box.bottom-label.offsetHeight-16:box.top+6;
+      const entry=entries[j];
+      for(const el of [label,wires[j],dots[j]])el.style.display=entry?'':'none';
+      if(!entry)return;
+      const q=entry.point,x=(1+q.x)*width/2,y=(1-q.y)*height/2;
+      const str=entry.title.split('|')[lang]||entry.title.split('|')[0];
+      if(label.textContent!==str)label.textContent=str;
+      const right=j%2;
+      const lx=right?box.right-label.offsetWidth-margin:box.left+margin;
+      const ly=j>=2?box.bottom-label.offsetHeight-(width<=710?18:6):box.top+3;
       label.style.transform='translate('+lx+'px,'+ly+'px)';
-      const a=lx+label.offsetWidth/2,b=ly+(j?0:label.offsetHeight),k=b+.32*(y-b);
+      const detour=meta.explode>.43&&j===3&&id===0;
+      const a=detour?lx+label.offsetWidth-3:lx+label.offsetWidth/2;
+      const b=ly+(j>=2?0:label.offsetHeight),k=b+(detour?.88:.32)*(y-b);
       const length=Math.max(1,Math.hypot(x-a,y-k));
       wires[j].setAttribute('points',[a,b,a,k,x-6*(x-a)/length,y-6*(y-k)/length].join(' '));
       dots[j].setAttribute('cx',x);dots[j].setAttribute('cy',y);
     });
   }
-  const drawProduct=smsStudio(renderer);
+  let drawProduct=smsStudio(renderer),mill;
+  const machine=document.querySelector('#mill');
   function layer(rear){
     for(const obj of productModels.values()){
       if(obj.visible&&obj.scale.x>.1&&(obj.position.z<0)===rear){
@@ -387,12 +394,12 @@
       const z=Math.cos(angle)*Math.max(width,height)*.64;
       obj.position.set(Math.sin(angle)*radius,y,z);
       obj.userData.brightness=(1-rear*.56)*fade*presence;
-      const drift=a.manual?0:1;
+      const drift=a.manual?0:1-obj.userData.explode;
       obj.rotation.set(elevation+a.pitch+pitch*drift*(.48*Math.sin(t*.43)-cursor.y*1.16)+rear*.2,
         a.yaw+yaw*drift*(.52*Math.sin(t*.62)+cursor.x*1.18)+rel*1.05,0);
       const maxWidth=box.width*.97,maxHeight=box.height*(mobile ? .8 : .94);
       const scale=Math.min(maxWidth/w,maxHeight/h);
-      obj.scale.setScalar(scale*size*(.9-.22*obj.userData.explode));
+      obj.scale.setScalar(scale*size*(.88-[.29,.27,.32,.22,.23,.36][focus]*obj.userData.explode));
     }
   }
   let width, height, frame=0, last=0, t=0, dirty=true;
@@ -411,6 +418,7 @@
 
   function draw(stamp) {
     frame=0;
+    if(gl.isContextLost()||document.hidden)return;
     if (dirty) resize();
     const stopped=paused();
     const delta=Math.min((stamp-last)/1000,.05);
@@ -447,6 +455,15 @@
     renderer.clear();
     if(!window.smsTheme)renderer.render(space,camera);
     layer(true);renderer.clearDepth();renderer.render(scene,camera);layer(false);
+    if(machine&&view.index===-1){
+      const r=machine.getBoundingClientRect();
+      if(r.bottom>0&&r.top<height&&r.width>0){
+        mill??=smsMill();
+        mill.userData.feed(t);
+        drawProduct(mill,width,height,Math.min(r.width*.397,r.height*.42),.43+.075*Math.sin(t*.46),.38,
+          r.left+r.width/2-width/2,height/2-r.top-r.height/2);
+      }
+    }
     if(badge.visible || corner.visible){renderer.clearDepth();renderer.render(foreground,camera)}
     if(!document.body.classList.contains('ready'))document.body.classList.add('ready');
     if(!stopped) schedule();
@@ -457,7 +474,20 @@
   addEventListener('scroll',schedule,{passive:true});
   addEventListener('motionchange',schedule);
   document.fonts.ready.then(schedule);
-  canvas.addEventListener('webglcontextlost',()=>document.body.classList.remove('ready'));
-  canvas.addEventListener('webglcontextrestored',()=>{dirty=true;schedule()});
+  function resume(){
+    cancelAnimationFrame(frame);frame=0;dirty=true;amount=0;leave();
+    for(const a of view.angles)Object.assign(a,{yaw:0,pitch:0,manual:false});
+  }
+  addEventListener('pageshow',resume);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)resume()});
+  canvas.addEventListener('webglcontextlost',e=>{
+    e.preventDefault();document.body.classList.remove('ready');callouts.hidden=true;
+  });
+  canvas.addEventListener('webglcontextrestored',()=>{
+    drawProduct=smsStudio(renderer);
+    for(const obj of productModels.values())delete obj.userData.light;
+    if(mill)delete mill.userData.light;
+    resume();
+  });
   schedule();
 })();

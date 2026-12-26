@@ -29,11 +29,12 @@ for(const m of [rubber,welt,black,pad]){
  };
 }
 const blue=make(0x314aa2,.1,.39);
-let batches;
+let batches,section;
 function add(m,g,x=0,y=0,z=0,rotation){
  if(rotation)g.applyQuaternion(rotation);
  g.translate(x,y,z);
  if(!batches.has(m))batches.set(m,[]);
+ g.userData.section=section;
  batches.get(m).push(g);
 }
 const box=(m,x,y,z,w,h,d,b=0,rz=0)=>add(m,b?new RoundedBoxGeometry(w,h,d,3,b):new T.BoxGeometry(w,h,d),x,y,z,new T.Quaternion().setFromAxisAngle(V(0,0,1),rz));
@@ -181,7 +182,7 @@ function table(){
    for(const x of [-508,508])Y(trim,x,123,124,s*164,5);
    for(const x of [359,524])for(const y of [29,103])screw(x,y,s*339,s,4);
  }
- // Brushed lift sleeves, seams, bellows.
+ section='column';// Brushed lift sleeves, seams, bellows.
  box(plinth,5,198,0,365,141,336,8);box(trim,5,250,0,366,9,337,3);
  box(steel,5,365,0,375,247,349,11);
  box(trim,5,486,0,381,6,352,2);box(polished,5,491,0,382,6,353,2);
@@ -215,7 +216,7 @@ function table(){
    for(const x of [-156,165])for(const y of [259,475])screw(x,y,s*175,s,4);
  }
  for(const list of batches.values())for(const g of list)g.translate(115,0,0);
- const frame=[[-253,640],[-216,592],[-183,580],[225,580],[265,631],[247,688],[-249,688]];
+ section='frame';const frame=[[-253,640],[-216,592],[-183,580],[225,580],[265,631],[247,688],[-249,688]];
  shape(steel,frame,-192,384,8);
  for(const s of signs){
    box(trim,0,642,s*193,234,67,9,4);
@@ -225,11 +226,12 @@ function table(){
  }
  // Individual pads with rounded shoulders, perimeter piping and independent steel runners.
  function deck(x,len,w,z){
+   section='deck';
    box(dark,x,709,z,len-9,25,w-10,5);
-   box(welt,x,725,z,len-3,10,w-5,4);
+   section='pad';box(welt,x,725,z,len-3,10,w-5,4);
    box(pad,x,752,z,len,53,w,12);
    for(const s of signs){
-     const q=z+s*(w/2+11);
+     section='rails';const q=z+s*(w/2+11);
      box(polished,x,707,q,len-35,27,10,2);
      for(const k of signs){
        const xx=x+k*(len/2-52);
@@ -241,13 +243,14 @@ function table(){
  deck(-1129,310,548,0);deck(-650,625,533,0);deck(-62,530,530,0);
  for(const s of signs){
    deck(571,710,255,137*s);
-   box(steel,-595,679,188*s,1077,23,44,5);
+   section='frame';box(steel,-595,679,188*s,1077,23,44,5);
    box(steel,367,675,161*s,612,33,49,5,.042);
    for(const x of [-969,-333,211]){
      Z(dark,x,690,214*s,255*s,24);
      Z(silver,x,690,255*s,271*s,18);
      screw(x,690,s*271,s,8);
    }
+   section=s>0?'near':'far';
    for(const x of [-588,155]){
      mount(x,708,309*s,s);support(x,708,322*s,s);
    }
@@ -261,10 +264,10 @@ function table(){
    Y(polished,839,659,699,s*233,4);
    Y(black,839,631,659,s*233,8,6);
  }
- hook(-877,710,-315);mount(-877,710,-311,-1);
+ section='pole';hook(-877,710,-315);mount(-877,710,-311,-1);
  mount(-1000,710,-307,-1);
  tube(polished,[[-1000,519,-310],[-1000,1012,-310],[-999,1120,-297],[-999,1146,-249],[-999,1247,266],[-999,1265,308],[-999,1290,340]],9,88);
- // Handset and spiral lead.
+ section='remote';// Handset and spiral lead.
  box(steel,-445,705,296,83,24,64,6);
  box(paint,-445,639,343,78,171,36,11);
  box(trim,-445,645,363,62,143,6,3);
@@ -284,7 +287,7 @@ function table(){
 }
 function handset(){
  box(paint,0,0,0,374,123,42,17);
- box(trim,0,0,20,344,111,6,3);box(lead,0,0,23,340,106,4,2);
+ section='keys';box(trim,0,0,20,344,111,6,3);box(lead,0,0,23,340,106,4,2);
  // UVs on the raised buttons and fascia share the original SMSMED markings.
  if(typeof document!=='undefined'){
  const map=new T.TextureLoader().load(smsSurfaces[5],()=>window.dispatchEvent(new Event('motionchange')));
@@ -304,7 +307,7 @@ function handset(){
  print(new T.SphereGeometry(14,32,14).scale(1,1,.13),-109,-24,25.4);
  }
  Z(red,-109,29,25,26,3);
- const path=new T.CatmullRomCurve3([[-181,0,0],[-219,-24,0],[-149,-86,-9],[-6,-85,-18],[35,-18,-28]].map(q=>V(...q)));
+ section='cord';const path=new T.CatmullRomCurve3([[-181,0,0],[-219,-24,0],[-149,-86,-9],[-6,-85,-18],[35,-18,-28]].map(q=>V(...q)));
  const pts=[];
  for(let i=0;i<=400;i++){
    const v=path.getPointAt(i/400),t=path.getTangentAt(i/400),a=tau*i*34/400;
@@ -441,7 +444,7 @@ const designs={
 window.smsPrecision=function(i){
  if(!designs[i])return null;
  const [build,heading,elevation,points]=designs[i];
- batches=new Map();build();
+ batches=new Map();section='base';build();
  const root=new T.Group();
  for(const [m,geos] of batches){
    for(const [group,parts] of smsPack(geos)){

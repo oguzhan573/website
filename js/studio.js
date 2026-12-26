@@ -1,12 +1,156 @@
+// Anchors in model coordinates (+Y up). One definition drives both viewers.
+window.smsParts={
+  0:[
+    ['pole',[-999,1240,222],'Paslanmaz çelik çubuk|Stainless steel rod|Стальная стойка'],
+    ['pad',[-650,776,93],'Dikişsiz poliüretan minder|Seamless polyurethane pad|Бесшовный ПУ матрас'],
+    ['remote',[-445,639,366],'Kontrol kumandası|Hand control|Пульт управления'],
+    ['rails',[571,707,275],'Paslanmaz çelik yan ray|Stainless steel side rail|Стальная рейка']
+  ],
+  5:[
+    ['flow',[-8,206,53],'Akış ölçer|Flowmeter|Расходомер'],
+    ['screen',[182,400,70],'Kontrol ekranı|Control display|Дисплей управления'],
+    ['absorber',[-195,-266,180],'CO₂ absorberi|CO₂ absorber|Абсорбер CO₂'],
+    ['vapor',[111,219,-18],'Vaporizatör|Vaporiser|Испаритель']
+  ],
+  8:[
+    ['arm',[-205,71,-143],'Mafsallı kol|Jointed arm|Шарнирный рычаг'],
+    ['base',[7,143,-178],'Tavan bağlantısı|Ceiling mount|Крепление'],
+    ['handle',[235,-55,182],'Kontrol paneli|Control panel|Панель управления'],
+    ['led',[246,-118,98],'LED modülü|LED module|Светодиоды']
+  ],
+  13:[
+    ['foot',[-443,20,0],'Ayak minderi|Foot cushion|Подушка для ног'],
+    ['back',[388,262,0],'Sırt minderi|Backrest|Спинка'],
+    ['rails',[0,-52,323],'Paslanmaz çelik yan ray|Stainless steel side rail|Стальная рейка'],
+    ['column',[0,-390,187],'Yükseltme kolonu|Lift column|Колонна']
+  ],
+  15:[
+    ['top',[-384,7,118],'Röntgen tablası|X-ray tabletop|Столешница'],
+    ['scissors',[0,-319,308],'Makaslı mekanizma|Scissor lift|Подъёмник'],
+    ['wheels',[-493,-653,257],'Tekerlek|Castor|Колесо'],
+    ['pedal',[526,-568,0],'Ayak pedalı|Foot pedal|Педаль']
+  ],
+  22:[
+    ['keys',[-78,24,28],'Kontrol tuşları|Control keys|Клавиши'],
+    ['keys',[132,0,24],'Ön panel|Faceplate|Лицевая панель'],
+    ['cord',[-105,-91,-10],'Spiral kablo|Coiled cable|Витой кабель'],
+    ['base',[145,46,18],'Kumanda gövdesi|Handset housing|Корпус пульта']
+  ]
+};
+(()=>{
+ const T=window.THREE;
+ if(!T)return;
+// Two fixed points on each smaller accessory, in the same coordinate system.
+const lock='Sıkma düğmesi|Locking knob|Фиксатор',join='Bağlantı ucu|Connector|Штуцер',bag='Balon gövdesi|Bag body|Мешок';
+const accessories={
+  16:[[209,0,0],'Çerçeve kolu|Frame arm|Рама',[0,-331,41],lock],
+  17:[[-62,77,81],'Baş minderi|Head cushion|Подушка',[0,-198,65],lock],
+  19:[[-86,43,33],'Diz minderi|Knee pad|Подушка колена',[149,-180,39],lock],
+  26:[[-54,44,40],'2 × 5 tuş takımı|2 × 5 keypad|Клавиши 2 × 5',[205,0,12],'Kablo çıkışı|Cable outlet|Вывод кабеля'],
+  29:[[-80,122,44],'Üst minder|Upper pad|Верхняя подушка',[0,-198,65],lock],
+  36:[[-65,13,89],'Destek minderi|Support pad|Подушка опоры',[0,-198,65],lock],
+  42:[[-31,60,104],join,[0,-88,65],'Absorber haznesi|Absorber chamber|Камера абсорбера'],
+  43:[[0,155,22],join,[20,-32,77],bag],
+  44:[[0,35,-127],join,[-40,-99,0],'Maske kenarı|Mask rim|Ободок маски'],
+  45:[[-39,141,37],'Artı kutup|Positive terminal|Плюсовая клемма',[100,-20,59],'Batarya gövdesi|Battery case|Корпус аккумулятора'],
+  46:[[-106,24,-89],'Sensör gövdesi|Sensor body|Корпус датчика',[177,-44,0],join],
+  47:[[-245,-142,45],'Askı bağlantısı|Hanger joint|Шарнир',[0,-353,45],lock],
+  51:[[0,62,110],'Ayar düğmesi|Control dial|Регулятор',[0,-103,139],'Alt gövde|Lower housing|Нижний корпус'],
+  52:[[-29,117,-13],'Devre hortumu|Circuit hose|Шланг',[-76,-74,24],bag],
+  53:[[-89,105,0],'Conta|Seal|Уплотнение',[0,-106,13],'Izgara|Grid|Решётка'],
+  54:[[-20,-33,13],'Esnek hortum|Flexible hose|Гибкая трубка',[35,-233,12],join],
+  55:[[0,54,52],'T bağlantı|T-piece|Тройник',[0,-121,9],'Y bağlantı|Y-piece|Тройник Y'],
+  56:[[-175,-50,28],'Sap|Handle|Рукоятка',[80,-130,31],'Bıçak|Blade|Клинок'],
+  57:[[-15,91,45],'Üst hazne|Upper chamber|Верхняя камера',[55,-58,122],join],
+  58:[[-72,87,-17],join,[0,-60,57],'Su haznesi|Water chamber|Влагосборник'],
+  59:[[-45,76,69],bag,[132,-94,12],join]
+};
+for(const [id,r] of [[18,52],[35,68]])accessories[id]=[[-r,r*.47,0],'Baş minderi|Head cushion|Подушка',[r*.58,r*.35,0],'İç halka|Inner ring|Внутренний ободок'];
+for(const [id,w] of [[32,107],[34,194]])accessories[id]=[[0,80,8],'Kemer|Strap|Ремень',[w-21,-44,25],'Toka|Buckle|Пряжка'];
+for(const [id,[p,a,q,b]] of Object.entries(accessories))smsParts[id]=[['',p,a],['',q,b]];
+ const V=(...p)=>new T.Vector3(...p);
+ // Offsets in the front view, not random offsets per triangle or per material.
+ const layout={
+   0:{base:[-.13,-.42],column:[0,-.1],frame:[0,.04],deck:[0,.21],pad:[0,.64],rails:[.24,-.11,.25],near:[.49,.19,.28],far:[-.38,.31,-.28],pole:[-.35,.23],remote:[-.73,-.29,.24],pcb:[1.05,-.63]},
+   5:{base:[0,-.32],frame:[0,.01],drawers:[.62,-.25],tray:[.46,.01,.25],screen:[.23,.39],flow:[-.7,.32],vapor:[.93,.2],absorber:[-.52,-.13],pcb:[-1.06,-.02]},
+   8:{base:[.33,.36],arm:[-.19,.25],joint:[-.32,.07],head:[.06,.07],led:[.36,-.52],handle:[-.39,-.59,.19],pcb:[-.94,-.68]},
+   13:{base:[0,-.35],column:[.03,-.08],seat:[0,.39],foot:[-.51,.35],back:[.33,.3],deck:[-.18,.13],rails:[-.56,-.03,.21],pcb:[.93,-.48]},
+   15:{top:[0,.51],deck:[0,.21],frame:[0,-.24],wheels:[0,-.52],scissors:[0,0],piston:[.29,.04],pedal:[.52,-.03]},
+   22:{base:[.56,-.43],keys:[-.13,.87,.11],cord:[-.59,-.78],pcb:[-.78,.15]}
+ };
+ // Illustrative electronics, not a reverse-engineered service diagram.
+ function electronics(){
+   const group=new T.Group(),batches=new Map();
+   function put(color,x,y,z,w,h,d,cylinder=false){
+     const g=cylinder?new T.CylinderGeometry(w,w,d,20).rotateX(Math.PI/2):new T.BoxGeometry(w,h,d);
+     if(!batches.has(color))batches.set(color,[]);
+     batches.get(color).push(g.translate(x,y,z));
+   }
+   const gold=0xd6a04d,tin=0xa4b1ba,black=0x171c23;
+   put(0x05765c,0,0,0,.68,.407,.024);
+   for(const x of [-.31,.31])for(const y of [-.17,.17]){
+     put(gold,x,y,.014,.018,0,.005,true);put(black,x,y,.017,.011,0,.004,true);
+   }
+   for(let j=0;j<14;j++){
+     const x=-.24+j*.035;
+     put(0x76b077,x,0,.013,.004,.29,.002);
+     put(tin,x,.162,.028,.018,.043,.028);
+     put(gold,x,-.178,.013,.02,.05,.003);
+   }
+   for(const [x,y] of [[-.154,.04],[.038,.04],[.038,-.09]]){
+     put(black,x,y,.037,.125,.085,.044);
+     for(let j=-3;j<=3;j++)for(const s of [-1,1])put(tin,x+.016*j,y+.048*s,.023,.009,.022,.018);
+   }
+   for(let i=0;i<4;i++){
+     const x=.175+.087*(i%2),y=.074-.098*Math.floor(i/2);
+     put(0x163357,x,y,.065,.037,0,.102,true);put(tin,x,y,.118,.031,0,.004,true);
+     put(0xe1ebdc,-.267+i*.056,-.091,.034,.041,.076,.041);
+   }
+   put(0x1987b5,.217,-.109,.05,.165,.055,.078);
+   for(let j=0;j<4;j++)put(tin,.153+j*.042,-.109,.092,.013,0,.007,true);
+   for(const [color,parts] of batches){
+     const mat=new T.MeshStandardMaterial({color,roughness:.36,metalness:color===gold||color===tin?.72:.13});
+     mat.userData.local=true;
+     const mesh=new T.Mesh(T.mergeGeometries(parts),mat);
+     group.add(mesh);
+   }
+   return group;
+ }
+ window.smsConfigure=(root,index,c,scale)=>{
+   const data=root.userData, specs=smsParts[index];
+   if(!specs)return;
+   data.points=specs.map(([,p])=>V(...p).sub(c).multiplyScalar(scale));
+   if(!window.smsSeparating||!layout[index])return;
+   const q=new T.Quaternion().setFromAxisAngle(V(0,1,0),-data.heading);
+   const shifts=layout[index],byPart=new Map();
+   for(const mesh of root.children){
+     const name=mesh.userData.piece;
+     byPart.set(name,mesh);
+     mesh.userData.shift=V(...(shifts[name]||[0,0])).applyQuaternion(q);
+   }
+   data.targets=specs.map(([name])=>byPart.get(name));
+   if(shifts.pcb){
+     const board=electronics();
+     board.visible=false;root.add(board);
+     board.rotation.set(-.13,-data.heading+.14,-.07,'YXZ');
+     const dest=V(...shifts.pcb,.35).applyQuaternion(q);
+     data.board=board;
+     data.moveBoard=a=>{
+       const f=Math.max(0,Math.min(1,(a-.12)/.77));
+       board.visible=f>0;
+       board.position.copy(dest).multiplyScalar(f);
+       board.scale.setScalar(f*(index===22?1.17:1));
+     };
+   }
+ };
+})();
 // Keep the original mechanical parts intact. Only the six orbital assemblies need
 // extra batches for the exploded view. Materials and assembly geometry stay shared.
 window.smsPack=function(parts){
  if(!window.smsSeparating)return [[0,parts]];
  const group=new Map();
  for(const g of parts){
-   g.computeBoundingBox();
-   const c=g.boundingBox.getCenter(new THREE.Vector3()),unit=window.smsSeparating;
-   const cell=[c.x,c.y,c.z].map((x,j)=>Math.round(x/(unit===67&&j===2?9:unit))).join(',');
+   const cell=g.userData.section||'base';
    if(!group.has(cell))group.set(cell,[]);
    group.get(cell).push(g);
  }
@@ -42,33 +186,15 @@ window.smsFinishModel=function(root,index,heading,elevation,pins){
  }
  const bounds=oriented.getSize(p);
  root.userData={index,heading,elevation,points,w:bounds.x*1.07,h:bounds.y*1.05,diameter:2*Math.sqrt(radius2),yaw:.22,pitch:.115};
- if(window.smsSeparating){
-   // Collapse spatial bins into a few broad assemblies, leaving a stable pivot.
-   const cells=new Map();
-   for(const m of root.children){
-     const key=m.userData.piece;
-     if(!cells.has(key))cells.set(key,new T.Box3());
-     m.geometry.computeBoundingBox();cells.get(key).union(m.geometry.boundingBox);
-   }
-   const nearest=points.map(()=>Infinity),targets=[];
-   for(const m of root.children){
-     const p=cells.get(m.userData.piece).getCenter(new T.Vector3());
-     const axis=v=>Math.abs(v)<.12?0:Math.sign(v)*(.22+Math.abs(v)*.32);
-     m.userData.shift=new T.Vector3(axis(p.x/size.x),axis(p.y/size.y),axis(p.z/size.z));
-     points.forEach((point,j)=>{
-       const d=m.geometry.boundingBox.distanceToPoint(point)+p.distanceTo(point)*.1;
-       if(d<nearest[j]){nearest[j]=d;targets[j]=m}
-     });
-   }
-   root.userData.targets=targets;
- }
+ smsConfigure(root,index,c,scale);
  return root;
 };
 window.smsReleaseModel=function(root){
- for(const m of root.children){
+ root.traverse(m=>{
+  if(!m.isMesh)return;
   m.geometry.dispose();
   if(m.material.userData.local){m.material.map?.dispose();m.material.dispose()}
- }
+ });
  root.userData.light?.shadow.dispose();
 };
 window.smsStudio=function(renderer){
@@ -117,6 +243,7 @@ key.shadow.normalBias=.0012;key.shadow.bias=-.00013;key.shadow.radius=11;key.sha
    const amount=meta.explode||0;
    if(meta.was!==amount){
      for(const m of model.children)if(m.userData.shift)m.position.copy(m.userData.shift).multiplyScalar(amount);
+     meta.moveBoard?.(amount);
      meta.was=amount;key.shadow.needsUpdate=true;
    }
    const old=renderer.toneMapping,exp=renderer.toneMappingExposure,shadow=renderer.shadowMap.enabled;

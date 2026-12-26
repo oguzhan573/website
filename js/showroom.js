@@ -26,7 +26,7 @@
   const surface=document.createElement('canvas');
   const gl=surface.getContext('webgl2',{alpha:true,antialias:true,premultipliedAlpha:true});
   const renderer=gl&&T?new T.WebGLRenderer({canvas:surface,context:gl,alpha:true,antialias:true}):null;
-  const draw=renderer&&smsStudio(renderer);
+  let draw=renderer&&smsStudio(renderer);
   const views=new Map(),active=new Set(),cache=new Map();
   let dirty=true,frame,last=0,time=0;
   function refresh(){dirty=true;if(!frame)frame=requestAnimationFrame(render)}
@@ -73,6 +73,7 @@
     el.insertAdjacentHTML('beforeend','<canvas></canvas><svg aria-hidden="true"><defs><marker id="arrow'+(hero?'hero':i)+'" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path fill="#8de7ff" d="M0 0 8 4 0 8 2 4Z"/></marker></defs>'+labels.map(()=>'<polyline pathLength="1" marker-end="url(#arrow'+i+')"/><circle r="4"/>').join('')+'</svg>'+labels.map(s=>'<span class="tag">'+s+'</span>').join(''));
     const canvas=el.querySelector('canvas');
     const v={i,hero,canvas,ctx:canvas.getContext('2d'),photo,yaw:0,pitch:0,zoom:1,hold:!hero,spin:false,tags:[...el.querySelectorAll('.tag')],lines:el.querySelectorAll('polyline'),dots:el.querySelectorAll('circle')};
+    if(v.tags.length===4)el.classList.add('annotated');
     views.set(el,v);observer.observe(el);
     el.tabIndex=0;
     el.setAttribute('aria-label',t(item.name)+' · '+t(['Sürükleyerek döndür','Drag to rotate','Проведите для вращения']));
@@ -133,6 +134,7 @@
   }
   function render(now){
     frame=0;
+    if(document.hidden||gl?.isContextLost())return;
     const dt=Math.min(.055,(now-last)*.001);if(!paused)time+=dt;
     last=now;
     let moving=false;
@@ -160,7 +162,7 @@
       v.tags.forEach((tag,j)=>{
         const q=(points?.[j]||new T.Vector3()).clone().project(camera);
         const x=W/2*(1+q.x),y=H/2*(1-q.y);
-        const a=tag.offsetLeft+tag.offsetWidth*.5,b=tag.offsetTop+(j?0:tag.offsetHeight);
+        const a=tag.offsetLeft+tag.offsetWidth*.5,b=tag.offsetTop+(tag.offsetTop<H/2?tag.offsetHeight:0);
         const hide=x<5||y<5||x>W-5||y>H-5;
         for(const node of [tag,v.lines[j],v.dots[j]])node.style.visibility=hide?'hidden':'';
         const bend=b+(y-b)*.46;
@@ -200,6 +202,27 @@
     });
   }
   attach($('#featured'),first,[],true);
+  function resume(){
+    cancelAnimationFrame(frame);frame=0;
+    for(const el of views.keys()){
+      const rect=el.getBoundingClientRect();
+      if(rect.top<innerHeight&&rect.bottom>0){active.add(el);el.classList.add('visible')}
+      observer.unobserve(el);observer.observe(el);
+    }
+    refresh();
+  }
+  addEventListener('pageshow',resume);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)resume()});
+  surface.addEventListener('webglcontextlost',e=>{
+    e.preventDefault();
+    for(const v of views.values()){v.photo.hidden=false;v.canvas.hidden=true}
+  });
+  surface.addEventListener('webglcontextrestored',()=>{
+    draw=smsStudio(renderer);
+    for(const obj of cache.values())delete obj.userData.light;
+    for(const v of views.values()){v.photo.hidden=true;v.canvas.hidden=false}
+    resume();
+  });
   playback();filter();
   select.onchange=()=>{
     if(+select.value<6)location.href='urunler.html'+(+select.value<0?'':'?grup='+groups[+select.value].slug);

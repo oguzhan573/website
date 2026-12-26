@@ -17,18 +17,18 @@
   // The scene uses the actual section boundaries so it stays aligned after
   // a language, font or orientation change, even with oversized text.
   for(const [i,group] of groups.entries()){
-    $('#teknik-servis').insertAdjacentHTML('beforebegin', `
+    $('#cnc').insertAdjacentHTML('beforebegin', `
       <section class="chapter product" id="${group.slug}">
         <div class="product-wrap">
           <div class="figure">
             <img src="assets/products/${group.photo}.webp" alt="" loading="lazy">
-            <button data-inspect="${i}" data-catalog="${i}"><span class="inspect-badge"><svg class="icon" viewBox="0 0 24 24"><path d="M9 17c-5-.6-8-2.7-8-5s5-5 11-5 11 2.2 11 5-3.4 4.3-7 5m2-3-3 3 3 3"/></svg><span data-i="inspect"></span></span></button>
+            <button aria-describedby="tip-${i}" data-inspect="${i}" data-catalog="${i}"><span class="inspect-badge"><svg class="icon" viewBox="0 0 24 24"><path d="M9 17c-5-.6-8-2.7-8-5s5-5 11-5 11 2.2 11 5-3.4 4.3-7 5m2-3-3 3 3 3"/></svg><span data-i="inspect"></span></span></button>
+            <div class="hint-parts" id="tip-${i}"><span data-i="hoverParts"></span><span class="board-note" hidden data-i="boardNote"></span></div>
           </div>
           <div class="product-copy">
             <div class="eyebrow small"><span data-i="products"></span> / ${pad(i+1)}</div>
             <h2></h2>
             <p></p>
-            <div class="hint-parts" data-i="hoverParts"></div>
             <button class="action" data-catalog="${i}"><span data-i="view"></span>${icon('arrow')}</button>
           </div>
         </div>
@@ -36,7 +36,8 @@
     $('#categories').insertAdjacentHTML('beforeend',`<a href="#${group.slug}"><span></span><small></small></a>`);
   }
   $('#categories').insertAdjacentHTML('beforeend',`<button data-catalog="-1"><span data-i="catalog"></span>${icon('layers')}</button>`);
-  copy.hoverParts=['Parçaları ayırmak için modelin üzerinde aşağı, birleştirmek için yukarı kaydırın.','Scroll down over the model to separate the parts. Scroll up to reassemble.','Прокрутите вниз над моделью для разборки, вверх для сборки.'];
+  copy.hoverParts=['Fare tekerleğiyle ↓ parçaları ayırın, ↑ yeniden birleştirin.','Scroll down over the model to separate the parts. Scroll up to reassemble.','Прокрутите вниз над моделью для разборки, вверх для сборки.'];
+  copy.boardNote=['Yeşil kontrol kartı temsilidir.','The green control board is illustrative.','Зелёная плата показана условно.'];
   copy.boards=['Elektronik kart onarımı ve yazılım desteği','Circuit board repair and software support','Ремонт плат и поддержка ПО'];
   copy.route=['Yol tarifi al','Get directions','Проложить маршрут'];
   copy.inspect=['360° İncele','360° View','Обзор 360°'];
@@ -210,6 +211,7 @@
     if(!$('.language').contains(e.target))expand(langBtn,false);
   });
   document.addEventListener('keydown',e=>{
+    if(e.target.closest('input, textarea, select, #sms-chat'))return;
     if(document.querySelector('dialog[open]') || e.altKey || e.metaKey || e.ctrlKey)return;
     if(e.key==='Escape'){
       const opened=triggers.findLast(el=>el.getAttribute('aria-expanded')==='true');
@@ -269,6 +271,9 @@
 
   const option = (name,value) => `<option value="${value}">${name}</option>`;
   function showCatalog(index) {
+    if(index>=0&&chapters[current]?.id===groups[index].slug){
+      try{history.replaceState(history.state,'','#'+groups[index].slug)}catch{}
+    }
     location.href='urunler.html'+(index<0?'':'?grup='+groups[index].slug);
   }
 
@@ -304,6 +309,15 @@
   setPaused(reduced.matches || recall('smsmed-motion')==='pause');
   translate(recall('smsmed-lang')||'tr');
   if('scrollRestoration' in history)history.scrollRestoration='manual';
-  scrollToChapter(roots.get(location.hash)??0,true);
-  update(true);
+  function restoreChapter(){
+    scrollToChapter(roots.get(location.hash)??0,true);
+    update(true);
+    dispatchEvent(new Event('motionchange'));
+  }
+  restoreChapter();
+  const initial=location.hash;
+  document.fonts.ready.then(()=>{if(initial&&location.hash===initial)restoreChapter()});
+  addEventListener('pageshow',event=>{
+    if(event.persisted&&location.hash)requestAnimationFrame(restoreChapter);
+  });
 })();

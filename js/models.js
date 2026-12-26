@@ -1,7 +1,7 @@
 /* Detailed assemblies with local decals from the manufacturer's images. */
 window.smsAssembly = function(kind){
   const {mix,add,shift,center,skin,quad,rect,loft,block,rod,rail,pipe,
-    ball,disc,ring,grid,build}=window.smsModelKit(kind);
+    ball,disc,ring,grid,build,part}=window.smsModelKit(kind);
   const tau=Math.PI*2;
   const signs=[-1,1];
 
@@ -28,12 +28,12 @@ window.smsAssembly = function(kind){
         disc(skin('grey',1,(a,b)=>[u+(a-wx),1044+(b-1037)*.82]),wx,1037,z+54,29,4,1.26);
       }
     }
-    block('pearl',1006,477,-183,508,821,45,9);
+    part('frame');block('pearl',1006,477,-183,508,821,45,9);
     for(const s of signs){
       block('white',1006+s*248,496,-51,52,877,251,8);
       block('zinc',1006+s*253,483,-164,63,836,44,9);
     }
-    block('graphite',1058,780,-8,326,316,247,6);
+    part('drawers');block('graphite',1058,780,-8,326,316,247,6);
     block('white',882,779,-4,48,317,246,8);
     block('white',1237,777,-5,40,317,250,6);
     for(const [y0,y1] of [[634,676],[681,766],[771,852],[857,936]]){
@@ -44,7 +44,7 @@ window.smsAssembly = function(kind){
       block('zinc',1059,y0+15,155,278,3,3,1);
     }
     // Work surface, reflected dial strip and tubular side handles.
-    const tray=[[778,579,75],[1227,579,75],[1263,597,280],[753,597,280]];
+    part('tray');const tray=[[778,579,75],[1227,579,75],[1263,597,280],[753,597,280]];
     loft(tray,shift(tray,[0,35,0]),'white',[stainless,null,null,'pearl',enamel]);
     for(const s of signs){
       const x=1007+s*244;
@@ -61,7 +61,7 @@ window.smsAssembly = function(kind){
       disc(skin('white'),x,508,122,18,2,1.25);
     }
     disc('steel',828,507,109,17,16);disc('red',828,507,121,12,9);
-    block('white',1003,162,-24,448,192,219,6);
+    part('screen');block('white',1003,162,-24,448,192,219,6);
     block('white',1004,56,-31,593,22,280,7);
     for(const s of signs)block('zinc',1004+s*289,56,-30,28,24,284,6);
     rect(enamel,787,72,1223,257,86);
@@ -69,9 +69,9 @@ window.smsAssembly = function(kind){
     rect(skin('white'),996,123,1216,195,96);
     disc('teal',1199,183,102,10,14);
     rect(skin('amber'),830,111,898,214,87);
-    block('pearl',1003,358,-142,438,206,47,5);
+    part('frame');block('pearl',1003,358,-142,438,206,47,5);
     rect(enamel,893,262,1213,453,-116);
-    // Three scaled flow tubes, adjustment knobs and the vaporiser assembly.
+    part('flow');// Three scaled flow tubes, adjustment knobs and the vaporiser assembly.
     block('white',846,364,2,116,211,155,5);
     block('bezel',848,458,76,122,28,21,5);
     for(const [i,name] of ['white','teal','graphite'].entries()){
@@ -80,13 +80,13 @@ window.smsAssembly = function(kind){
       disc(name,x,459,90,7.6,10);
     }
     rect(fascia,799,279,895,442,90);
-    block('steel',1078,351,-98,169,32,52,4);
+    part('vapor');block('steel',1078,351,-98,169,32,52,4);
     rod('steel',[1010,291,-53],[1010,316,-53],27);
     rod('white',[1010,308,-53],[1010,440,-53],43,40,36);
     rect(fascia,979,313,1040,433,-8);
     ring('steel',1012,340,0,20,4);
     disc(skin('graphite'),1012,340,8,17,15);
-    // Absorber unit, supported by a carriage on the left-hand runner.
+    part('absorber');// Absorber unit, supported by a carriage on the left-hand runner.
     rod('chrome',[800,634,160],[830,933,163],11);
     rod('steel',[831,919,163],[831,935,163],22);
     block('white',812,736,158,43,32,44,9);
@@ -126,12 +126,12 @@ window.smsAssembly = function(kind){
     rod('trim',[550,147,-184],[550,158,-184],34);
     rod('pearl',[556,152,-184],[556,210,-184],21);
     rod('steel',[556,197,-184],[556,201,-184],21.2);
-    rod('white',[190,168,-128],[548,173,-184],18);
+    part('arm');rod('white',[190,168,-128],[548,173,-184],18);
     rod('pearl',[190,146,-128],[190,194,-128],15);
     rod('steel',[190,191,-128],[190,203,-128],11);
     rod('white',[190,201,-128],[190,269,-128],10);
     pipe('pearl',[[190,261,-128],[194,282,-128],[215,287,-128]],10);
-    const a=[205,280,-119],b=[551,329,22];
+    part('joint');const a=[205,280,-119],b=[551,329,22];
     rod('pearl',a,mix(a,b,.25),19,10);
     rod('white',mix(a,b,.24),b,10);
     disc('white',204,279,-106,14,19);
@@ -139,7 +139,7 @@ window.smsAssembly = function(kind){
     for(const [from,to,c,r] of [[.24,.25,'zinc',11],[.66,.75,'pearl',11],[.75,.755,'steel',11],[.83,.94,'pearl',12],[.945,.965,'zinc',12]]){
       rod(c,mix(a,b,from),mix(a,b,to),r);
     }
-    // Local coordinates on the head, with the same tilt as the catalogue.
+    part('head');// Local coordinates on the head, with the same tilt as the catalogue.
     const at=(x,y,z)=>[791+x*.966-y*.133-z*.23,345+x*.259+y*.493+z*.829,83-y*.862+z*.511];
     pipe('pearl',[b,[601,339,20],[692,374,5],[739,403,-14],[777,410,-22],at(0,115,-11)],6.2);
     ball('zinc',...at(0,115,-11),11,9,12);
@@ -153,7 +153,7 @@ window.smsAssembly = function(kind){
     rim('white',115,-11,8);
     rim('chrome',76,11,2);
     for(const sign of signs)rod('pearl',at(0,79*sign,-10),at(0,116*sign,-11),8);
-    for(const [count,radius] of [[1,0],[6,25],[12,53]]){
+    part('led');for(const [count,radius] of [[1,0],[6,25],[12,53]]){
       for(let i=0;i<count;i++){
         const x=Math.cos(i*tau/count)*radius,y=Math.sin(i*tau/count)*radius;
         rod('steel',at(x,y,11),at(x,y,15),11,10);
@@ -161,7 +161,7 @@ window.smsAssembly = function(kind){
         rod('bulb',at(x,y,16),at(x,y,17),6.4);
       }
     }
-    rod('pearl',at(0,-76,-14),[778,296,163],6);
+    part('handle');rod('pearl',at(0,-76,-14),[778,296,163],6);
     block('blue',778,296,176,50,14,5,2,.21);
     block('pearl',778,296,165,54,17,20,3,.21);
     for(let i=-1;i<=1;i++)disc(i===1?'red':'white',778+i*15,296+i*3,180,2.6,3);

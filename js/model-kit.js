@@ -3,7 +3,8 @@
    finishes. Only selected surfaces use the photographed finish or decal. */
 window.smsModelKit = function(index){
   const T=THREE, V=T.Vector3, batches=new Map();
-  let ink;
+  let ink,section='base';
+  function part(name){section=name}
   const vector=p=>new V(...p);
   function mix(a,b,f){return a.map((v,j)=>v+(b[j]-v)*f)}
   const add=(p,d)=>p.map((v,j)=>v+d[j]);
@@ -14,6 +15,7 @@ window.smsModelKit = function(index){
   const skin=(name,strength=1,project=null)=>({name,strength,project});
   function push(mat,geometry){
     const g=geometry.index?geometry.toNonIndexed():geometry;
+    g.userData.section=section;
     const a=g.attributes.position;
     let finish=smsFinishMaterials[mat.name||mat];
     if(!finish)throw Error('Missing material '+mat);
@@ -127,5 +129,5 @@ window.smsModelKit = function(index){
     }
     return group;
   }
-  return {mix,add,shift,center,skin,quad,rect,loft,block,rod,rail,pipe,ball,disc,ring,grid,build,turn,pivot};
+  return {mix,add,shift,center,skin,quad,rect,loft,block,rod,rail,pipe,ball,disc,ring,grid,build,turn,pivot,part};
 };

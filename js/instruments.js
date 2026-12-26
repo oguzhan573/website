@@ -1,14 +1,14 @@
 // Rigid, articulated assemblies. Local x runs along the table, z across it.
 // The two anchors go through the same transforms as the metalwork.
 window.smsModel=i=>{
-  window.smsSeparating=[405,240,185,300,336,67][i];
+  window.smsSeparating=true;
   try{return smsInstrument([0,5,8,13,15,22][i])}finally{window.smsSeparating=0}
 };
 window.smsInstrument=function(i){
   const precision=smsPrecision(i);
   if(precision)return precision;
   const T=THREE;
-  const {block:b,disc:d,rod:r,ring,rail,pipe:p,ball,grid,build,mix,turn,skin,rect,pivot}=smsModelKit(i);
+  const {block:b,disc:d,rod:r,ring,rail,pipe:p,ball,grid,build,mix,turn,skin,rect,pivot,part}=smsModelKit(i);
   const S=[-1,1], C='chrome', M='steel', W='white', B='leather', K='rubber', G='graphite', P='pearl';
   let model, pins, heading=.38,elevation=.23;
   function wheel(x,y,z,R=27){
@@ -40,7 +40,9 @@ window.smsInstrument=function(i){
       b('thread',...at(0,14,s*(width*.5-.3)),length-32,3,3,1,a);
       b('thread',...at(s*(length*.5-.3),14,0),3,3,width-32,1,a);
     }
+    if(i===13)part('deck');
     b(M,...at(0,47,0),length-12,28,width-14,6,a);
+    if(i===13)part('rails');
     for(const s of S){
       b(C,...at(0,52,s*(width/2+13)),length-44,26,11,2,a);
       for(const t of S){
@@ -64,12 +66,12 @@ window.smsInstrument=function(i){
       grid(frame,108,5,(u,v)=>mix([0,627,0],edge(u),v));
       grid(frame,108,2,(u,v)=>mix(edge(u),[0,718,0],v));
       p('sand',loop,7,135,9);
-      b(frame,0,408,0,423,515,375,19);
+      part('column');b(frame,0,408,0,423,515,375,19);
       b('trim',0,192,0,451,32,390,8);
       b(M,0,134,0,475,115,403,12);
-      for(const s of S)for(const q of S)r(G,[417*s,698,296*q],[417*s,731,296*q],18);
-      pad(0,0,510,620,0,0,'slate');pad(-443,2,356,605,0,0,'slate');
-      // Rounded head and narrow longitudinal bolsters follow the backrest.
+      part('base');for(const s of S)for(const q of S)r(G,[417*s,698,296*q],[417*s,731,296*q],18);
+      part('seat');pad(0,0,510,620,0,0,'slate');part('foot');pad(-443,2,356,605,0,0,'slate');
+      part('back');// Rounded head and narrow longitudinal bolsters follow the backrest.
       const back=(u,v,z)=>[270+.577*u+.817*v,-8-.817*u+.577*v,z];
       b('slate',...back(271,0,0),560,89,610,40,-.956);
       grid('slate',52,22,(u,v)=>{
@@ -171,17 +173,17 @@ window.smsInstrument=function(i){
   function vet(){
     const xray=i===15;
     heading=-.58;elevation=.38;
-    b(xray?G:M,0,0,0,1390,xray?14:32,687,6);
+    part('top');b(xray?G:M,0,0,0,1390,xray?14:32,687,6);
     if(xray){
       b('pewter',-41,12,0,1290,14,633,3);
-      for(const x of [-335,95,355])b('steel',x,593,0,27,26,505,3);
+      part('frame');for(const x of [-335,95,355])b('steel',x,593,0,27,26,505,3);
       p(K,[[310,45,-229],[355,348,-183],[429,545,-187],[497,585,-103]],4);
     }else{
       b(P,0,36,0,1376,69,681,7);
       for(const x of [-452,452])for(const z of [-1,1])b(K,x,-30,z*339,128,31,52,7);
       r('pewter',[477,-18,0],[477,-12,0],32);
     }
-    b(xray?K:'zinc',0,23,0,1380,10,679,4);
+    part('top');b(xray?K:'zinc',0,23,0,1380,10,679,4);
     for(const s of S){
       if(!xray){
         b(M,0,-51,s*327,1390,87,24,8);
@@ -189,29 +191,30 @@ window.smsInstrument=function(i){
         b('brushed',s*222,581,0,432,24,513,4);
       }
       for(const y of [41,596]){
+        part(y===41?'deck':'frame');
         b(M,0,y,s*261,1100,35,39,3);
         b(M,s*521,y,0,39,34,521,4);
       }
       for(const q of S){
-        rail(xray?M:P,[-410*q,43,s*259+q*17],[410*q,596,s*259+q*17],32,30);
+        part('scissors');rail(xray?M:P,[-410*q,43,s*259+q*17],[410*q,596,s*259+q*17],32,30);
         for(const k of S)d('pewter',410*k,k*q===1?593:43,292*s,17,18);
-        wheel(s*504,623,q*257,xray?32:51);
+        part('wheels');wheel(s*504,623,q*257,xray?32:51);
       }
-      d(M,0,319,s*283,32,41);d(G,0,319,s*306,18,8);
+      part('scissors');d(M,0,319,s*283,32,41);d(G,0,319,s*306,18,8);
     }
     r(C,[0,319,-295],[0,319,295],13);
-    r(M,[514,579,0],[113,378,0],30);
+    part('piston');r(M,[514,579,0],[113,378,0],30);
     r(C,[125,380,0],[0,319,0],15);
-    b(K,537,568,0,148,27,134,6,-.24);
+    part('pedal');b(K,537,568,0,148,27,134,6,-.24);
     for(const s of S){
-      bolt(0,319,s*311,s,11);
+      part('scissors');bolt(0,319,s*311,s,11);
       for(const k of S){
         bolt(410*k,593,s*302,s,9);bolt(410*k,43,s*302,s,9);
         if(!xray)b(C,0,-94,s*327,1392,9,26,4);
       }
-      b(C,0,585,s*240,943,6,9,2);
+      part('frame');b(C,0,585,s*240,943,6,9,2);
     }
-    for(let k=0;k<8;k++)b(G,486+k*14,540+k*3,0,7,4,108,1,.2);
+    part('pedal');for(let k=0;k<8;k++)b(G,486+k*14,540+k*3,0,7,4,108,1,.2);
     pins=[[-384,-14,118],[0,319,308]];
   }
   function lights(){

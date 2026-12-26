@@ -109,5 +109,5 @@ window.smsSpecs=function(i,l){
       else labels.push(items[i].name[l].split(' · ')[0]);
     }
   }
-  return {rows,labels:labels.map(t)};
+  return {rows,labels:smsParts[i]?.map(([,point,name])=>t(name))||labels.map(t)};
 };
