@@ -3,19 +3,39 @@
   const $=s=>document.querySelector(s);
   let lang=0,still=matchMedia('(prefers-reduced-motion: reduce)').matches;
   try{
-    lang=Math.max(0,['tr','en','ru'].indexOf(localStorage.getItem('smsmed-lang')));
-    still||=localStorage.getItem('smsmed-motion')==='pause';
+    lang=Math.max(0,smsLocale.codes.indexOf(localStorage.getItem('smsmed-lang')));
   }catch{}
-  const t=s=>s.split('|')[lang]||s.split('|')[0];
-  document.documentElement.lang=['tr','en','ru'][lang];
+  const t=s=>smsLocale.pick(s.split('|'),lang);
+  smsLocale.apply(lang);
   const words={
     title:'CNC Çözümlerimiz|Our CNC Solutions|Наши решения ЧПУ',
     back:'← Ana sayfa|← Home|← Главная',
     processLink:'Üretim süreci|Process|Процесс',
     contact:'İletişim ↗|Contact ↗|Контакты ↗',
-    intro:'Üretim hattımızdaki iki torna ve iki freze tipini 360° inceleyin. Modeller ve teknik değerler temsilidir.|Explore two lathes and two mills in 360°. Models and specifications are illustrative.|Изучите два токарных и два фрезерных станка. Модели и характеристики приведены для примера.',
+    intro:'Hassas CNC Talaşlı İmalat makinelerimizle, projenizde öngördüğünüz toleranslar içinde hassas imalatlar gerçekleştiriyoruz.|Our precision CNC machines produce parts within the tolerances specified for your project.|Наши прецизионные станки с ЧПУ изготавливают детали в пределах допусков вашего проекта.|我们使用精密数控机床，按照项目规定的公差加工零件。|نصنّع القطع بآلات التحكم الرقمي الدقيقة وفق حدود التفاوت المحددة لمشروعكم.',
     model:'Etkileşimli 3D model|Interactive 3D model|Интерактивная 3D-модель',
-    warning:'Temsili model ve örnek teknik değerler|Illustrative model and specifications|Пример модели и характеристик',
+    playFilm:'Videoyu oynat|Play video|Воспроизвести видео',
+    pauseFilm:'Videoyu duraklat|Pause video|Приостановить видео',
+    focusCut:'İşlem detayı|Close-up|Крупный план',
+    wide:'Genel görünüm|Full view|Общий вид',
+    unload:'İşlenen parça alınıyor|Unloading part|Снятие детали|取出工件|إخراج القطعة',
+    reload:'Yeni parça bağlanıyor|Loading stock|Установка заготовки|装入毛坯|تثبيت قطعة جديدة',
+    sources:'Kaynaklar|Credits|Источники|来源|المصادر',
+    industries:'Çalıştığımız alanlar|Industries we serve|Отрасли|服务领域|مجالات عملنا',
+    defence:'Savunma|Defence|Оборона|国防|الدفاع',
+    aviation:'Havacılık|Aviation|Авиация|航空|الطيران',
+    medical:'Medikal|Medical|Медицина|医疗|القطاع الطبي',
+    research:'Ar-Ge|R&D|НИОКР|研发|البحث والتطوير',
+    turn:'T01 · Kaba tornalama|T01 · Rough turning|T01 · Черновое точение',
+    index:'T01 → T02 · Taret dönüşü|T01 → T02 · Indexing|T01 → T02 · Поворот револьвера',
+    groove1:'T02 · İlk kanal|T02 · First groove|T02 · Первая канавка',
+    groove2:'T02 · İkinci kanal|T02 · Second groove|T02 · Вторая канавка',
+    swap:'T01 → T02 · Takım değişimi|T01 → T02 · Tool change|T01 → T02 · Смена инструмента',
+    slot:'T01 · Geniş kanal|T01 · Wide slot|T01 · Широкий паз',
+    slot2:'T02 · Dar kanal|T02 · Narrow slot|T02 · Узкий паз',
+    face:'T01 · Dış kanal|T01 · Outer groove|T01 · Наружная канавка',
+    face2:'T02 · İç kanal|T02 · Inner groove|T02 · Внутренняя канавка',
+    withdraw:'Takım geri çekiliyor|Retracting tool|Отвод инструмента',
     gesture:'Sürükleyerek döndürün. Yakınlaştırmak için + tuşunu kullanın.|Drag to rotate. Use + to zoom in.|Перетащите для вращения. Нажмите + для увеличения.',
     fallback:'3D görünüm için WebGL 2 gerekir.|WebGL 2 required.|Требуется WebGL 2.',
     materialsLink:'Malzemeler|Materials|Материалы',
@@ -33,6 +53,24 @@
   const label=k=>t(words[k]);
   document.querySelectorAll('[data-t]').forEach(el=>el.textContent=label(el.dataset.t));
   document.title=label('title')+' | SMSMED Medikal';
+  const film=$('#cut-film'),toggle=$('#film-toggle');
+  let wantsFilm=!still,inView=false;
+  const syncFilm=()=>{
+    const action=label(film.paused?'playFilm':'pauseFilm');
+    toggle.title=action;toggle.setAttribute('aria-label',action);
+    toggle.dataset.playing=String(!film.paused);
+  };
+  const updateFilm=()=>{
+    if(wantsFilm&&inView&&!document.hidden)film.play().catch(syncFilm);
+    else film.pause();
+  };
+  film.muted=true;
+  for(const event of ['play','pause'])film.addEventListener(event,syncFilm);
+  film.addEventListener('error',()=>{toggle.hidden=true});
+  toggle.onclick=()=>{wantsFilm=film.paused;updateFilm()};
+  syncFilm();toggle.hidden=!!film.error;
+  new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;updateFilm()}).observe(film);
+  document.addEventListener('visibilitychange',updateFilm);
   const operations=[
     ['Tasarım ve prototip|Design and prototyping|Проектирование и прототип',
      'Tasarımda parçanın nereye bağlanacağı, hangi yüzeylerin temas edeceği ve ölçülerde izin verilen sapmalar belirlenir. Prototip, seri üretimden önce montajı ve hareketli parçaların boşluklarını kontrol etmeyi sağlar.|The mounting points, contact faces and dimensional tolerances guide the design. A prototype lets the team check fit and clearance before production.|На первом этапе определяют точки крепления, контактные поверхности и допуски. На прототипе проверяют сборку и зазоры.'],
@@ -111,159 +149,143 @@
   document.addEventListener('visibilitychange',schedule);
   new IntersectionObserver(([e])=>{visible=e.isIntersecting;schedule()},{threshold:.22}).observe(station);
   const T=window.THREE;
-  function machine(id){
-    const g=new T.Group(),m=smsFinishMaterials,lathe=id<2,large=id%2,w=large?1.22:1,h=lathe?.61:.83;
-    g.userData.heading=0;
-    const accent=large?'blue':'teal';
-    function mesh(mat,geo,x,y,z){
-      const obj=new T.Mesh(geo,m[mat]);obj.position.set(x,y,z);obj.castShadow=obj.receiveShadow=true;g.add(obj);return obj;
-    }
-    const b=(mat,x,y,z,a,c,d,r=.008)=>mesh(mat,new T.RoundedBoxGeometry(a,c,d,1,r),x,y,z);
-    function shaft(x,y,z,r,len,mat='steel',axis='y'){
-      const obj=mesh(mat,new T.CylinderGeometry(r,r,len,40),x,y,z);
-      if(axis==='x')obj.rotation.z=1.571;
-      if(axis==='z')obj.rotation.x=1.571;
-      return obj;
-    }
-    // Cabinet, bed, service panels and light tower
-    b('graphite',0,-h+.07,0,2*w-.09,.14,1);
-    b('pearl',0,-h+.215,0,2*w,.22,1.08,.024);
-    b('bluegrey',0,-h+.255,.548,2*w-.04,.07,.02);
-    b('grey',0,.11,-.49,2*w,2*h-.22,.1);
-    b('white',0,h-.046,0,2*w,.092,1.09,.018);
-    b(accent,0,h-.085,.55,2*w,.068,.035);
-    for(const s of [-1,1]){
-      b('white',s*(w-.18),.11,0,.36,2*h-.23,1.07,.018);
-      b(s===1?'graphite':accent,s*(w-.185),.11,.541,.35,2*h-.24,.03);
-      b('pearl',s*w,.08,0,.014,.72,.78);
-      for(let j=0;j<8;j++)b('graphite',s*(w+.01),-.17+j*.033,0,.012,.013,.55);
-      for(const z of [-.39,.39])shaft(s*(w-.14),-h,z,.058,.064);
-      b('steel',s*(w-.35),.1,.49,.022,2*h-.38,.05);
-    }
-    shaft(w-.18,h+.048,0,.014,.1);
-    ['teal','amber','red'].forEach((c,k)=>shaft(w-.18,h+.121+k*.049,0,.031,.046,c));
-    b('bulb',0,h-.115,.23,1.13,.013,.03);
-    if(lathe){
-      const x=.36-w;
-      b('brushed',0,-.21,0,2*w-.68,.21,.82);
-      for(const z of [-.23,.22])b('chrome',0,-.092,z,2*w-.7,.038,.05);
-      for(const [u,r,l] of [[.05,.27,.1],[.14,.21,.1],[.208,.165,.06]])shaft(x+u,.165,.09,r,l,'steel','x');
-      shaft(x+.41,.165,.09,.069,.49,'zinc','x');
-      for(let j=0;j<3;j++){
-        const a=j*Math.PI*2/3;
-        b('graphite',x+.272,.165+.117*Math.cos(a),.09+.117*Math.sin(a),.09,.11,.054).rotation.x=a;
-      }
-      b('steel',w-.54,.04,.06,.28,.31,.35);
-      shaft(w-.706,.166,.09,.087,.22,'chrome','x');
-      shaft(.13,.22,-.23,.18,.27,'bluegrey','x');
-      for(let j=0;j<10;j++)b('zinc',-.032,.22+.169*Math.cos(.628*j),-.23+.169*Math.sin(.628*j),.13,.048,.05);
-    }else{
-      b('bluegrey',0,-.386,0,1.2,.25,.66);
-      for(let j=-4;j<=4;j++)b('steel',0,-.224,j*.079,1.17,.08,.067);
-      if(large){
-        shaft(0,-.116,0,.31,.14,'graphite');
-        shaft(0,-.025,0,.29,.055,'chrome');
-      }else for(const x of [-.18,.18])b('brushed',x,-.122,0,.12,.12,.39);
-      b('white',0,.56,-.08,.43,.42,.64,.028);
-      b(accent,0,.47,.245,.425,.105,.025);
-      shaft(0,.31,0,.138,.13);shaft(0,.198,0,.075,.103,'chrome');shaft(0,.09,0,.024,.14,'brushed');
-    }
-    // Open sliding door, inspection glass, stainless handle
-    const x=.52-w;
-    b('graphite',x,.096,.569,.5,2*h-.39,.052);
-    b('glass',x,.134,.599,.39,2*h-.69,.018);
-    b('bluegrey',x,.137,.61,.34,2*h-.75,.01);
-    for(const y of [-.09,.29])b('steel',x+.209,y,.637,.034,.03,.083);
-    shaft(x+.21,.1,.677,.016,.41,'chrome');
-    const u=w-.184;
-    b('bezel',u,.096,.62,.323,.716,.135,.019);
-    b('bluegrey',u,.272,.69,.276,.231,.014);
-    for(let k=0;k<6;k++)b(k===2?'teal':'pearl',u-.04+(k%3)*.018,.341-k*.028,.701,.135+(k%3)*.036,.009,.005);
-    for(let j=0;j<6;j++)for(let k=0;k<8;k++)b(k>5?accent:'grey',u-.116+.033*k,.099-.033*j,.698,.024,.022,.02,.002);
-    shaft(u+.077,-.172,.711,.04,.046,'red','z');shaft(u-.072,-.172,.711,.049,.044,'steel','z');
-    return g;
-  }
-  const types=['Yatay torna|Horizontal lathe|Горизонтальный станок','C eksenli torna|C-axis lathe|Токарный станок с осью C','Dik işleme merkezi|Vertical machining centre|Вертикальный центр','Döner tablalı freze|Rotary table mill|Фрезер с поворотным столом'];
+  const codes=['ST-10','ST-30Y','VF-2','UMC-750'];
+  const types=['Yatay torna|Horizontal lathe|Горизонтальный станок','Y eksenli torna|Y-axis lathe|Токарный станок с осью Y','Dik işleme merkezi|Vertical machining centre|Вертикальный центр','5 eksenli işleme merkezi|5-axis machining centre|5-осевой обрабатывающий центр'];
   const rows=[
-    ['X / Z','Ø 250 × 450 mm','4.500','8'],
-    ['X / Z / C','Ø 350 × 750 mm','3.500','12'],
-    ['X / Y / Z','800 × 500 × 500 mm','10.000','24'],
-    ['X / Y / Z / C','1.000 × 600 × 560 mm','12.000','30']
+    ['X / Z','Ø 305 × 406 mm','6000','12'],
+    ['X / Y / Z / C','Ø 349 × 826 mm','3400','12'],
+    ['X / Y / Z','762 × 406 × 508 mm','8100','20'],
+    ['X / Y / Z / B / C','762 × 508 × 508 mm','8100','30 + 1']
   ];
   rows.forEach((values,id)=>{
     const row=$('#lathe').content.firstElementChild.cloneNode(true);
     $('#machines').append(row);
     const q=s=>row.querySelector(s);
     row.querySelectorAll('[data-t]').forEach(el=>el.textContent=label(el.dataset.t));
-    const name=t(id<2?'CNC Torna|CNC Lathe|Токарный станок':'CNC Freze|CNC Mill|Фрезерный станок')+' 0'+(id%2+1);
-    const labels=['Eksenler|Axes|Оси',id<2?'Çap × boy|Diameter × length|Диаметр × длина':'Eksen hareketi|Axis travel|Ход осей','İş mili devri|Spindle speed|Обороты шпинделя','Takım kapasitesi|Tool capacity|Число инструментов'];
-    q('.machine-info').innerHTML='<span class="caption">0'+(id+1)+' / 04 &nbsp; · &nbsp; '+t(types[id])+'</span><h2>'+name+'</h2><dl>'+values.map((v,k)=>'<div><dt>'+t(labels[k])+'</dt><dd>'+v+(k===2?' '+t('dev/dk|rpm|об/мин'):'')+'</dd></div>').join('')+'</dl><p>'+label('warning')+'</p>';
-  const canvas=q('.area canvas'),zone=q('.area');
-  const gl=T&&canvas.getContext('webgl2',{antialias:true,alpha:true});
-  let renderer,draw,model,spin=false,yaw=.33,pitch=.21,zoom=1,frame,last=0,inside=true,drag;
-  
-  function fallback(unavailable){
-    q('.fallback').hidden=!unavailable;
-    canvas.hidden=unavailable;
-    q('.tools').hidden=unavailable;q('.model small').hidden=unavailable;
-
-  }
-  const refresh=()=>{if(!frame&&renderer&&inside&&!document.hidden)frame=requestAnimationFrame(render)};
-  function render(now){
-    frame=0;
-    if(gl.isContextLost()||!inside||document.hidden)return;
-    const W=zone.clientWidth,H=zone.clientHeight;
-    if(!W||!H)return;
-    if(spin)yaw+=Math.min(.05,(now-last)*.001)*.42;
-    last=now;
-    const ratio=Math.min(devicePixelRatio,2);
-    if(canvas.width!==Math.floor(W*ratio)||canvas.height!==Math.floor(H*ratio)){
-      renderer.setPixelRatio(ratio);renderer.setSize(W,H,false);
+    const name=t(id<2?'CNC Torna|CNC Lathe|Токарный станок':'CNC Freze|CNC Mill|Фрезерный станок')+' · '+codes[id];
+    const labels=['Eksenler|Axes|Оси',id<2?'Azami çap × boy|Max. diameter × length|Макс. диаметр × длина':'X / Y / Z hareketi|X / Y / Z travel|Ход X / Y / Z','İş mili devri|Spindle speed|Обороты шпинделя','Takım kapasitesi|Tool capacity|Число инструментов'];
+    q('.machine-info').innerHTML='<span class="caption">0'+(id+1)+' / 04 &nbsp; · &nbsp; '+t(types[id])+'</span><h2>'+name+'</h2><dl>'+values.map((v,k)=>'<div><dt>'+t(labels[k])+'</dt><dd>'+v+(k===2?' '+t('dev/dk|rpm|об/мин'):'')+'</dd></div>').join('')+'</dl>';
+    const canvas=q('.area canvas'),zone=q('.area');
+    const gl=T&&canvas.getContext('webgl2',{antialias:true,alpha:true});
+    const initialYaw=[-.21,.23,-.32,-.44][id],initialPitch=[.085,.105,.13,.1][id];
+    let renderer,draw,model,spin=false,yaw=initialYaw,pitch=initialPitch,zoom=1,frame,last=0,drag;
+    let opening=0,doorTarget=0;
+    let elapsed=0,detail=false,blend=0,fromYaw,fromPitch,fromZoom;
+    let phase;
+    const status=q('.caption b');
+    function updatePhase(){
+      if(phase===model.userData.phase)return;
+      phase=model.userData.phase;
+      status.textContent=label(phase);
     }
-    draw(model,W,H,Math.min(W*.33,H*.39)*zoom,yaw,pitch);
-    if(spin)refresh();
-  }
-  function play(on){
-    spin=on;q('.spin').textContent=label(spin?'stop':'start');
-    q('.spin').setAttribute('aria-pressed',String(spin));refresh();
-  }
-  function reset(){yaw=.33;pitch=.21;zoom=1;play(false)}
-  function magnify(by){zoom=Math.min(2.8,Math.max(.65,zoom*by));refresh()}
-  function rotate(dx,dy){yaw+=dx;pitch=Math.max(-1.56,Math.min(1.56,pitch+dy));play(false)}
-  if(gl){
-    renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true,alpha:true});
-    draw=smsStudio(renderer);model=machine(id);
-    new ResizeObserver(refresh).observe(zone);
-    new IntersectionObserver(entries=>{inside=entries[0].isIntersecting;refresh()}).observe(zone);
-    function resume(){cancelAnimationFrame(frame);frame=0;refresh()}
-    document.addEventListener('visibilitychange',resume);addEventListener('pageshow',resume);
-    canvas.onwebglcontextlost=e=>{e.preventDefault();fallback(true)};
-    canvas.onwebglcontextrestored=()=>{draw=smsStudio(renderer);delete model.userData.light;fallback(false);resume()};
-    canvas.onpointerdown=e=>{
-      if(e.button!==0||!e.isPrimary)return;
-      drag={x:e.clientX,y:e.clientY,moved:false,was:spin};
-      canvas.setPointerCapture(e.pointerId);play(false);
-    };
-    canvas.onpointermove=e=>{
-      if(!drag||!canvas.hasPointerCapture(e.pointerId))return;
-      const x=e.clientX-drag.x,y=e.clientY-drag.y;
-      if(!drag.moved&&Math.hypot(x,y)<4)return;
-      rotate(x*.012,y*.012);Object.assign(drag,{moved:true,x:e.clientX,y:e.clientY});
-    };
-    canvas.onpointerup=e=>{if(drag&&!drag.moved&&e.isPrimary)play(!drag.was);drag=null};
-    canvas.onlostpointercapture=()=>{drag=null};
-    canvas.onkeydown=e=>{
-      const keys={ArrowLeft:()=>rotate(-.18,0),ArrowRight:()=>rotate(.18,0),ArrowUp:()=>rotate(0,-.14),ArrowDown:()=>rotate(0,.14),'+':()=>magnify(1.16),'-':()=>magnify(.86),' ':()=>play(!spin),Home:reset};
-      if(Object.hasOwn(keys,e.key)){e.preventDefault();keys[e.key]()}
-    };
-  }else fallback(true);
-  for(const key of ['plus','minus','reset']){
-    const b=q('.'+key);b.title=label(key);b.setAttribute('aria-label',b.title);
-  }
-  q('.spin').onclick=()=>play(!spin);q('.reset').onclick=reset;
-  q('.minus').onclick=()=>magnify(.83);q('.plus').onclick=()=>magnify(1.2);
-  canvas.setAttribute('aria-label',name+' · '+label('gesture'));
-  play(false);
+    function inspect(on){
+      detail=on;
+      fromYaw=yaw%(2*Math.PI);
+      if(Math.abs(fromYaw)>Math.PI)fromYaw-=Math.sign(fromYaw)*2*Math.PI;
+      fromPitch=pitch;fromZoom=zoom;
+      q('.detail').textContent=label(detail?'wide':'focusCut');
+      q('.detail').setAttribute('aria-pressed',String(detail));
+      play(false);setDoor(on);
+    }
+    function setDoor(open){
+      doorTarget=Number(open);
+      q('.door').textContent=t(open?'Kapıyı kapat|Close door|Закрыть дверь':'Kapıyı aç|Open door|Открыть дверь');
+      refresh();
+    }
+
+    function fallback(unavailable){
+      q('.fallback').hidden=!unavailable;
+      canvas.hidden=unavailable;
+      q('.tools').hidden=unavailable;q('.model small').hidden=unavailable;
+    }
+    const refresh=()=>{if(!frame&&renderer&&!document.hidden)frame=requestAnimationFrame(render)};
+    function render(now){
+      frame=0;
+      if(gl.isContextLost()||document.hidden)return;
+      const bounds=zone.getBoundingClientRect();
+      if(bounds.bottom<=0||bounds.top>=innerHeight){last=0;return}
+      const W=zone.clientWidth,H=zone.clientHeight;
+      if(!W||!H)return;
+      const dt=last?Math.max(0,Math.min(.16,(now-last)*.001)):1/60;
+      elapsed+=dt;
+      model.userData.machineAt(elapsed);
+      updatePhase();
+      const goal=Number(detail);
+      if(blend!==goal){
+        const step=still?1:dt*1.12;
+        blend+=Math.sign(goal-blend)*Math.min(step,Math.abs(goal-blend));
+        const u=blend*blend*(3-2*blend);
+        model.userData.inspectionMix=u;
+        const a=detail?u:1-u;
+        yaw=fromYaw+((detail?[-.11,-.1,-.09,-.05][id]:initialYaw)-fromYaw)*a;
+        pitch=fromPitch+((detail?[.16,.17,.38,.39][id]:initialPitch)-fromPitch)*a;
+        zoom=fromZoom+(1-fromZoom)*a;
+      }
+      if(spin)yaw+=dt*.42;
+      if(opening!==doorTarget){
+        const step=still?1:dt*1.36;
+        opening+=Math.sign(doorTarget-opening)*Math.min(step,Math.abs(doorTarget-opening));
+        model.userData.openDoor(opening*opening*(3-2*opening));
+      }
+      last=now;
+      const ratio=Math.min(Math.max(devicePixelRatio,1.45),2,2048/Math.max(W,H));
+      if(canvas.width!==Math.floor(W*ratio)||canvas.height!==Math.floor(H*ratio)){
+        renderer.setPixelRatio(ratio);renderer.setSize(W,H,false);
+      }
+      const fit=[.51,.54,.375,.365][id];
+      const fitY=fit-(fit-.32)*Math.min(1,Math.max(0,(Math.abs(pitch)-.14)*1.65));
+      const wide=Math.min(W*.36,H*fitY);
+      const close=Math.min(W/[540,724,845,729][id],H/[372,436,486,504][id])/model.scale.x;
+      const mix=model.userData.inspectionMix||0;
+      draw(model,W,H,(wide+(close-wide)*mix)*zoom,yaw,pitch);
+      refresh();
+    }
+    function play(on){
+      spin=on;q('.spin').textContent=label(spin?'stop':'start');
+      q('.spin').setAttribute('aria-pressed',String(spin));refresh();
+    }
+    function reset(){inspect(false);yaw=initialYaw;pitch=initialPitch;zoom=1}
+    function magnify(by){zoom=Math.min(2.8,Math.max(.65,zoom*by));refresh()}
+    function rotate(dx,dy){yaw+=dx;pitch=Math.max(-1.56,Math.min(1.56,pitch+dy));play(false)}
+    if(gl){
+      renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true,alpha:true});
+      draw=smsStudio(renderer);model=smsMachine(id,codes[id]);
+      updatePhase();
+      new ResizeObserver(refresh).observe(zone);
+      new IntersectionObserver(refresh).observe(zone);
+      addEventListener('scroll',refresh,{passive:true});
+      function resume(){cancelAnimationFrame(frame);frame=0;refresh()}
+      document.addEventListener('visibilitychange',resume);addEventListener('pageshow',resume);
+      canvas.onwebglcontextlost=e=>{e.preventDefault();fallback(true)};
+      canvas.onwebglcontextrestored=()=>{draw=smsStudio(renderer);delete model.userData.light;fallback(false);resume()};
+      canvas.onpointerdown=e=>{
+        if(e.button!==0||!e.isPrimary)return;
+        drag={x:e.clientX,y:e.clientY,moved:false,was:spin};
+        canvas.setPointerCapture(e.pointerId);play(false);
+      };
+      canvas.onpointermove=e=>{
+        if(!drag||!canvas.hasPointerCapture(e.pointerId))return;
+        const x=e.clientX-drag.x,y=e.clientY-drag.y;
+        if(!drag.moved&&Math.hypot(x,y)<4)return;
+        rotate(x*.012,y*.012);Object.assign(drag,{moved:true,x:e.clientX,y:e.clientY});
+      };
+      canvas.onpointerup=e=>{if(drag&&!drag.moved&&e.isPrimary)play(!drag.was);drag=null};
+      canvas.onlostpointercapture=()=>{drag=null};
+      canvas.onkeydown=e=>{
+        const keys={ArrowLeft:()=>rotate(-.18,0),ArrowRight:()=>rotate(.18,0),ArrowUp:()=>rotate(0,-.14),ArrowDown:()=>rotate(0,.14),'+':()=>magnify(1.16),'-':()=>magnify(.86),' ':()=>play(!spin),Home:reset};
+        if(Object.hasOwn(keys,e.key)){e.preventDefault();keys[e.key]()}
+      };
+    }else fallback(true);
+    for(const key of ['plus','minus','reset']){
+      const b=q('.'+key);b.title=label(key);b.setAttribute('aria-label',b.title);
+    }
+    q('.spin').onclick=()=>play(!spin);q('.reset').onclick=reset;
+    q('.door').onclick=()=>{play(false);if(detail)inspect(false);else setDoor(!doorTarget)};
+    q('.detail').onclick=()=>inspect(!detail);
+    inspect(false);
+    q('.minus').onclick=()=>magnify(.83);q('.plus').onclick=()=>magnify(1.2);
+    canvas.setAttribute('aria-label',name+' · '+label('gesture'));
+    play(false);
   });
   const metals=[
     ['Demir|Iron|Железо',0x777f88,.54,.8,

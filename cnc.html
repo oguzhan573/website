@@ -11,11 +11,14 @@
   <link rel="stylesheet" href="cnc.css">
   <script defer src="assets/lib/three.min.js"></script>
   <script defer src="js/studio.js"></script>
-  <script defer src="js/precision.js"></script>
+  <script defer src="js/machine-models.js"></script>
+  <script defer src="js/locale.js"></script>
   <script defer src="js/machining.js"></script>
   <script defer src="js/chat.js"></script>
 </head>
 <body id="machining">
+  <header class="film">
+  <video id="cut-film" src="assets/cnc-cut.mp4" poster="assets/cnc-cut.jpg" muted loop playsinline preload="metadata" aria-hidden="true"></video>
   <nav class="top">
     <a href="index.html#anasayfa"><img src="assets/brand.svg" alt="SMSMED"></a>
     <a href="index.html#cnc" data-t="back">← Ana sayfa</a>
@@ -23,20 +26,26 @@
     <a href="#surec" data-t="processLink">Üretim süreci</a>
     <a href="index.html#iletisim" data-t="contact">İletişim ↗</a>
   </nav>
-  <main>
+  <div class="film-copy">
     <h1 data-t="title">CNC Çözümlerimiz</h1>
     <p class="introText" data-t="intro"></p>
+    <button id="film-toggle" type="button" aria-controls="cut-film" hidden></button>
+  </div>
+  </header>
+  <main>
     <section id="machines"></section>
     <template id="lathe">
       <article class="pair">
         <div class="model">
-          <div class="caption"><b data-t="model"></b><span>360°</span></div>
+          <div class="caption"><b data-t="model"></b></div>
           <div class="area">
             <canvas tabindex="0"></canvas>
             <p class="fallback" hidden data-t="fallback"></p>
           </div>
           <div class="tools">
             <button class="spin" type="button"></button>
+            <button class="door" type="button"></button>
+            <button class="detail" type="button"></button>
             <button class="minus" type="button">−</button>
             <button class="plus" type="button">+</button>
             <button class="reset" type="button">↺</button>
@@ -46,6 +55,10 @@
         <div class="machine-info"></div>
       </article>
     </template>
+    <section class="industries">
+      <h2 data-t="industries"></h2>
+      <div><span data-t="defence"></span><span data-t="aviation"></span><span data-t="medical"></span><span data-t="research"></span></div>
+    </section>
     <section id="malzemeler" aria-labelledby="materials-title">
       <div class="sectionLine">
         <h2 data-t="materials" id="materials-title">İşlediğimiz Malzemeler</h2>
@@ -75,6 +88,8 @@
       </div>
     </section>
   </main>
-  <footer><a href="#machining">SMSMED ↑</a><a href="mailto:info@smsmedikal.com.tr">info@smsmedikal.com.tr</a></footer>
+  <footer><a href="#machining">SMSMED ↑</a><a href="mailto:info@smsmedikal.com.tr">info@smsmedikal.com.tr</a>
+    <a href="kaynaklar.html" data-t="sources">Kaynaklar</a>
+  </footer>
 </body>
 </html>

@@ -252,6 +252,7 @@ key.shadow.normalBias=.0012;key.shadow.bias=-.00013;key.shadow.radius=11;key.sha
    const distance=6.2;
    camera.rotation.set(-pitch,-(yaw+meta.heading),0,'YXZ');
    camera.position.set(0,0,distance).applyQuaternion(camera.quaternion);
+   if(meta.inspectionMix)camera.position.addScaledVector(meta.inspectionPoint,meta.inspectionMix);
    camera.zoom=2*distance*Math.tan(Math.PI/18)*pixels/H;
    camera.setViewOffset(W,H,-x,y,W,H);
    scene.add(model,key);

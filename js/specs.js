@@ -1,7 +1,7 @@
 // Data from the corresponding local SMSMED sheets. For items without a
 // sheet the descriptions identify visible parts or catalogue designations.
 window.smsSpecs=function(i,l){
-  const t=str=>str.split('|')[l]||str.split('|')[0];
+  const t=str=>smsLocale.pick(str.split('|'),l);
   const pad='Parçalı minder|Sectional pads|Секции матраса';
   const board='Tabla|Tabletop|Столешница',lift='Makaslı mekanizma|Scissor lift|Подъёмник';
   const back='Sırt bölümü|Backrest|Спинная секция',arm='Mafsallı kol|Articulated arm|Шарнирный рычаг';
@@ -96,7 +96,7 @@ window.smsSpecs=function(i,l){
   }else if(i===15){
     row(board,'Röntgen|X-ray|Рентген');row('Taşıyıcı|Support|Опора',lift);row('Taban|Base|Основание',wheels);
   }else{
-    row('Ürün grubu|Product group|Группа',sections[items[i].section][l]);
+    row('Ürün grubu|Product group|Группа',smsLocale.pick(sections[items[i].section],l));
     if(i===20)row('Malzeme|Material|Материал','304 paslanmaz çelik|304 stainless steel|Нержавеющая сталь 304');
     if(i>=37&&i<=41){
       row('Uzunluk|Length|Длина',i<=39?'120 cm':'105 cm');row('Çap|Diameter|Диаметр',i<=38?'15 mm':'22 mm');
@@ -106,7 +106,7 @@ window.smsSpecs=function(i,l){
     if(!labels.length){
       if(i>=37&&i<=41)labels.push(rows[1][1],'Ø '+rows[2][1]);
       else if(i===26)labels.push('2 × 5');
-      else labels.push(items[i].name[l].split(' · ')[0]);
+      else labels.push(smsLocale.pick(items[i].name,l).split(' · ')[0]);
     }
   }
   return {rows,labels:smsParts[i]?.map(([,point,name])=>t(name))||labels.map(t)};

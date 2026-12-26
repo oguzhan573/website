@@ -5,11 +5,10 @@
   try{
     if(sessionStorage.getItem('smsmed-intro'))return overlay.remove();
     sessionStorage.setItem('smsmed-intro','1');
-    if(localStorage.getItem('smsmed-motion')==='pause')return overlay.remove();
     language=localStorage.getItem('smsmed-lang');
   }catch{}
   const skip=overlay.querySelector('button'),video=overlay.querySelector('video');
-  skip.textContent=({en:'Skip',ru:'Пропустить'})[language]||'Atla';
+  skip.textContent=({en:'Skip',ru:'Пропустить',zh:'跳过',ar:'تخطّ'})[language]||'Atla';
   function escape(e){if(e.key==='Escape'||e.key==='Tab')finish()}
   let timer,done=false;
   function finish(){

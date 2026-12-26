@@ -26,7 +26,7 @@
   let selected=-1,redraw=()=>{},language=0;
   window.smsAbout=function(l){
     language=l;
-    const word=(...a)=>a[l];
+    const word=(...a)=>smsLocale.pick(a,l);
     const values=[
       ['Kaliteli Ürün','Quality products','Качественная продукция'],
       ['Yedek Parça','Spare parts','Запасные части'],
@@ -35,18 +35,18 @@
     ];
     const paths=['M3 5 12 2 21 5V12Q20 18 12 22Q4 18 3 12Z M8 11 11 14 17 8','M3 7 12 2 21 7V17L12 22 3 17Z M3 7 12 12 21 7 M12 12V22 M8 5 16 9','M3 14V11A9 9 0 0 1 21 11 V17Q21 21 13 21 M3 12H7V18H3Z M21 12H17V18H21Z','M12 21C-8 9 6 -2 12 7C18 -2 32 9 12 21Z'];
     const stats=[[25,'Yıl deneyim','Years of experience','Лет опыта'],[100,'Ürün satışı','Products sold','Продано изделий'],[destinations.length,'İhracat ülkesi','Export markets','Стран экспорта']];
-    root.innerHTML='<div class="profile"><div><div class="eyebrow small">'+copy.about[l]+'</div><h2>SMSMED<br>'+word('MEDİKAL','MEDICAL','МЕДИКАЛ')+'</h2><p>'+
+    root.innerHTML='<div class="profile"><div><div class="eyebrow small">'+smsLocale.pick(copy.about,l)+'</div><h2>SMSMED<br>'+word('MEDİKAL','MEDICAL','МЕДИКАЛ')+'</h2><p>'+
       word('25 yılı aşan bilgi ve tecrübemizi siz değerli müşterilerimizle paylaşmanın heyecanını duyuyoruz. Kurulduğumuz günden bu yana ameliyat masaları, anestezi cihazları ve buhar otoklavları üretiyoruz. Satış ve satış sonrası hizmetlerimiz için Türkiye’nin her yerinde servis ağımız var.',copy.company[1],copy.company[2])+
       '</p></div><div class="aims"><h3>'+word('Vizyonumuz','Our vision','Наше видение')+'</h3><p>'+
       word('Türkiye’de satışı yapılan ve yerli üretimi bulunan tıbbi cihazları imal ederek dünyanın her yerine ihraç edebilen bir firma olmak.','To manufacture medical equipment produced and sold in Türkiye and export it worldwide.','Выпускать медицинскую технику, которую производят и продают в Турции, и экспортировать её по всему миру.')+
       '</p><h3>'+word('Misyonumuz','Our mission','Наша миссия')+'</h3><p>'+
       word('Sağlık sektöründe ve medikal sanayide yerli üretimi artırarak ülke ekonomisine katkıda bulunmak, dışa bağımlılığı azaltmak, gelişmeye ve yeniliklere açık şirket yapımızla hep daha iyiye ulaşmak ve en yüksek müşteri memnuniyetini sağlamak.','We increase domestic production to strengthen the Turkish economy and reduce dependence on imports. We embrace innovation and constantly improve our service to meet our customers’ needs.','Мы развиваем местное производство, укрепляем экономику Турции и снижаем зависимость от импорта. Внедряем новые решения и совершенствуем сервис для клиентов.')+
-      '</p></div></div><div class="values">'+values.map((v,i)=>'<div><svg viewBox="0 0 24 24"><path d="'+paths[i]+'"/></svg>'+v[l]+'</div>').join('')+
+      '</p></div></div><div class="values">'+values.map((v,i)=>'<div><svg viewBox="0 0 24 24"><path d="'+paths[i]+'"/></svg>'+smsLocale.pick(v,l)+'</div>').join('')+
       '</div><div class="principles"><h3>'+word('Kalite, zamanında teslim ve uygun fiyat.','Quality, on-time delivery and fair pricing.','Качество, поставки в срок и доступные цены.')+'</h3><p>'+
       word('Bunlar firmamızın değişmez ilkeleri. Üretimde başarının ve sürekliliğin temelinde dürüst hizmet ve kalite olduğuna inanıyoruz. Yakın ilginiz ve desteğiniz için teşekkür ediyor, bugün ve gelecekte hizmetinizde olmayı sürdürüyoruz.','These are our enduring principles. Honest service and quality sustain our work. Thank you for your trust and support, today and in the years to come.','Это наши неизменные принципы. Честность и качество служат основой нашей работы. Благодарим вас за доверие и поддержку. Мы с вами сегодня и в будущем.')+
-      '</p></div><div class="exports"><div class="planet"><span>Ankara</span></div><div class="markets"><div class="eyebrow small">'+word('İhracat ağımız','Export network','География экспорта')+'</div><h3>'+word('Ankara’dan dünyaya','From Ankara to the world','Из Анкары в мир')+'</h3><div class="metrics">'+stats.map(([n,...names],i)=>'<div><strong><b data-n="'+n+'">0</b>'+(i===2?'':'+')+'</strong>'+names[l]+'</div>').join('')+
+      '</p></div><div class="exports"><div class="planet"><span>Ankara</span></div><div class="markets"><div class="eyebrow small">'+word('İhracat ağımız','Export network','География экспорта')+'</div><h3>'+word('Ankara’dan dünyaya','From Ankara to the world','Из Анкары в мир')+'</h3><div class="metrics">'+stats.map(([n,...names],i)=>'<div><strong><b data-n="'+n+'">0</b>'+(i===2?'':'+')+'</strong>'+smsLocale.pick(names,l)+'</div>').join('')+
       '</div><p>'+word('Türkiye’de ürettiğimiz cihazları bugüne kadar şu ülkelere ihraç ettik.','Our equipment made in Türkiye has reached these markets.','Мы экспортировали оборудование из Турции в следующие страны.')+
-      '</p><div class="places">'+destinations.map(row=>'<button>'+row[l]+'</button>').join('')+'</div><a class="action" href="#ameliyat-masalari">'+copy.discover[l]+' <svg class="icon"><use href="#arrow"/></svg></a></div></div>';
+      '</p><div class="places">'+destinations.map(row=>'<button>'+smsLocale.pick(row,l)+'</button>').join('')+'</div><a class="action" href="#ameliyat-masalari">'+smsLocale.pick(copy.discover,l)+' <svg class="icon"><use href="#arrow"/></svg></a></div></div>';
     root.querySelector('.planet').prepend(canvas);
     observe.disconnect();observe.observe(root.querySelector('.metrics'));
     const buttons=root.querySelectorAll('.places button');
@@ -141,10 +141,11 @@
       const point=pin.position.clone().applyMatrix4(world.matrixWorld);
       const tag=root.querySelector('.planet span');
       tag.style.left=(50+point.x*100/2.28)+'%';tag.style.top=(50-point.y*100/2.28)+'%';
-      tag.textContent='Ankara'+(selected>=0?' → '+destinations[selected][language]:'');
+      tag.textContent='Ankara'+(selected>=0?' → '+smsLocale.pick(destinations[selected],language):'');
       if(!paused)redraw();
     }
     redraw=()=>{if(!frame&&visible)frame=requestAnimationFrame(draw)};
+    addEventListener('pageshow',()=>{cancelAnimationFrame(frame);frame=0;redraw()});
     new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;redraw()}).observe(canvas);
     addEventListener('motionchange',redraw);
   }

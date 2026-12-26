@@ -3,11 +3,31 @@
   const slug=new URLSearchParams(location.search).get('grup');
   const group=groups.findIndex(g=>g.slug===slug);
   let lang=0,paused=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  try{lang=Math.max(0,['tr','en','ru'].indexOf(localStorage.getItem('smsmed-lang')));paused||=localStorage.getItem('smsmed-motion')==='pause'}catch{}
-  const t=a=>a[lang],label=k=>t(copy[k]);
-  document.documentElement.lang=['tr','en','ru'][lang];
+  try{lang=Math.max(0,smsLocale.codes.indexOf(localStorage.getItem('smsmed-lang')))}catch{}
+  const t=a=>smsLocale.pick(a,lang),label=k=>t(copy[k]);
+  smsLocale.apply(lang);
   const first=group<0?0:items.findIndex(item=>item.id===groups[group].photo);
   const title=group<0?label('catalog'):t(groups[group].name);
+  const film=$('#product-film');
+  const shot=groups[group]?.slug||'katalog';
+  const filmPath='assets/films/'+shot;
+  film.dataset.shot=shot;
+  film.poster=filmPath+'.jpg';
+  film.muted=true;
+  film.src=filmPath+'.mp4';
+  let filmVisible=false;
+  function updateFilm(){
+    if(paused||!filmVisible||document.hidden)film.pause();
+    else film.play().catch(error=>{
+      if(error.name==='NotAllowedError'){paused=true;playback()}
+    });
+  }
+  new IntersectionObserver(([entry])=>{
+    filmVisible=entry.isIntersecting;
+    updateFilm();
+  }).observe(film);
+  document.addEventListener('visibilitychange',updateFilm);
+  addEventListener('pageshow',updateFilm);
   document.title=title+' | SMSMED';
   $('#family').textContent='SMSMED  /  '+label('products');
   $('h1').textContent=title;
@@ -35,6 +55,7 @@
     $('#play').textContent=paused?'▷':'Ⅱ';
     $('#play').title=label(paused?'play':'pause');
     $('#play').setAttribute('aria-label',$('#play').title);
+    updateFilm();
     refresh();
   }
   $('#play').onclick=()=>{paused=!paused;playback()};
@@ -125,12 +146,6 @@
       flip.textContent=v.spin?t(['Durdur','Stop','Стоп']):t(['360° Döndür','Rotate 360°','Вращать']);
     }
     updateButton();flip.onclick=play;
-    const notes=tools.lastElementChild;
-    notes.onclick=()=>{
-      const show=el.classList.toggle('plain')===false;
-      notes.setAttribute('aria-pressed',String(show));
-      notes.textContent=show?t(['Detayları gizle','Hide details','Скрыть детали']):t(['Detayları göster','Show details','Показать детали']);
-    };
   }
   function render(now){
     frame=0;
@@ -174,14 +189,14 @@
     dirty=false;
     if(moving)frame=requestAnimationFrame(render);
   }
-  function clean(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('ı','i').replace(/[^a-z0-9а-я]/g,'')}
+  function clean(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('ı','i').replace(/[^\p{L}0-9]/gu,'')}
   function filter(){
     for(const [el,v] of views)if(!v.hero){active.delete(el);observer.unobserve(el);views.delete(el)}
     const list=$('#results');list.replaceChildren();
     const q=clean(search.value),key=+select.value;
     const ids=items.map((_,i)=>i).filter(i=>{
       const x=items[i];
-      return (key===-1||(key===5?x.section>=5:x.section===(key>5?key-1:key)))&&x.name.some(n=>clean(n).includes(q));
+      return (key===-1||(key===5?x.section>=5:x.section===(key>5?key-1:key)))&&[...x.name,t(x.name)].some(n=>clean(n).includes(q));
     });
     if(ids.includes(first))ids.unshift(...ids.splice(ids.indexOf(first),1));
     if(!ids.length)list.innerHTML='<p>'+label('empty')+'</p>';
@@ -193,7 +208,7 @@
       article.innerHTML='<div class="model-title"><small>'+title+' / SMSMED</small><h2>'+name+'</h2></div>'+
         '<div class="comparison"><div><h3>'+t(['Ürün fotoğrafı','Product photo','Фотография изделия'])+'</h3><div class="photograph '+([0,5].includes(i)?'hd':i>=48&&i<=50?'transparent-part':i>=16&&i<42?'context':'')+'"><img loading="lazy" src="'+([0,5].includes(i)?smsSurfaces[i===0?0:1]:item.image)+'" alt="'+name+'"></div></div>'+
         '<div class="studio"><h3>'+t(['Etkileşimli 3D model','Interactive 3D model','Интерактивная 3D-модель'])+'</h3><div class="stage"></div>'+
-        '<div class="tools"><button>−</button><button>+</button><button>↺</button><button></button><button aria-pressed="true">'+t(['Detayları gizle','Hide details','Скрыть детали'])+'</button></div></div></div>'+
+        '<div class="tools"><button>−</button><button>+</button><button>↺</button><button></button></div></div></div>'+
         '<div class="info"><details open><summary>'+t(['Teknik bilgiler','Specifications','Характеристики'])+'</summary><dl>'+
         s.rows.map(([a,b])=>'<div><dt>'+a+'</dt><dd>'+b+'</dd></div>').join('')+
         '</dl></details><div class="links">'+doc+'<a target="_blank" rel="noopener" href="https://wa.me/905332351487?text='+encodeURIComponent(name+' '+label('message'))+'">'+label('quote')+' ↗</a></div></div>';
@@ -201,7 +216,11 @@
       attach(article.querySelector('.stage'),i,s.labels);
     });
   }
-  attach($('#featured'),first,[],true);
+  if(group>=0)attach($('#featured'),first,[],true);
+  else{
+    $('.spot').remove();
+    $('.film').classList.add('full-catalog');
+  }
   function resume(){
     cancelAnimationFrame(frame);frame=0;
     for(const el of views.keys()){

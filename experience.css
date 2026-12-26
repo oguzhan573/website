@@ -86,7 +86,7 @@ body.inspecting :is(.mast,.controls) {display:none}
 }
 @keyframes bridge {from{transform:scaleY(0)}}
 @keyframes unroll {from{opacity:0;transform:translateY(-10px) scale(.98)}}
-.docked .mast {--dial-size:76px;--dial-y:clamp(124px,20vh,180px)}
+.docked .mast {--dial-size:76px;--dial-y:clamp(169px,20vh,180px)}
 .docked #mobile-menu {display:grid;position:fixed;place-items:center;right:var(--gutter);top:calc(var(--dial-y) - var(--dial-size)/2);width:var(--dial-size);height:var(--dial-size);border-radius:100%;backdrop-filter:none;background:radial-gradient(transparent 51%,#4392da18 67%,#9addff35);box-shadow:0 0 22px #3e86ea22,inset 0 0 15px #2078bb22;animation:arrive .46s ease-out both}
 .docked #mobile-menu i {display:none}
 .docked:not(.ready) .mini {display:block;width:73%}
@@ -96,7 +96,7 @@ body.inspecting :is(.mast,.controls) {display:none}
 @media(min-width:711px){
  .docked #navigation {position:fixed;right:calc(var(--gutter) + var(--dial-size) / 2);top:var(--dial-y);border:none;width:270px;height:0;background:none;backdrop-filter:none;box-shadow:none;display:block;padding:0;z-index:11;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .28s,visibility .32s}
  .docked #mobile-menu[aria-expanded=true]+#navigation {opacity:1;visibility:visible;pointer-events:auto}
- .docked #mobile-menu[aria-expanded=true]+#navigation::before {content:"";position:absolute;inset:-120px 36px -120px -15px;clip-path:polygon(0 0,74% 0,100% 37%,100% 63%,74% 100%,0 100%)}
+ .docked #mobile-menu[aria-expanded=true]+#navigation::before {content:"";position:absolute;inset:-161px 36px -161px -15px;clip-path:polygon(0 0,78% 0,100% 37%,100% 63%,78% 100%,0 100%)}
  .docked #navigation>a,.docked #navigation>.dropdown {
    position:absolute;display:flex;align-items:center;justify-content:center;
    border:1px solid #a3caff60;border-radius:32px;backdrop-filter:blur(18px);background:#06112cf2;
@@ -106,11 +106,12 @@ body.inspecting :is(.mast,.controls) {display:none}
    transform:translate(var(--r),calc(-1 * var(--dy))) scale(.22);opacity:0
  }
  .docked #mobile-menu[aria-expanded=true]+#navigation>* {transform:translateY(-50%);opacity:1;transition-delay:var(--delay)}
- .docked #navigation>:nth-child(1){--dy:-98px;--r:86px;--line:94px;--a:49deg;--delay:0s}
- .docked #navigation>:nth-child(2){--dy:-49px;--r:116px;--line:82px;--a:23deg;--delay:.04s}
- .docked #navigation>:nth-child(3){--dy:0px;--r:132px;--line:88px;--a:0deg;--delay:.08s}
- .docked #navigation>:nth-child(4){--dy:49px;--r:116px;--line:82px;--a:-23deg;--delay:.12s}
- .docked #navigation>:nth-child(5){--dy:98px;--r:86px;--line:94px;--a:-49deg;--delay:.16s}
+ .docked #navigation>:nth-child(1){--dy:-115px;--r:86px;--line:101px;--a:53deg;--delay:0s}
+ .docked #navigation>:nth-child(2){--dy:-69px;--r:116px;--line:93px;--a:31deg;--delay:.03s}
+ .docked #navigation>:nth-child(3){--dy:-23px;--r:132px;--line:91px;--a:10deg;--delay:.06s}
+ .docked #navigation>:nth-child(4){--dy:23px;--r:132px;--line:91px;--a:-10deg;--delay:.09s}
+ .docked #navigation>:nth-child(5){--dy:69px;--r:116px;--line:93px;--a:-31deg;--delay:.12s}
+ .docked #navigation>:nth-child(6){--dy:115px;--r:86px;--line:101px;--a:-53deg;--delay:.15s}
  .docked #navigation>*::after {content:"";position:absolute;left:100%;top:50%;width:var(--line);height:1px;border-top:1px dashed #c7e4ffb3;transform:rotate(var(--a));transform-origin:left;background:none;margin:0;pointer-events:none}
  .docked #navigation>*::before {content:"";width:5px;height:5px;flex:none;margin-right:10px;border-radius:50%;background:#81d8ff;box-shadow:0 0 8px #2dbeff}
  .docked #navigation>*:hover {background:#10335b}
@@ -127,7 +128,33 @@ body.inspecting :is(.mast,.controls) {display:none}
 }
 @media(min-width:711px) and (max-height:510px){
  .docked .mast {--dial-y:50vh}
- .docked #categories {max-height:85dvh;top:calc(20px - 42dvh)}
+ .docked #categories {max-height:85dvh;top:calc(-3px - 42dvh)}
+}
+.cnc-menu>a{display:flex;align-items:center;height:100%;white-space:nowrap}
+.cnc-menu>a:hover,.cnc-menu>a:focus-visible,#cnc-links a:hover{color:#9be5ff}
+#cnc-toggle{padding-left:6px;justify-content:center}
+#cnc-toggle .caret{width:18px;height:18px;padding:3px;border-radius:50%}
+#cnc-toggle[aria-expanded=true] .caret{background:#37c0ff33}
+#cnc-links{min-width:220px;padding:8px 6px 4px}
+#cnc-links a{position:relative;padding:15px 14px 12px 48px;font-weight:650}
+#cnc-links a:is(:hover,:focus-visible){background:#6bbaff14;color:#bcf4ff}
+@media(min-width:711px){
+  body:not(.docked) .nav .cnc-menu{position:relative}
+  body:not(.docked) #cnc-toggle[aria-expanded=true]::after{content:"";position:absolute;top:100%;left:-10px;width:100%;height:14px}
+  .docked #cnc-links{left:auto;right:calc(100% + 10px);top:-12px;padding:5px}
+  .docked #cnc-links a{padding:12px 50px 12px 14px}
+  .docked #cnc-toggle[aria-expanded=true]::after{content:"";position:absolute;right:100%;width:12px;height:100%}
+}
+@media(max-width:710px){
+  .nav .cnc-menu{display:grid;grid-template-columns:1fr 46px;align-items:center}
+  .cnc-menu>a{padding:15px 2px;font-size:14px}
+  #cnc-toggle{padding:0}
+  #cnc-links{position:relative;top:auto;left:auto;grid-column:1/-1;width:100%;min-width:0;padding:6px 0 7px;border:0;box-shadow:none}
+  #cnc-links a{color:#9be5ff}
+}
+@media(min-width:711px) and (max-width:930px){
+ body:not(.docked) .mast #navigation{padding-inline:10px;font-size:clamp(9px,1.18vw,11px);letter-spacing:.035em;white-space:nowrap}
+ body:not(.docked) #navigation>:not(:last-child)::after{width:5px;margin-inline:5px}
 }
 @media(prefers-reduced-motion:reduce){.mast *,.mast *::before{animation:none!important;transition:none!important}}
 
@@ -146,7 +173,7 @@ body.inspecting :is(.mast,.controls) {display:none}
 
 /* Branches from the product menu to each category */
 #categories a,#categories button {position:relative}
-#categories .branches {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:2;fill:none;stroke:#5bbcff;stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round}
+:is(#categories,#cnc-links) .branches {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:2;fill:none;stroke:#5bbcff;stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round}
 .branches .stem {stroke:#70cfff;stroke-width:1.4;stroke-dasharray:1;animation:draw-stem .28s ease-out both}
 @keyframes draw-stem {from{stroke-dashoffset:1}}
 .branches .hub {fill:#a4f5ff;filter:drop-shadow(0 0 5px #25c6ff)}

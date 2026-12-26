@@ -12,6 +12,10 @@
     for(const word of words)for(let i=0;i<word.length-1;i++)ids.add((' '+word+' ').slice(i,i+3));
     return ids;
   }
+  samples[0].push('维修','技术服务','الصيانة','الخدمة الفنية');
+  samples[1].push('备件','قطع الغيار');
+  samples[2].push('数控','التصنيع');
+  samples[3].push('产品','معلومات المنتج');
   const examples=samples.flatMap((list,i)=>list.map(s=>[i,grams(s)]));
   function classify(message){
     const input=grams(message);
@@ -36,13 +40,14 @@
     <div id="sms-box" hidden>
       <header><strong>SMSMED</strong><span></span><button type="button" class="dismiss">×</button></header>
       <p class="greet" role="status"></p>
+      <div class="quick"></div>
       <form><textarea required maxlength="600" rows="3"></textarea><p></p>
       <button class="send" type="submit"></button></form>
       <div class="handoff" hidden><a></a><button type="button"></button></div>
     </div>`;
   document.body.append(el);
   const $=q=>el.querySelector(q),toggle=$('.launcher'),box=$('#sms-box'),field=$('textarea'),response=$('.greet'),form=$('form'),handoff=$('.handoff');
-  const txt=(...a)=>a[['tr','en','ru'].indexOf(document.documentElement.lang)]||a[0];
+  const txt=(...a)=>smsLocale.pick(a);
   let timer;
   function type(message,done){
     clearTimeout(timer);
@@ -59,7 +64,19 @@
     }
     tick();
   }
+  const topics=()=>txt(['Teknik servis','Yedek parça','CNC','Ürün bilgisi','Genel bilgi'],['Service','Spare parts','CNC','Products','General enquiry'],['Сервис','Запчасти','ЧПУ','Продукция','Общий вопрос']);
   function language(){
+    $('.quick').replaceChildren(...topics().slice(0,4).map((name,i)=>{
+      const b=document.createElement('button');
+      b.type='button';b.textContent=name;
+      b.onclick=()=>{
+        field.value=name+' · ';
+        field.focus({preventScroll:true});
+        type(txt(['Model ve servis ihtiyacınızı yazın.','Hangi yedek parçayı arıyorsunuz?','Projenizin malzemesini ve adedini yazın.','Hangi modelle ilgileniyorsunuz?'][i],
+          'Please add the model or project details.','Уточните модель или детали проекта.','请填写型号或项目详情。','يرجى توضيح الطراز أو تفاصيل المشروع.'));
+      };
+      return b;
+    }));
     toggle.title=txt('Nasıl yardımcı olabiliriz?','How can we help?','Чем мы можем помочь?');
     toggle.setAttribute('aria-label',toggle.title);
     $('header span').textContent=txt('Dijital asistan','Digital assistant','Цифровой помощник');
@@ -72,7 +89,7 @@
     $('.handoff button').textContent=txt('İptal','Cancel','Отмена');
   }
   function greet(){
-    form.hidden=false;handoff.hidden=true;
+    $('.quick').hidden=false;form.hidden=false;handoff.hidden=true;
     $('.handoff a').removeAttribute('href');
     type(txt('Merhaba, SMSMED’e hoş geldiniz. Size nasıl yardımcı olabiliriz?','Welcome to SMSMED. How can we help?','Добро пожаловать в SMSMED. Чем мы можем помочь?'));
     field.focus({preventScroll:true});
@@ -97,11 +114,10 @@
     const message=field.value.trim();
     if(!message){field.focus();return}
     const intent=classify(message);
-    const topics=txt(['Teknik servis','Yedek parça','CNC','Ürün bilgisi','Genel bilgi'],['Service','Spare parts','CNC','Products','General enquiry'],['Сервис','Запчасти','ЧПУ','Продукция','Общий вопрос']);
-    const topic=topics[intent];
+    const topic=topics()[intent];$('.quick').hidden=true;
     const url='https://wa.me/905332351487?text='+encodeURIComponent('['+topic+'] '+message);
     form.hidden=true;handoff.hidden=false;$('.handoff a').href=url;
-    type(txt(topic+' için sizi WhatsApp’a yönlendiriyorum…',topic+' · I’m taking you to WhatsApp…',topic+' · Перенаправляю вас в WhatsApp…'),()=>location.assign(url));
+    type(txt(topic+' için sizi WhatsApp’a yönlendiriyorum…',topic+' · I’m taking you to WhatsApp…',topic+' · Перенаправляю вас в WhatsApp…',topic+' · 即将转至 WhatsApp…',topic+' · جارٍ التحويل إلى واتساب…'),()=>location.assign(url));
   };
   addEventListener('pagehide',close);
 })();

@@ -162,5 +162,49 @@ h1{margin:clamp(26px,3vw,48px) 0 12px;background:linear-gradient(110deg,#fff,#a5
 .machine-info dt,.machine-info p{color:#a7c1dc}
 .machine-info dd{margin:0;text-align:right;font-weight:700}
 .machine-info p{font-size:13px}
+.film{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:space-between;min-height:clamp(420px,61svh,760px)}
+.film video,.film:before{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mask-image:linear-gradient(to bottom,#000 55%,#000e 68%,#0008 81%,#0002 93%,transparent 100%)}
+.film video{object-fit:cover;object-position:50% 39%;opacity:.84;z-index:-2}
+.film:before{content:"";z-index:-1;background:linear-gradient(90deg,#02091ec7,transparent 65%),linear-gradient(180deg,#021029d9,transparent 29%,#01112a22 52%,#030b1ef5)}
+.film .top{color:white;border-bottom-color:#bdddff30}
+.film-copy{margin:0 var(--edge);padding:95px 0 clamp(35px,6vh,82px);position:relative}
+.film h1{margin:0 0 16px;font-size:clamp(39px,5.4vw,90px);background:none;color:white;text-shadow:0 2px 24px #00122555}
+.film .introText{max-width:min(59ch,82%);font-size:clamp(15px,1.25vw,20px);color:#e0eefb;line-height:1.65;text-wrap:pretty}
+#film-toggle{position:absolute;right:0;bottom:clamp(35px,6vh,82px);width:46px;height:46px;border-radius:50%;border:1px solid #c9ebff9c;background:#06152f77;backdrop-filter:blur(8px)}
+#film-toggle:hover{background:#18507c}
+#film-toggle:before{content:"";display:block;margin:auto;border-left:11px solid currentColor;border-block:7px solid transparent;width:0;transform:translateX(1px)}
+#film-toggle[data-playing=true]:before{width:6px;height:14px;border:0;border-inline:3px solid currentColor;transform:none}
+footer{flex-wrap:wrap}
+.film-credit{flex-basis:100%;font-size:11px;color:#93aac5}
+.film-credit a{text-decoration:underline;text-underline-offset:3px}
+#machines .cut-toggle{color:#a6efff;font-size:12px;letter-spacing:0;display:flex;align-items:center;gap:8px;min-height:32px}
+#machines .cut-toggle[hidden]{display:none}
+.cut-toggle:before{content:"";width:4px;height:10px;border-inline:2px solid currentColor}
+.cut-toggle[data-running=false]:before{width:0;height:0;border-block:5px solid transparent;border-left:8px solid currentColor;border-right:0}
+#machines .detail{padding:0 14px;font-size:14px}
+#machines .detail[aria-pressed=true]{background:#b7efff;color:#061b32}
+@media(max-width:640px){
+ .film{min-height:470px}
+ .film video{object-position:57% 40%}
+ .film-copy{padding-bottom:30px}
+ .film .introText{max-width:none;font-size:14px}
+ #film-toggle{width:40px;height:40px;bottom:auto;top:20px}
+ #machines .model .caption{letter-spacing:.04em;font-size:10px;gap:3px}
+ #machines .tools .detail{order:5;height:33px;font-size:13px}
+}
+#machines .tools{flex-wrap:wrap}
+#machines .door{padding:0 16px;font-size:14px;background:#174463;color:#e6faff}
+#machines .door:hover{background:#216183}
+#machines .area{height:clamp(300px,27vw,450px)}
+#machines .model:before{background:radial-gradient(ellipse 46% 12% at 50% 80%,#010614c9,transparent);inset:0;mask-image:none}
+#machines .model>*{position:relative}
+#machines .area{border-radius:10px;margin-bottom:12px;overflow:hidden}
+@media(max-width:540px){
+ #machines .tools{gap:5px}
+ #machines .tools :is(.spin,.door){min-width:0;font-size:13px;padding:0 10px}
+ #machines .tools button{min-width:33px}
+ #machines .area{height:clamp(225px,62vw,300px)}
+ #machines .machine-info dt{flex-shrink:0}
+}
 @media(max-width:900px){#machines .pair{grid-template-columns:100%}.machine-info{font-size:14px}}
 

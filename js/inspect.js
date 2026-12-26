@@ -6,7 +6,7 @@
   const view=window.smsView={index:-1,angles,zoom:1,x:0,y:0};
   const pointers=new Map();
   const refresh=()=>dispatchEvent(new Event('motionchange'));
-  const translate=words=>words[({tr:0,en:1,ru:2})[document.documentElement.lang]||0];
+  const translate=words=>smsLocale.pick(words);
   function update(){
     view.x=clamp(view.x,-innerWidth*.46*view.zoom,innerWidth*.46*view.zoom);
     view.y=clamp(view.y,-innerHeight*.4*view.zoom,innerHeight*.4*view.zoom);

@@ -276,24 +276,47 @@
   document.body.append(callouts);
   let hover=-1,amount=0,target=0,prior=-1;
   const names=callouts.querySelectorAll('span'),dots=callouts.querySelectorAll('circle'),wires=callouts.querySelectorAll('polyline');
-  const leave=()=>{hover=-1;target=0;schedule()};
+  const toggles=[...document.querySelectorAll('.split-toggle')];
+  const touch=matchMedia('(hover:none) and (pointer:coarse) and (max-width:600px), (hover:none) and (pointer:coarse) and (max-height:550px)');
+  function split(i){
+    hover=i;target=Number(i>=0);
+    toggles.forEach((b,k)=>{
+      const on=k===i;
+      b.setAttribute('aria-pressed',String(on));
+      b.dataset.i=on?'join':'split';
+      b.textContent=smsLocale.pick(copy[b.dataset.i]);
+    });
+    schedule();
+  }
+  const leave=()=>{if(hover>=0)split(-1);else schedule()};
+  function updateInput(){
+    document.body.classList.toggle('phone-controls',touch.matches);
+    leave();
+  }
+  touch.addEventListener('change',updateInput);
+  document.body.classList.toggle('phone-controls',touch.matches);
+  toggles.forEach((b,i)=>b.onclick=()=>{
+    if(!touch.matches)return;
+    if(Math.abs(smsJourney.position()-i-2)>.13)figures[i].closest('.chapter').scrollIntoView({behavior:'instant'});
+    split(hover===i?-1:i);
+  });
   figures.forEach((figure,i)=>{
     const button=figure.querySelector('button');
     const over=e=>{
-      if(e.pointerType==='touch'||view.index!==-1||e.buttons||Math.abs(smsJourney.position()-i-2)>.17)return;
+      if(touch.matches||e.pointerType==='touch'||view.index!==-1||e.buttons||Math.abs(smsJourney.position()-i-2)>.17)return;
       if(hover!==i){hover=i;target=1;schedule()}
     };
     button.addEventListener('pointerenter',over);button.addEventListener('pointermove',over);
-    button.addEventListener('pointerleave',leave);
-    button.addEventListener('pointerdown',leave);
-    button.addEventListener('pointercancel',leave);
+    button.addEventListener('pointerleave',()=>{if(!touch.matches)leave()});
+    button.addEventListener('pointerdown',()=>{if(!touch.matches)leave()});
+    button.addEventListener('pointercancel',()=>{if(!touch.matches)leave()});
     button.addEventListener('pointerup',over);
   });
   addEventListener('blur',leave);
   function annotate(obj,cam){
     const id=obj.focus,meta=obj.userData;
     if(id!==prior||view.index!==-1)return;
-    const box=figures[id].getBoundingClientRect(),lang=['tr','en','ru'].indexOf(document.documentElement.lang);
+    const box=figures[id].getBoundingClientRect(),lang=smsLocale.current();
     callouts.hidden=false;
     const margin=Math.max(2,box.width*.01);
     const entries=smsParts[meta.index].map(([,p,title],j)=>({
@@ -309,7 +332,7 @@
       for(const el of [label,wires[j],dots[j]])el.style.display=entry?'':'none';
       if(!entry)return;
       const q=entry.point,x=(1+q.x)*width/2,y=(1-q.y)*height/2;
-      const str=entry.title.split('|')[lang]||entry.title.split('|')[0];
+      const str=smsLocale.pick(entry.title.split('|'),lang);
       if(label.textContent!==str)label.textContent=str;
       const right=j%2;
       const lx=right?box.right-label.offsetWidth-margin:box.left+margin;
@@ -338,7 +361,7 @@
     const orbit=progress;
     const near=Math.round(orbit)-2;
     prior=!inspecting&&Math.abs(orbit-near-2)<.14?near:-1;
-    if(prior!==hover||inspecting){hover=-1;target=0}
+    if(hover>=0&&(prior!==hover||inspecting))leave()
     if(inspecting||prior<0)amount=0;
     if(Math.abs(target-amount)>.001){amount+=(target-amount)*.17;schedule()}else amount=target;
     if(prior<0||prior>=figures.length)callouts.hidden=true;
@@ -397,7 +420,7 @@
       obj.scale.setScalar(scale*size*(.88-[.29,.27,.32,.22,.23,.36][focus]*obj.userData.explode));
     }
   }
-  let width, height, frame=0, last=0, t=0, dirty=true;
+  let width=innerWidth, height=innerHeight, frame=0, last=0, t=0, dirty=true;
   const paused=()=>document.body.classList.contains('paused') || !!document.querySelector('dialog[open]');
   function resize(){
     width=innerWidth; height=innerHeight;
@@ -414,6 +437,7 @@
   function draw(stamp) {
     frame=0;
     if(gl.isContextLost()||document.hidden)return;
+    if(!innerWidth||!innerHeight){dirty=true;return}
     if (dirty) resize();
     const stopped=paused();
     const delta=Math.min((stamp-last)/1000,.05);
@@ -463,23 +487,49 @@
     if(!document.body.classList.contains('ready'))document.body.classList.add('ready');
     if(!stopped) schedule();
   }
-  function schedule(){if(!frame) frame=requestAnimationFrame(draw)}
-  addEventListener('pointermove',e=>{if(e.pointerType!=='touch')aim.set(e.clientX/width-.5,e.clientY/height-.5)});
+  function renderFrame(time){
+    try{draw(time)}catch(error){
+      document.body.classList.remove('ready');
+      callouts.hidden=true;
+      console.error(error);
+    }
+  }
+  function schedule(){if(!frame)frame=requestAnimationFrame(renderFrame)}
+  // Navigation can deliver a pointer event before the first renderer resize.
+  // A non-finite target would persist through every subsequent cursor.lerp().
+  addEventListener('pointermove',e=>{
+    if(e.pointerType==='touch'||!innerWidth||!innerHeight)return;
+    const x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5;
+    if(Number.isFinite(x)&&Number.isFinite(y))aim.set(x,y);
+  });
   addEventListener('resize',()=>{dirty=true;schedule()});
   addEventListener('scroll',schedule,{passive:true});
   addEventListener('motionchange',schedule);
   document.fonts.ready.then(schedule);
   function resume(){
+    aim.set(0,0);cursor.set(0,0);last=0;
     cancelAnimationFrame(frame);frame=0;dirty=true;amount=0;leave();
     for(const a of view.angles)Object.assign(a,{yaw:0,pitch:0,manual:false});
   }
-  addEventListener('pageshow',resume);
+  addEventListener('pagehide',()=>{
+    cancelAnimationFrame(frame);frame=0;
+    document.body.classList.remove('ready');callouts.hidden=true;
+  });
+  addEventListener('pageshow',e=>{
+    if(e.persisted&&!gl.isContextLost()){
+      renderer.resetState?.();
+      canvas.width=1;canvas.height=1;
+      renderer.autoClear=false;
+    }
+    resume();
+    requestAnimationFrame(()=>{dirty=true;schedule()});
+  });
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)resume()});
   canvas.addEventListener('webglcontextlost',e=>{
     e.preventDefault();document.body.classList.remove('ready');callouts.hidden=true;
   });
   canvas.addEventListener('webglcontextrestored',()=>{
-    drawProduct=smsStudio(renderer);
+    renderer.autoClear=false;drawProduct=smsStudio(renderer);
     for(const obj of productModels.values())delete obj.userData.light;
     if(mill)delete mill.userData.light;
     resume();

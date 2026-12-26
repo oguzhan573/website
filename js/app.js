@@ -3,13 +3,13 @@
   const all = selector => [...document.querySelectorAll(selector)];
   const icon = id => `<svg class="icon" aria-hidden="true"><use href="#${id}"/></svg>`;
   const pad = number => String(number).padStart(2,'0');
-  const langCodes = ['tr','en','ru'];
+  const langCodes = smsLocale.codes;
   const panel = $('#panel'), content = $('#panel-body');
   const mobile = $('#mobile-menu'), langBtn = $('#choose-lang'), productBtn = $('#products-toggle');
-  const nav = $('#navigation'), motion = $('#motion');
+  const nav = $('#navigation');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let language=0, current=-1;
-  const pick = list => list[language];
+  const pick = list => smsLocale.pick(list,language);
   const label = key => pick(copy[key]);
   const recall = key => {try {return localStorage.getItem(key)} catch {return null}};
   function save(key,value) {try {localStorage.setItem(key,value)} catch {}}
@@ -26,6 +26,7 @@
             <div class="hint-parts" id="tip-${i}"><span data-i="hoverParts"></span><span class="board-note" hidden data-i="boardNote"></span></div>
           </div>
           <div class="product-copy">
+            <button class="split-toggle" type="button" aria-pressed="false" data-i="split"></button>
             <div class="eyebrow small"><span data-i="products"></span> / ${pad(i+1)}</div>
             <h2></h2>
             <p></p>
@@ -37,9 +38,9 @@
   }
   $('#categories').insertAdjacentHTML('beforeend',`<button data-catalog="-1"><span data-i="catalog"></span>${icon('layers')}</button>`);
   copy.hoverParts=['İmleci ürünün dışına taşıdığınızda parçalar birleşir.','Move the pointer away to reassemble the product.','Уберите указатель, чтобы собрать изделие.'];
-  copy.line=['Üretim Hattımız','Production line','Производство'];
+  copy.line=['Üretim Hattımız','Our production line','Производственная линия'];
   copy.cncInspect=['CNC çözümlerini incele','Explore CNC solutions','Подробнее о ЧПУ'];
-  copy.cncNote=['Temsili işleme animasyonu','Illustrative machining animation','Схема обработки'];
+  Object.assign(copy,smsLocale.content);
   copy.boardNote=['Yeşil kontrol kartı temsilidir.','The green control board is illustrative.','Зелёная плата показана условно.'];
   copy.boards=['Elektronik kart onarımı ve yazılım desteği','Circuit board repair and software support','Ремонт плат и поддержка ПО'];
   copy.messageIntro=['Ürünlerimizle ilgili sorunuzu veya CNC projenizin ayrıntılarını paylaşın.','Tell us about your CNC project or ask a question about our products.','Расскажите о вашем проекте ЧПУ или задайте вопрос о продукции.'];
@@ -98,17 +99,14 @@
   }
   function setPaused(isPaused){
     document.body.classList.toggle('paused',isPaused);
-    const text=label(isPaused?'play':'pause');
-    motion.title=text;
-    motion.setAttribute('aria-label',text);
-    motion.innerHTML=icon(isPaused?'play':'pause');
     dispatchEvent(new Event('motionchange'));
   }
   function translate(code) {
     language=Math.max(0,langCodes.indexOf(code));
-    document.documentElement.lang=langCodes[language];
+    smsLocale.apply(language);
     window.smsAbout?.(language);
     document.title='SMSMED Medikal | '+label('tagline');
+    cncBtn.setAttribute('aria-label',label('line'));
     $('#choose-lang span').textContent=langCodes[language].toUpperCase();
     all('[data-i]').forEach(el=>el.textContent=label(el.dataset.i));
     const draftLabel=$('#mail-form .draft textarea');
@@ -125,17 +123,17 @@
     all('.product').forEach((el,i)=>{
       el.querySelector('h2').textContent=pick(groups[i].name);
       el.querySelector('p').textContent=pick(groups[i].description);
-      el.querySelectorAll('button').forEach(button=>button.setAttribute('aria-label',pick(groups[i].name)+' · '+label(button.hasAttribute('data-inspect')?'inspect':'view')));
+      el.querySelectorAll('button[data-catalog]').forEach(button=>button.setAttribute('aria-label',pick(groups[i].name)+' · '+label(button.hasAttribute('data-inspect')?'inspect':'view')));
     });
     for(const [el,key] of [[langBtn,'lang'],[mobile,'menu'],[$('#dismiss'),'close']])el.setAttribute('aria-label',label(key));
     setPaused(document.body.classList.contains('paused'));
     update(true);
   }
 
-  const triggers=[mobile,langBtn,productBtn];
+  const cncBtn=$('#cnc-toggle'), submenus=[productBtn,cncBtn];
+  const triggers=[mobile,langBtn,...submenus];
   const docked=()=>document.body.classList.contains('docked');
-  let hideTimer,productTimer,hoverOpened=false;
-  const dropdown=$('.dropdown');
+  let hideTimer,submenuTimer,hoverOpened=null;
   function pointerOver(event){return event.pointerType==='mouse' && !matchMedia('(max-width:710px)').matches}
   mobile.addEventListener('pointerenter',event=>{
     clearTimeout(hideTimer);
@@ -146,16 +144,22 @@
     if(!pointerOver(event))return;
     hideTimer=setTimeout(()=>{if(docked())hideMenus()},380);
   });
-  dropdown.addEventListener('pointerenter',event=>{
-    clearTimeout(productTimer);
-    if(!pointerOver(event))return;
-    hoverOpened=true;
-    expand(langBtn,false);
-    expand(productBtn,true);
-  });
-  dropdown.addEventListener('pointerleave',event=>{
-    if(pointerOver(event))productTimer=setTimeout(()=>expand(productBtn,false),180);
-  });
+  for(const btn of submenus){
+    const dropdown=btn.closest('.dropdown');
+    dropdown.addEventListener('pointerenter',event=>{
+      if(!pointerOver(event))return;
+      clearTimeout(submenuTimer);
+      hoverOpened=btn;
+      expand(langBtn,false);
+      for(const other of submenus)expand(other,other===btn);
+    });
+    dropdown.addEventListener('pointerleave',event=>{
+      if(pointerOver(event))submenuTimer=setTimeout(()=>expand(btn,false),180);
+    });
+    dropdown.addEventListener('focusout',event=>{
+      if(event.relatedTarget&&!dropdown.contains(event.relatedTarget))expand(btn,false);
+    });
+  }
   function expand(trigger,open){
     trigger.setAttribute('aria-expanded',String(open));
     const pop=document.getElementById(trigger.getAttribute('aria-controls'));
@@ -164,18 +168,18 @@
   }
   function hideMenus(){
     clearTimeout(hideTimer);
-    clearTimeout(productTimer);
-    hoverOpened=false;
+    clearTimeout(submenuTimer);
+    hoverOpened=null;
     triggers.forEach(el=>expand(el,false));
   }
   for(const trigger of triggers) trigger.addEventListener('click',()=>{
-    if(trigger===productBtn && hoverOpened && productBtn.getAttribute('aria-expanded')==='true'){
-      hoverOpened=false;
+    if(trigger===hoverOpened && trigger.getAttribute('aria-expanded')==='true'){
+      hoverOpened=null;
       return;
     }
     const open=trigger.getAttribute('aria-expanded')!=='true';
     for(const el of triggers){
-      if(trigger===productBtn && el===mobile)continue;
+      if(submenus.includes(trigger) && el===mobile)continue;
       expand(el,el===trigger && open);
     }
   });
@@ -188,10 +192,6 @@
     save('smsmed-lang',button.lang);
     scrollToChapter(previous,true);
     langBtn.focus({preventScroll:true});
-  });
-  motion.addEventListener('click',()=>{
-    setPaused(!document.body.classList.contains('paused'));
-    save('smsmed-motion',document.body.classList.contains('paused')?'pause':'play');
   });
   reduced.addEventListener('change',e=>setPaused(e.matches));
   document.addEventListener('click',e=>{
@@ -213,7 +213,7 @@
   document.addEventListener('focusin',e=>{
     if(!nav.contains(e.target) && !mobile.contains(e.target)){
       expand(mobile,false);
-      expand(productBtn,false);
+      for(const btn of submenus)expand(btn,false);
     }
     if(!$('.language').contains(e.target))expand(langBtn,false);
   });
@@ -239,7 +239,14 @@
       try {history.replaceState(null,'',hash)} catch {}
     }
   });
-  addEventListener('hashchange',()=>scrollToChapter(roots.get(location.hash)??0,true));
+  function align(){
+    if(location.hash==='#bize-yazin')$('#bize-yazin').scrollIntoView({behavior:'instant'});
+    else scrollToChapter(roots.get(location.hash)??0,true);
+  }
+  addEventListener('hashchange',()=>{
+    clearTimeout(resizeTimer);resizing=false;
+    align();update(true);
+  });
   // Re-anchor after rotation, including when a smooth jump was in flight.
   let resizing=false, resizeTarget, resizeTimer, viewportWidth=innerWidth;
   addEventListener('resize',()=>{
@@ -318,12 +325,18 @@
     showDialog(label('request'),true);
   });
 
-  setPaused(reduced.matches || recall('smsmed-motion')==='pause');
+  all('[data-post]').forEach(button=>button.onclick=()=>{
+    const id=button.dataset.post;
+    const link=id==='cnc'?'cnc.html':'urunler.html?grup='+(id==='table'?'ameliyat-masalari':'lambalar');
+    content.innerHTML='<article class="post-copy"><p>'+label(id+'Article').split('~').join('</p><p>')+'</p><a class="action" href="'+link+'">'+label(id==='cnc'?'cncInspect':'view')+icon('arrow')+'</a></article>';
+    showDialog(label(id+'Post'));
+  });
+  setPaused(reduced.matches);
   translate(recall('smsmed-lang')||'tr');
   if($('#mail-form'))mountForm($('#mail-form'),false);
   if('scrollRestoration' in history)history.scrollRestoration='manual';
   function restoreChapter(){
-    scrollToChapter(roots.get(location.hash)??0,true);
+    align();
     update(true);
     dispatchEvent(new Event('motionchange'));
   }
@@ -331,6 +344,10 @@
   const initial=location.hash;
   document.fonts.ready.then(()=>{if(initial&&location.hash===initial)restoreChapter()});
   addEventListener('pageshow',event=>{
-    if(event.persisted&&location.hash)requestAnimationFrame(restoreChapter);
+    if(event.persisted){
+      const saved=recall('smsmed-lang')||'tr';
+      if(saved!==document.documentElement.lang)translate(saved);
+      requestAnimationFrame(restoreChapter);
+    }
   });
 })();

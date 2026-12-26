@@ -26,7 +26,6 @@ body:has(dialog[open]) .partNames{display:none}
 @media(max-width:940px){.contact-block{grid-template-columns:100%;gap:34px}.mapbox{height:300px;min-height:0}.contact-block .actions{flex-wrap:wrap}.repair{margin-top:16px}#teknik-servis .spread{gap:28px}}
 @media(max-width:710px),(pointer:coarse){.hint-parts{display:none}.partNames span{padding:2px 4px;font-size:10px}.partNames span:last-child{margin-top:-12px}.tagline{font-size:13px;letter-spacing:0}.contact-block h2,#teknik-servis h2{font-size:35px}}
 #results .tools button:nth-child(4){min-width:115px}
-#results .tools button:nth-child(5){min-width:130px}
 #results .tools{min-height:40px}
 /* Keep the assembly tip above the page controls on short screens. */
 @media(min-width:711px) and (max-height:620px){.ready .figure .hint-parts{top:calc(100% + 32px);max-width:100%}}
@@ -48,7 +47,6 @@ body:has(dialog[open]) .partNames{display:none}
 .comparison .stage,.photograph{height:clamp(280px,31vw,530px)}
 .photograph{display:grid;place-items:center;grid-template-rows:100%;padding:5%;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at center,#f6faff,#cedef1);border:1px solid var(--line);border-radius:14px}
 .photograph img{max-width:100%;object-fit:contain;mix-blend-mode:multiply}
-.stage.plain svg,.stage.plain .tag{display:none}
 .comparison .tools{gap:6px;flex-wrap:wrap}
 .comparison .tools button{height:38px;min-width:38px}
 .comparison .tools button:nth-child(n+4){font:600 13px Manrope;padding:0 12px}
@@ -169,4 +167,102 @@ body.away #grain:not([hidden])+.grain-shade{background:linear-gradient(90deg,#05
  body.reading-form .progress,body.reading-form #advance{visibility:hidden}
  body.reading-form #sms-chat{right:4px}
  body.end:has(#mail-form :focus) :is(#sms-chat,.controls){visibility:hidden}
+}
+/* Production, service and editorial sections */
+.made,.journal,#iletisim>.contact-title,#iletisim>#bize-yazin{width:min(100%,1250px);min-width:0}
+.made>h2,.journal>h2,.contact-title{font-size:clamp(46px,6.7vw,110px);letter-spacing:-.045em;line-height:1.05;margin:.18em 0 .35em}
+.made>p{max-width:44ch;font-size:clamp(18px,1.75vw,29px);line-height:1.5;color:#c5e4f6}
+.disciplines,.posts,.industries>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,2vw,40px);margin-top:44px}
+.disciplines>div,.industries span{padding:19px 0 0;border-top:1px solid #76e8ff83;position:relative}
+.disciplines span,.industries span:before{font:600 14px 'Chakra Petch',sans-serif;color:#8be6fe;letter-spacing:.1em;display:block}
+.disciplines h3,.industries span{font-size:clamp(21px,2.1vw,34px);margin:16px 0 8px;line-height:1.2;letter-spacing:-.03em}
+.disciplines svg{color:#8ce8ff;filter:drop-shadow(0 0 11px #3ea8ff55)}
+.disciplines span{float:inline-end}
+.disciplines p{font-size:clamp(14px,1.12vw,18px);line-height:1.6;color:#bad2e9}
+.disciplines>div:before{content:"";position:absolute;top:-2px;left:0;height:3px;width:32px;background:#77deff;transition:width .45s}
+.disciplines>div:hover:before{width:100%}
+.industries{counter-reset:sector;margin:74px 0}
+.industries>div{margin-top:18px}
+.industries span:before{counter-increment:sector;content:"0" counter(sector);margin-bottom:16px}
+#teknik-servis .repair{position:relative;border:0;border-radius:16px;isolation:isolate}
+#teknik-servis .repair img{height:clamp(280px,44vh,515px);transition:transform .85s;filter:contrast(1.08)}
+#teknik-servis .repair:hover img{transform:scale(1.045)}
+#teknik-servis .repair figcaption{position:absolute;inset:auto 0 0;padding:90px 26px 24px;background:linear-gradient(transparent,#011125ed);border:0;font-size:clamp(18px,1.65vw,27px);text-wrap:balance;color:white}
+#teknik-servis .hotline{display:flex;align-items:center;gap:14px;color:#9aebff;font-size:clamp(18px,1.7vw,28px);letter-spacing:.04em}
+.hotline:before{content:"";width:10px;height:10px;border-radius:50%;background:#67efcd;box-shadow:0 0 0 6px #67efcd1c,0 0 20px #64ffcf88}
+#teknik-servis .phone{display:block;direction:ltr;font-size:clamp(26px,2.5vw,43px);font-weight:600;color:#f1fbff}
+.posts{grid-template-columns:repeat(3,minmax(0,1fr))}
+.posts button{width:100%;display:grid;align-items:start;grid-template-columns:1fr auto;gap:18px;text-align:start;font-size:clamp(21px,2vw,34px);line-height:1.25;font-weight:600;overflow:hidden;padding:0}
+.posts img{grid-column:1/-1;width:100%;aspect-ratio:1.36;border-radius:14px;object-fit:cover;filter:saturate(.7);transition:filter .35s}
+.posts article:first-child img{object-position:center 70%}
+.posts article:nth-child(2) img{object-position:center 18%}
+.posts button:hover img{filter:saturate(1.1) brightness(1.14)}
+.posts b{color:#9ceaff;transition:transform .25s;padding-right:4px}
+.posts button:hover b{transform:translate(3px,-3px)}
+.post-copy{line-height:1.75;font-size:clamp(16px,1.25vw,21px);color:#d8ebff;max-width:70ch;margin:1em auto 3em}
+.post-copy p{margin-bottom:1em}
+#iletisim{gap:40px;grid-template-columns:minmax(0,1fr);align-content:center;padding-bottom:150px}
+#iletisim .contact-title{margin-bottom:0}
+#iletisim .reach h3,#iletisim .write-intro h2{font-size:clamp(28px,3vw,50px);margin:0 0 22px;letter-spacing:-.03em}
+#iletisim #bize-yazin{padding:50px 0 0;border-top:1px solid #b5daff40;scroll-margin-top:90px}
+#bize-yazin .spread{width:100%;align-items:start;gap:32px 6%}
+#sms-chat{bottom:calc(26px + env(safe-area-inset-bottom))}
+#sms-box .quick{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+#sms-box .quick[hidden]{display:none}
+#sms-box .quick button{border-radius:16px;border:1px solid #78ddff73;color:#b7edff;font-size:13px;padding:6px 11px;background:#0c3755}
+#sms-box .quick button:hover{background:#135174}
+#sms-box p{text-align:start}
+.film.full-catalog{grid-template-columns:100%;min-height:61svh}
+.film.full-catalog h1{max-width:18ch}
+.split-toggle{display:none}
+@media(max-width:600px),(max-height:550px){
+ .ready.phone-controls .split-toggle{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;border-radius:28px;border:1px solid #89dbfa9c;padding:8px 17px;background:#071d3ddd;color:#c2f2ff;font-size:14px;font-weight:600;margin:0 0 15px}
+ .ready.phone-controls .split-toggle:before{content:"↔";font-size:21px;line-height:1}
+ .ready.phone-controls .split-toggle[aria-pressed=true]{background:#a6eaff;color:#031a2c}
+ .ready.phone-controls .split-toggle[aria-pressed=true]:before{content:"→←";font-size:14px}
+}
+@media(min-width:711px){
+ .docked #navigation>:nth-child(7){--dy:158px;--r:61px;--line:132px;--a:-69deg;--delay:.18s}
+ .docked #mobile-menu[aria-expanded=true]+#navigation:before{inset:-165px 28px -186px -15px}
+ body:not(.docked) #navigation{gap:clamp(7px,1vw,24px)}
+}
+@media(max-width:850px){
+ .disciplines,.industries>div{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px;margin-top:22px}
+ .posts{grid-template-columns:1fr;gap:24px;margin-top:20px}
+ .posts button{grid-template-columns:30% 1fr auto;font-size:clamp(16px,4.3vw,22px);align-items:center;gap:12px}
+ .posts img{grid-column:auto;aspect-ratio:1}
+ #teknik-servis .repair img{height:255px}
+ #teknik-servis .repair figcaption{padding:70px 15px 16px}
+ #iletisim{gap:24px}
+ .film.full-catalog{min-height:470px}
+}
+:lang(ar),:lang(zh){letter-spacing:normal!important}
+html[dir=rtl] :is(.mast,.product-wrap,.controls,.top,.machine-info dl,.tools,.contact-block,.partNames,.metrics,.contacts,header,.film,#steps,.brand){direction:ltr}
+html[dir=rtl] :is(.story,.product-copy,.nav a span,.nav button span,.profile,.contact-block .reach,.machine-info dt,.partNames span,.film .copy,.film-copy,.markets,.caption,.post-copy){direction:rtl;text-align:right}
+html[dir=rtl] :is(.contacts a,.phone,.address,.tagline,.machine-info dd,.mapbox,.write-intro a){direction:ltr;unicode-bidi:isolate}
+html[dir=rtl] :is(h1,h2,h3,.small,.post-copy,.machine-info,.caption){line-height:1.4}
+html[dir=rtl] .product-copy{padding-left:0}
+html[dir=rtl] .contacts{text-align:left}
+html[dir=rtl] .product-copy p{margin-inline-start:0}
+html[dir=rtl] .tagline{display:block}
+html[dir=rtl] #sms-chat .dismiss{margin-left:auto}
+@media(max-width:600px){
+ body#machining #sms-chat{right:4px;bottom:9px}
+ body#machining #sms-chat .launcher{width:36px;height:36px}
+ #machines .tools{padding-inline-end:20px}
+ .phone-controls .figure .inspect-badge{bottom:-17px}
+ .phone-controls .product .product-wrap{row-gap:36px}
+ .phone-controls .product-copy .eyebrow{display:none}
+}
+@media(max-height:710px) and (max-width:600px){
+ .phone-controls .product.chapter{padding-block:74px}
+ .phone-controls .product-copy p{font-size:13px;margin-bottom:8px}
+ .phone-controls .product-copy h2{font-size:30px}
+ .phone-controls .product-copy .action{margin-top:4px}
+}
+#sms-box .quick button{min-width:0;white-space:normal}
+#sms-box .quick{direction:inherit}
+#sms-chat[dir=rtl] .dismiss{margin-inline-start:auto}
+@media(min-width:711px) and (max-width:1100px){
+ body:not(.docked) #navigation{font-size:clamp(9px,1.05vw,12px);padding-inline:10px;gap:4px}
 }

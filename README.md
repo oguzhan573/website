@@ -1,10 +1,10 @@
 # SMSMED Medikal
 
-Bu klasör Türkçe, İngilizce ve Rusça çalışan statik bir tanıtım sitesi içerir. Klasörü bütün olarak saklayın. ZIP dosyası kullanıyorsanız önce dosyaları çıkarın ve ardından `index.html` dosyasını güncel bir tarayıcıda açın. Kurulum veya derleme gerekmez.
+Bu klasör Türkçe, İngilizce, Rusça, Çince ve Arapça çalışan statik bir tanıtım sitesi içerir. Klasörü bütün olarak saklayın. ZIP dosyası kullanıyorsanız önce dosyaları çıkarın ve ardından `index.html` dosyasını güncel bir tarayıcıda açın. Kurulum veya derleme gerekmez.
 
 ## Yayına alma
 
-`index.html`, `urunler.html`, `cnc.html`, `cnc.css`, `style.css`, `experience.css`, `about.css`, `urunler.css`, `fonts.css`, `etkilesim.css`, `assets/` ve `js/` öğelerini aynı dizin yapısıyla web sunucusuna yükleyin. Canlı sitede değişiklik yapılmadı. Mevcut alt sayfalara giden bağlantılar korunacaksa eski adreslerden aşağıdaki bölümlere yönlendirme tanımlanabilir.
+`index.html`, `urunler.html`, `cnc.html`, `kaynaklar.html`, `cnc.css`, `style.css`, `experience.css`, `about.css`, `urunler.css`, `fonts.css`, `etkilesim.css`, `assets/` ve `js/` öğelerini aynı dizin yapısıyla web sunucusuna yükleyin. Canlı sitede değişiklik yapılmadı. Mevcut alt sayfalara giden bağlantılar korunacaksa eski adreslerden aşağıdaki bölümlere yönlendirme tanımlanabilir.
 
 | Önceki sayfa | Yeni bölüm |
 | --- | --- |
@@ -20,7 +20,7 @@ Bu klasör Türkçe, İngilizce ve Rusça çalışan statik bir tanıtım sitesi
 
 ## Açılış ve 360° inceleme
 
-- Ana sayfada gönderdiğiniz sekiz saniyelik `assets/intro.mp4` sessiz oynar. **Atla** veya Esc ile geçebilirsiniz. Bölüm bağlantıları doğrudan açılır. Hareketi azaltma tercihi ve sitedeki duraklatma düğmesi açılışı da devre dışı bırakır.
+- Ana sayfada gönderdiğiniz sekiz saniyelik `assets/intro.mp4` sessiz oynar. **Atla** veya Esc ile geçebilirsiniz. Bölüm bağlantıları doğrudan açılır. Hareketi azaltma tercihi açılışı devre dışı bırakır.
 - Kaydırdığınızda üst menü sağda dairesel bir menüye dönüşür. Fareyi logoya götürün veya dokunun. **Ana sayfa** ile başa dönebilirsiniz. Üst menüde **Ürünler** üzerine geldiğinizde kategorilerin açıklamaları görünür.
 - Ana logo ekrandan çıktığında sol üstteki 3B logoya tıklayarak başa dönebilirsiniz. Ürün menüsündeki altı kategoriye uzanan oklar `js/branches.js` içinde çizilir. Fare veya klavye ile bir kategoriye geldiğinizde o kategoriye uzanan ok aydınlanır.
 - Logo için sağladığınız PNG, `assets/logo.png` adıyla saklandı. Vektör yolları `index.html` içinde, 3B geometri `js/scene.js` içinde tanımlıdır. Işık izi ve geçişler `js/motion.js` içindedir.
@@ -60,26 +60,55 @@ Bu klasör Türkçe, İngilizce ve Rusça çalışan statik bir tanıtım sitesi
 ## Etkileşimler
 Üç tasarım örneği ayrı `onizleme` dalındaki `ornekler.html` sayfasında saklanıyor. DNA bölümünde imleci modelin üzerine getirin. Modelden ayrıldığınızda parçalar birleşir. Parçaların konumları ve hareketi temsilidir.
 
-Teknik servis için kullanılan [lehimleme fotoğrafı](https://www.pexels.com/photo/a-wire-being-soldered-on-the-motherboard-6755136/) Tima Miroshnichenko tarafından çekilmiştir. Konum haritası ve yol tarifi internet bağlantısı gerektirir. Tasarım araştırmasında [Taste Skill](https://github.com/leonxlnx/taste-skill) ve [Dribbble](https://dribbble.com/tags/website-template) incelendi.
+Konum haritası ve yol tarifi internet bağlantısı gerektirir. Tasarım araştırmasında [Taste Skill](https://github.com/leonxlnx/taste-skill) ve [Dribbble](https://dribbble.com/tags/website-template) incelendi.
 
 ## Parça görünümü ve CNC
 
-Ana sayfadaki altı üründe fareyi modelin üzerine götürün. Parçalar kendiliğinden ayrılır ve imleç dışarı çıktığında yeniden birleşir. Fare tekerleği sayfayı kaydırır. Yeşil elektronik kartlar örnek çizimlerdir. Modeller servis ve söküm talimatı olarak kullanılmamalıdır. Katalogda her ürünün bilgi oklarını **Detayları gizle** düğmesiyle kapatabilirsiniz.
+Ana sayfadaki altı üründe fareyi modelin üzerine götürün. Parçalar kendiliğinden ayrılır ve imleç dışarı çıktığında yeniden birleşir. Fare tekerleği sayfayı kaydırır. Dokunmatik telefonlarda **Parçalara ayır** ve **Birleştir** aynı düğmededir. Yeşil elektronik kartlar örnek çizimlerdir. Modeller servis ve söküm talimatı olarak kullanılmamalıdır. Katalogdaki 3D modellerin parça açıklamaları oklarla gösterilir.
 
-`#cnc` bölümünde döner kesicinin dairesel kanaldaki hareketi gösterilir. Ürünler ve CNC animasyonu aynı Three.js sahne altyapısını kullanır.
+`#cnc` bölümünde döner kesicinin dairesel kanaldaki hareketi gösterilir. Ürünler ve CNC animasyonu aynı Three.js sahne altyapısını kullanır. Tezgâhlar ekranda kaldığı sürece kesim, takım değişimi ve yeni parça bağlama işlemlerini tekrarlar.
 
 Dijital asistan mesajın konusunu tarayıcı içinde belirler. **WhatsApp’a aktar** düğmesi konu ve mesaj metnini SMSMED’in WhatsApp sohbetinde taslak olarak açar. Gönderimi ziyaretçi tamamlar. Asistanın konu örnekleri ve hedef numara `js/chat.js` dosyasındadır.
 
 ### CNC inceleme sayfası
 
-**CNC Çözümlerimiz** bölümünden [CNC inceleme sayfasına](cnc.html) geçebilirsiniz. Dört temsili CNC tezgâhı sürüklenerek döndürülebilir. Gerçek makine bilgileriyle doğrulanana kadar teknik değerler örnek olarak gösterilir.
+Başlık videosu [Vandurit inserti tarafından çekilen CNC lathe](https://commons.wikimedia.org/wiki/File:CNC_lathe.webm) kaydından hazırlandı. [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) kapsamında, ses kanalı çıkarılarak MP4'e dönüştürüldü. İlk görüntü aynı çekimden alındı. Video ve görsel, ekran boyutuna göre kırpılır. Sayfa altındaki kaynak ve lisans bağlantılarını yayında koruyun.
+
+“İşlem detayı” düğmesi, 3D sahnede kesici takımın çalıştığı alana yaklaşır. Animasyonlar, torna ve freze işlemlerini açıklayan görsel canlandırmalardır. Kesme hızı ve ilerleme değerleri üretim parametresi olarak kullanılmaz.
+
+**CNC Çözümlerimiz** başlığının altındaki [Üretim Hattımız](cnc.html) bağlantısı dört etkileşimli tezgâh açar. Modelleri sürükleyerek döndürebilir, kapıları açabilir ve + ile yakınlaştırabilirsiniz. Üç boyutlu sahneler `js/machine-models.js` içinde oluşturulur.
+
+Temsili modeller için Haas UK ürün fotoğrafları ve yerleşim çizimleri referans alındı. Teknik değerler aşağıdaki örnek konfigürasyonlara aittir. SMSMED'in kendi makine parkıyla eşleşmesi doğrulanmadı.
+
+| Teknik bilgiler | Kabin ve yerleşim |
+| --- | --- |
+| [ST-10](https://www.haas.co.uk/lathes/st-10/) | [ST-10/15 çizimi](https://haascnc.com/content/dam/haascnc/pdp_feed/mld/st-10_st-15_mld_12_2024.pdf) |
+| [ST-30Y](https://www.haas.co.uk/lathes/st-30y/) | [ST-30/30Y çizimi](https://pub-aem.haascnc.com/content/dam/haascnc/pdp_feed/mld/st-30y_35y_10-2022.pdf) |
+| [VF-2](https://www.haas.co.uk/machines/vf-2/) | [VF-2 çizimi](https://legacy-aem.haascnc.com/content/dam/haascnc/pdp_feed/mld/vf-2_mld__1_2023.pdf) |
+| [UMC-750](https://www.haas.co.uk/machines/umc-750/) | [UMC-750 çizimi](https://legacy-aem.haascnc.com/content/dam/haascnc/pdp_feed/mld/umc-750_mld__11_2022.pdf) |
 
 Süreç başlıkları için Skydef Mühendislik’in [prototip](https://www.skydef.com.tr/hizmetlerimiz/prototip-calismalari/), [hassas imalat](https://www.skydef.com.tr/hizmetlerimiz/hassas-talasli-imalat/), [kalıp](https://www.skydef.com.tr/hizmetlerimiz/kalip-uretimi/), [fikstür](https://www.skydef.com.tr/hizmetlerimiz/motor-montaj-fiksturleri/) ve [ölçüm](https://www.skydef.com.tr/hizmetlerimiz/3d-olcum-hizmeti/) sayfaları incelendi.
 
 [Malzemeler](cnc.html#malzemeler) bölümünde seçilen metalin kullanım bilgileri gösterilir. [Üretim süreci](cnc.html#surec) talep aşamasından teslimata kadar sekiz adımda oynatılır. Hareket azaltma tercihi açıkken adımlar elle seçilebilir.
 
+### Ürün gruplarının arka plan videoları
+
+Ürün sayfası yalnızca açık grubun sessiz MP4 videosunu ve önizleme karesini yükler. Dosyalar `assets/films` dizininde yer alır. Hareket azaltma etkinse video elle başlatılabilir. Görüntüler, ürünlerin kullanım ortamlarını gösteren [Pexels lisanslı](https://www.pexels.com/license/) stok çekimlerdir.
+
+| Sayfa | Kaynak |
+| --- | --- |
+| Tüm ürünler | [Ameliyathane hazırlığı](https://www.pexels.com/video/view-of-a-operation-theater-6288275/) |
+| Ameliyat masaları | [Ameliyathane masası, 18–28 sn](https://www.pexels.com/video/point-of-view-of-a-person-walking-in-the-clinic-6998655/) |
+| Anestezi cihazları | [Ameliyathanede hasta takibi](https://www.pexels.com/video/medical-equipment-in-the-operating-room-4976486/) |
+| Ameliyat lambaları | [Ameliyathane aydınlatması, 31–39 sn](https://www.pexels.com/video/point-of-view-of-a-person-walking-in-the-clinic-6998655/) |
+| Jinekolojik masalar | [Ultrason muayenesi](https://www.pexels.com/video/a-pregnant-woman-undergoing-ultrasound-procedure-7088516/) |
+| Veteriner masaları | [Veteriner muayenesi](https://www.pexels.com/video/veterinarian-examining-the-dog-on-the-table-6234592/) |
+| Yedek parçalar | [Tıbbi cihazın kontrol paneli](https://www.pexels.com/video/close-up-shot-of-a-medical-equipment-6130571/) |
+
+Teknik servis bölümünde [elektronik kart üzerinde çalışan bir teknisyenin fotoğrafı](https://www.pexels.com/photo/technician-soldering-a-circuit-board-in-lab-37426133/) kullanılmıştır.
+
 ### Ana sayfa
 
-[Bize yazın](index.html#bize-yazin) formu iletişim bölümünün altında yer alır. Form, ziyaretçinin e-posta uygulamasında bir taslak açar. Mesajı ziyaretçi gönderir.
+[Bize yazın](index.html#bize-yazin) formu iletişim bölümünde, haritanın ardından yer alır. Form, ziyaretçinin e-posta uygulamasında bir taslak açar. Mesajı ziyaretçi gönderir.
 
 Ana sayfanın hareketli arka planı, [@bur4q tarafından OpenShaders için hazırlanan](https://openshaders.com/@bur4q) ve proje için sağlanan WebGPU efektinden uyarlandı. `js/grain.js` dosyasında WebGL 2 desteği de bulunur.
