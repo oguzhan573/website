@@ -37,10 +37,12 @@
   }
   $('#categories').insertAdjacentHTML('beforeend',`<button data-catalog="-1"><span data-i="catalog"></span>${icon('layers')}</button>`);
   copy.hoverParts=['İmleci ürünün dışına taşıdığınızda parçalar birleşir.','Move the pointer away to reassemble the product.','Уберите указатель, чтобы собрать изделие.'];
+  copy.line=['Üretim Hattımız','Production line','Производство'];
   copy.cncInspect=['CNC çözümlerini incele','Explore CNC solutions','Подробнее о ЧПУ'];
   copy.cncNote=['Temsili işleme animasyonu','Illustrative machining animation','Схема обработки'];
   copy.boardNote=['Yeşil kontrol kartı temsilidir.','The green control board is illustrative.','Зелёная плата показана условно.'];
   copy.boards=['Elektronik kart onarımı ve yazılım desteği','Circuit board repair and software support','Ремонт плат и поддержка ПО'];
+  copy.messageIntro=['Ürünlerimizle ilgili sorunuzu veya CNC projenizin ayrıntılarını paylaşın.','Tell us about your CNC project or ask a question about our products.','Расскажите о вашем проекте ЧПУ или задайте вопрос о продукции.'];
   copy.route=['Yol tarifi al','Get directions','Проложить маршрут'];
   copy.inspect=['360° İncele','360° View','Обзор 360°'];
   copy.home=['Ana sayfa','Home','Главная'];
@@ -72,6 +74,7 @@
       document.body.classList.toggle('docked',docked);
     }
     mobile.style.setProperty('--read',p/end*360+'deg');
+    document.body.classList.toggle('reading-form',last && document.documentElement.scrollHeight-scrollY-innerHeight>30);
     if (!force && current===i) return;
     current=i;
     document.body.classList.toggle('end',last);
@@ -80,7 +83,7 @@
     $('#advance').href='#'+chapters[last?0:i+1].id;
     $('.hint').textContent=label(last?'top':i===0?'scroll':'next');
     for(const el of [...all('.nav a'),productBtn]){
-      const selected = el===productBtn ? active.classList.contains('product') : el.hash==='#'+active.id;
+      const selected = el===productBtn ? active.classList.contains('product') : el.hash==='#'+(active.id==='bize-yazin'?'iletisim':active.id);
       if(selected) el.setAttribute('aria-current','location');
       else el.removeAttribute('aria-current');
     }
@@ -108,6 +111,8 @@
     document.title='SMSMED Medikal | '+label('tagline');
     $('#choose-lang span').textContent=langCodes[language].toUpperCase();
     all('[data-i]').forEach(el=>el.textContent=label(el.dataset.i));
+    const draftLabel=$('#mail-form .draft textarea');
+    if(draftLabel)draftLabel.setAttribute('aria-label',label('enquiry'));
     all('#languages button').forEach(el=> {
       if(el.lang===langCodes[language]) el.setAttribute('aria-current','true');
       else el.removeAttribute('aria-current');
@@ -279,37 +284,43 @@
     location.href='urunler.html'+(index<0?'':'?grup='+groups[index].slug);
   }
 
-  function openDraft(service) {
-    const field = (key,type,autofill,full=false)=>`<label class="${full?'full':''}">${label(key)}<input type="${type}" name="${key}" maxlength="100" autocomplete="${autofill}" required></label>`;
+  function mountForm(host,service){
+    const field=(key,type,autofill,full=false)=>`<label class="${full?'full':''}"><span data-i="${key}">${label(key)}</span><input type="${type}" name="${key}" maxlength="100" autocomplete="${autofill}" required></label>`;
     const note=service?'note':'enquiry';
     const details=service?
       field('city','text','address-level2')+field('email','email','email')+field('phone','tel','tel')+
       `<label class="full">${label('category')}<select name="category">${sections.map(s=>option(pick(s),pick(s))).join('')}</select></label>`:
       field('email','email','email')+field('subject','text','off',true);
-    content.innerHTML=`<form>
+    host.innerHTML=`<form>
       ${field('fullname','text','name')}${details}
-      <label class="full">${label(note)}<textarea name="${note}" rows="4" maxlength="750" required></textarea></label>
-      <p class="full">${label('mailHint')}</p>
-      <button type="submit" class="action full">${label('send')}${icon('external')}</button>
-      <div class="full draft" hidden><p>${label('draft')}</p><textarea aria-label="${label(note)}" readonly></textarea></div>
+      <label class="full"><span data-i="${note}">${label(note)}</span><textarea name="${note}" rows="4" maxlength="750" required></textarea></label>
+      <p class="full" data-i="mailHint">${label('mailHint')}</p>
+      <button type="submit" class="action full"><span data-i="send">${label('send')}</span>${icon('external')}</button>
+      <div class="full draft" hidden><p data-i="draft">${label('draft')}</p><textarea aria-label="${label(note)}" readonly></textarea></div>
     </form>`;
-    content.querySelector('form').addEventListener('submit',event=>{
+    const draft=host.querySelector('.draft');
+    const form=host.querySelector('form');
+    form.addEventListener('input',()=>{draft.hidden=true});
+    form.addEventListener('submit',event=>{
       event.preventDefault();
-      const form=new FormData(event.currentTarget);
-      const body=[...form].map(([key,value])=>label(key)+': '+value.trim()).join('\r\n');
-      const subject=service?label('service')+' — '+form.get('category'):form.get('subject');
-      $('.draft textarea').value=body;
-      $('.draft').hidden=false;
-      content.scrollTop=content.scrollHeight;
+      const data=new FormData(form);
+      const body=[...data].map(([key,value])=>label(key)+': '+value.trim()).join('\r\n');
+      const subject=service?label('service')+' — '+data.get('category'):data.get('subject').trim();
+      draft.querySelector('textarea').value=body;
+      draft.hidden=false;
+      if(service)content.scrollTop=content.scrollHeight;
+      else draft.scrollIntoView({block:'nearest'});
       location.href='mailto:info@smsmedikal.com.tr?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
     });
-    showDialog(label(service?'request':'write'),true);
   }
-  $('#request').addEventListener('click',()=>openDraft(true));
-  $('#write').addEventListener('click',()=>openDraft(false));
+  $('#request').addEventListener('click',()=>{
+    mountForm(content,true);
+    showDialog(label('request'),true);
+  });
 
   setPaused(reduced.matches || recall('smsmed-motion')==='pause');
   translate(recall('smsmed-lang')||'tr');
+  if($('#mail-form'))mountForm($('#mail-form'),false);
   if('scrollRestoration' in history)history.scrollRestoration='manual';
   function restoreChapter(){
     scrollToChapter(roots.get(location.hash)??0,true);

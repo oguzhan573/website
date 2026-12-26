@@ -56,7 +56,7 @@ window.smsInstrument=function(i){
   function table(){
     const gyn=i===13,ortho=i===2,up=i===3;
     const frame=gyn?'cream':ortho?'brushed':P;
-    heading=gyn?.82:ortho?-.43:up?.33:-.38;
+    heading=gyn?.82:ortho?-.43:up?-.31:-.38;
     elevation=gyn?.32:up?.12:.21;
     if(gyn){
       // Flared pedestal and concave edges of the four-footed plinth.
@@ -104,9 +104,13 @@ window.smsInstrument=function(i){
     b(M,0,201,0,302,121,293,8);
     for(let j=0;j<6;j++)b(ortho?K:P,0,155+j*17,0,327,13,315,6);
     b(frame,0,112,0,487,107,342,19);
-    b(G,0,388,168,156,60,10,3);
-    b('blue',0,388,175,144,48,6,3);
-    for(let j=-2;j<=2;j++)d(j===2?'red':P,26*j,388,180,8,6);
+    b('grey',-57,355,168,84,157,13,8);
+    b(W,-57,355,176,76,148,6,5);
+    for(const side of S)for(let j=0;j<4;j++){
+      const x=-57+side*16,y=304+j*33;
+      d(M,x,y,180,12,4);d(G,x,y,183,9,4);
+      for(const k of S)r(W,[x,y+side*4,186],[x+k*4,y-side*3,186],1.2);
+    }
     for(const s of S){
       d(M,0,106,s*175,41,19);
       d(C,0,106,s*186,23,5);
@@ -114,7 +118,18 @@ window.smsInstrument=function(i){
     }
 
     pad(-9,0,496,565);
-    if(!ortho){
+    if(up){
+      // The two leaves have separate pivot axes on the EM-4F.
+      for(const side of S){
+        const z=side*144,a=side>0?1.54:.045;
+        const at=(u,v)=>[290+u*Math.cos(a)-v*Math.sin(a),55+u*Math.sin(a)+v*Math.cos(a),z];
+        pad(...at(284,-55).slice(0,2),560,256,a,z);
+        rail(M,[149,75,z],[290,55,z],35,52);
+        rail(M,at(0,14),at(465,14),21,38);
+        d(M,290,55,z,32,270);d(G,290,55,z+side*138,22,12);
+        bolt(290,55,z+side*145,side,9);
+      }
+    }else if(!ortho){
       pad(652,0,800,565);
       for(const s of S){
         rail(M,[165,69,215*s],[985,69,215*s],22,32);
@@ -156,6 +171,7 @@ window.smsInstrument=function(i){
       for(const x of [-153,153])for(const y of [294,584])bolt(x,y,s*166,s,6);
       for(const x of [-195,192])bolt(x,108,172*s,s,10);
       for(const x of [-155,155])b('trim',x,466,167*s,3,251,2,1);
+      if(up)continue;
       if(!ortho){
         r(C,[900,57,230*s],[900,132,230*s],5);
         r(K,[900,114,230*s],[900,175,230*s],11,7);
