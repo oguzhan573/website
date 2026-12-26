@@ -72,6 +72,14 @@ Dijital asistan mesajın konusunu tarayıcı içinde belirler. **WhatsApp’a ak
 
 ### CNC inceleme sayfası
 
-**CNC Çözümlerimiz** bölümünden [CNC inceleme sayfasına](cnc.html) geçebilirsiniz. Seçtiğiniz parçanın üç boyutlu modelini sürükleyerek veya yön tuşlarıyla döndürün. Ayrıntılara tıklayınca teknik resimdeki ölçü ve modeldeki konum vurgulanır. Parçalar, malzemeler, ölçüler ve çizimler örnektir. Üretim için kullanılamaz.
+**CNC Çözümlerimiz** bölümünden [CNC inceleme sayfasına](cnc.html) geçebilirsiniz. Dört temsili CNC tezgâhı sürüklenerek döndürülebilir. Gerçek makine bilgileriyle doğrulanana kadar teknik değerler örnek olarak gösterilir.
 
 Süreç başlıkları için Skydef Mühendislik’in [prototip](https://www.skydef.com.tr/hizmetlerimiz/prototip-calismalari/), [hassas imalat](https://www.skydef.com.tr/hizmetlerimiz/hassas-talasli-imalat/), [kalıp](https://www.skydef.com.tr/hizmetlerimiz/kalip-uretimi/), [fikstür](https://www.skydef.com.tr/hizmetlerimiz/motor-montaj-fiksturleri/) ve [ölçüm](https://www.skydef.com.tr/hizmetlerimiz/3d-olcum-hizmeti/) sayfaları incelendi.
+
+[Malzemeler](cnc.html#malzemeler) bölümünde seçilen metalin kullanım bilgileri gösterilir. [Üretim süreci](cnc.html#surec) talep aşamasından teslimata kadar sekiz adımda oynatılır. Hareket azaltma tercihi açıkken adımlar elle seçilebilir.
+
+### Ana sayfa
+
+[Bize yazın](index.html#bize-yazin) formu iletişim bölümünün altında yer alır. Form, ziyaretçinin e-posta uygulamasında bir taslak açar. Mesajı ziyaretçi gönderir.
+
+Ana sayfanın hareketli arka planı, [@bur4q tarafından OpenShaders için hazırlanan](https://openshaders.com/@bur4q) ve proje için sağlanan WebGPU efektinden uyarlandı. `js/grain.js` dosyasında WebGL 2 desteği de bulunur.

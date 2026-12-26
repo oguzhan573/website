@@ -19,47 +19,60 @@
   <nav class="top">
     <a href="index.html#anasayfa"><img src="assets/brand.svg" alt="SMSMED"></a>
     <a href="index.html#cnc" data-t="back">← Ana sayfa</a>
+    <a href="#malzemeler" data-t="materialsLink">Malzemeler</a>
     <a href="#surec" data-t="processLink">Üretim süreci</a>
     <a href="index.html#iletisim" data-t="contact">İletişim ↗</a>
   </nav>
   <main>
     <h1 data-t="title">CNC Çözümlerimiz</h1>
     <p class="introText" data-t="intro"></p>
-    <div id="parts" role="group"></div>
-    <section id="inspection" aria-labelledby="partName">
-      <div class="titleLine">
-        <h2 id="partName" aria-live="polite"></h2>
-        <span id="material"></span>
-      </div>
-      <div class="pair">
+    <section id="machines"></section>
+    <template id="lathe">
+      <article class="pair">
         <div class="model">
           <div class="caption"><b data-t="model"></b><span>360°</span></div>
-          <div id="area">
+          <div class="area">
             <canvas tabindex="0"></canvas>
-            <div id="pin" hidden></div>
-            <p id="fallback" hidden data-t="fallback"></p>
+            <p class="fallback" hidden data-t="fallback"></p>
           </div>
           <div class="tools">
-            <button id="spin" type="button"></button>
-            <button id="minus" type="button">−</button>
-            <button id="plus" type="button">+</button>
-            <button id="reset" type="button">↺</button>
+            <button class="spin" type="button"></button>
+            <button class="minus" type="button">−</button>
+            <button class="plus" type="button">+</button>
+            <button class="reset" type="button">↺</button>
           </div>
           <small data-t="gesture"></small>
         </div>
-        <div class="drawing">
-          <div class="caption"><b data-t="drawing"></b><span id="drawingNo"></span></div>
-          <div id="blueprint"></div>
-          <div class="titleBlock"><span data-t="units"></span><span data-t="sample"></span></div>
-        </div>
+        <div class="machine-info"></div>
+      </article>
+    </template>
+    <section id="malzemeler" aria-labelledby="materials-title">
+      <div class="sectionLine">
+        <h2 data-t="materials" id="materials-title">İşlediğimiz Malzemeler</h2>
       </div>
-      <p class="warning" data-t="warning"></p>
-      <div id="features" role="group"></div>
-      <p id="description" aria-live="polite"></p>
+      <div id="metals" role="group" aria-labelledby="materials-title"></div>
+      <p id="metal-note" aria-live="polite"></p>
     </section>
     <section id="surec">
-      <div><small data-t="overview"></small><h2 data-t="process"></h2><a class="talk" href="index.html#iletisim" data-t="ask"></a></div>
-      <div id="steps"></div>
+      <div class="sectionLine">
+        <h2 data-t="process">Talepten teslimata</h2>
+        <a class="talk" href="index.html#bize-yazin" data-t="ask"></a>
+      </div>
+      <div class="road">
+        <div id="steps" role="group"></div>
+        <div id="station">
+          <div class="station-head">
+            <span id="step-count"></span>
+            <div class="tools">
+              <button id="prevStep" type="button">←</button>
+              <button id="playRoad" type="button"></button>
+              <button id="nextStep" type="button">→</button>
+            </div>
+          </div>
+          <div id="drawingStep" aria-hidden="true"></div>
+          <div id="stageText"></div>
+        </div>
+      </div>
     </section>
   </main>
   <footer><a href="#machining">SMSMED ↑</a><a href="mailto:info@smsmedikal.com.tr">info@smsmedikal.com.tr</a></footer>

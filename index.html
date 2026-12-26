@@ -28,6 +28,7 @@
   <script defer src="js/dna.js"></script>
   <script defer src="js/motion.js"></script>
   <script defer src="js/cnc.js"></script>
+  <script defer src="js/grain.js"></script>
   <script defer src="js/scene.js"></script>
   <script defer src="js/chat.js"></script>
   <link rel="stylesheet" href="etkilesim.css">
@@ -67,6 +68,8 @@
   </div>
   <script src="js/intro.js"></script>
   <canvas id="light-trail" aria-hidden="true"></canvas>
+  <canvas id="grain" aria-hidden="true" hidden></canvas>
+  <div class="grain-shade" aria-hidden="true"></div>
   <canvas id="universe" aria-hidden="true"></canvas>
   <header class="mast">
     <div class="mast-start">
@@ -86,13 +89,13 @@
     <nav class="nav small" id="navigation">
       <a href="#anasayfa" class="top-link" data-i="home">Ana sayfa</a>
       <a href="#hakkimizda"><span data-i="about">Hakkımızda</span></a>
+      <a href="cnc.html"><span data-i="line">Üretim Hattımız</span></a>
       <div class="dropdown">
         <button id="products-toggle" aria-expanded="false" aria-controls="categories">
           <span data-i="products">Ürünler</span><svg class="icon caret"><use href="#chevron"/></svg>
         </button>
         <div class="popup" id="categories" hidden></div>
       </div>
-      <a href="#cnc"><span data-i="cncTitle">CNC Çözümlerimiz</span></a>
       <a href="#teknik-servis"><span data-i="service">Teknik Servis</span></a>
       <a href="#iletisim"><span data-i="contact">İletişim</span></a>
     </nav>
@@ -166,8 +169,19 @@
           <a class="action" href="https://wa.me/905332351487" target="_blank" rel="noopener">WhatsApp<svg class="icon"><use href="#external"/></svg></a>
           <a class="action" href="https://www.instagram.com/smsmed_medikal/" target="_blank" rel="noopener">Instagram<svg class="icon"><use href="#external"/></svg></a>
         </div>
-        <button id="write" class="contact-mail" data-i="write">Bize yazın</button></div>
+      </div>
         <div class="mapbox"><iframe title="SMSMED, İvedik OSB, Ankara" src="https://maps.google.com/maps?q=1452.+Cadde+No+81+İvedik+OSB+Yenimahalle+Ankara&amp;z=17&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" tabindex="-1"></iframe><a href="https://www.google.com/maps/dir/?api=1&amp;destination=Hasemek+Sitesi+1452.+Cadde+No+81+İvedik+OSB+Yenimahalle+Ankara" target="_blank" rel="noopener"><span data-i="route"></span></a></div>
+      </div>
+    </section>
+    <section id="bize-yazin" class="chapter" aria-labelledby="write-title">
+      <div class="spread">
+        <div class="write-intro">
+          <div class="eyebrow small" data-i="contact"></div>
+          <h2 id="write-title" data-i="write">Bize yazın</h2>
+          <p data-i="messageIntro"></p>
+          <a href="mailto:info@smsmedikal.com.tr">info@smsmedikal.com.tr</a>
+        </div>
+        <div id="mail-form" class="support"></div>
       </div>
     </section>
   </main>

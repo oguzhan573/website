@@ -83,6 +83,15 @@ body:not(.ready) #cnc .spread{display:block;max-width:650px}
  #cnc h2{font-size:36px}
  #cnc .spread{gap:14px}
 }
+.contact-block .contacts{justify-content:stretch;max-width:430px;gap:14px}
+.contact-block .contacts>div{display:grid;gap:4px;position:relative;padding:14px 14px 14px 69px;border:1px solid #94caff44;border-radius:16px;background:linear-gradient(115deg,#164776b8,#051633ba);transition:border-color .3s,transform .3s}
+.contact-block .contacts>div:hover{border-color:#9be9ff;transform:translateY(-2px)}
+.contact-block .contacts>div:before{content:"";position:absolute;left:18px;top:50%;transform:translateY(-50%);height:34px;width:34px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%239ce5ff' fill='none' stroke-width='1.4'%3E%3Crect x='2' y='4' width='20' height='16' rx='3'/%3E%3Cpath d='M3 6l9 7 9-7'/%3E%3C/svg%3E")}
+.contact-block .contacts>div+div:before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%239ce5ff' fill='none' stroke-width='1.4'%3E%3Cpath d='M4 3h4l2 5-3 2q2 5 7 7l2-3 5 2v4q-1 3-7 0Q4 16 3 6Z'/%3E%3C/svg%3E")}
+.contact-block .contacts a{font:600 clamp(14px,1.42vw,23px)/1.45 Manrope,sans-serif;overflow-wrap:anywhere}
+.contact-block .contacts a+a{font-size:.91em;color:#bcdcfb}
+.contact-block .contacts a:hover{color:#77edff;text-decoration:underline}
+@media(max-width:460px){.contact-block .contacts>div{padding:11px 7px 11px 49px}.contact-block .contacts>div:before{width:24px;left:12px}}
 @media(max-height:630px){.figure .hint-parts{top:calc(100% + 23px);font-size:10px}}
 
 /* Local assistant, shared by the homepage and catalogue */
@@ -117,4 +126,47 @@ body:has(#liste) #sms-chat .launcher{width:40px;height:40px}
 @media(min-width:711px) and (max-width:1080px){
  .mast .nav{letter-spacing:.06em;font-size:11px;padding-inline:16px}
  .mast .nav>:not(:last-child)::after{width:9px;margin-inline:8px}
+}
+
+/* @bur4q grain layer, below the transparent Three.js scene. */
+
+body:has(#grain:not([hidden])) .ambient{display:none}
+#grain{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;background:#090909}
+#grain{opacity:.89;transition:opacity .45s ease}
+body.away #grain{opacity:.62}
+#grain:not([hidden])~#journey .tagline{text-shadow:0 1px 8px #051326,0 1px 18px #061020}
+#grain:not([hidden])+.grain-shade{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 36% 38% at 50% 50%,rgba(2,10,25,.49),transparent);transition:opacity .45s}
+body.away #grain:not([hidden])+.grain-shade{background:linear-gradient(90deg,#050d20a6 0%,#040a1d24 32%,#06102685 58%,#020b1fbb 83%,#08132e70)}
+@media(max-width:710px){body.away #grain:not([hidden])+.grain-shade{background:linear-gradient(180deg,#0611259c,#05091533 37%,#08132bb0 68%,#02081b96)}}
+
+#bize-yazin .spread{width:min(100%,1190px);grid-template-columns:.83fr 1.17fr;gap:7%}
+.write-intro h2{font-size:clamp(46px,5.7vw,85px)}
+.write-intro p{font:500 clamp(16px,1.3vw,21px)/1.65 Manrope,sans-serif;max-width:34ch;color:#d8e9ff;margin:24px 0}
+.write-intro a{font:600 clamp(16px,1.35vw,21px) var(--display);color:#a4e4ff;border-bottom:1px solid #88dfff77}
+#mail-form{padding:clamp(20px,2.7vw,38px);background:#06182dcc;border:1px solid #90dfff42;border-radius:22px;backdrop-filter:blur(15px);min-width:0}
+#mail-form form{gap:16px}
+#mail-form label{color:#d6edff;gap:7px}
+#mail-form input,#mail-form textarea{background:#011023b3;border:1px solid #8dbfe951;color:#fff;font-size:16px}
+#mail-form :is(input,textarea):focus{outline:1px solid #9eeaff;border-color:#84d9ff}
+#mail-form p{font-size:13px;color:#bcd5ea;line-height:1.6}
+#mail-form .draft textarea{margin-top:10px;min-height:135px}
+@media(max-width:940px){
+ #bize-yazin .spread{grid-template-columns:100%;gap:32px;max-width:590px}
+ .write-intro p{max-width:100%;margin:16px 0}
+}
+@media(max-width:710px){
+ #bize-yazin{padding-bottom:145px}
+ #mail-form form{gap:14px;grid-template-columns:100%}
+ #mail-form .action{white-space:normal}
+ .write-intro h2{font-size:39px}
+}
+@media(min-width:941px){
+ #bize-yazin .spread{width:min(91%,1140px)}
+ body.end #advance{left:24%}
+}
+@media(max-width:940px){
+ #bize-yazin{padding-bottom:150px}
+ body.reading-form .progress,body.reading-form #advance{visibility:hidden}
+ body.reading-form #sms-chat{right:4px}
+ body.end:has(#mail-form :focus) :is(#sms-chat,.controls){visibility:hidden}
 }
