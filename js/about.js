@@ -1,0 +1,152 @@
+(() => {
+  const destinations=[
+    ['Irak','Iraq','Ирак',33.31,44.37],['Azerbaycan','Azerbaijan','Азербайджан',40.41,49.87],
+    ['Libya','Libya','Ливия',32.89,13.19],['Kıbrıs','Cyprus','Кипр',35.18,33.38],
+    ['Cezayir','Algeria','Алжир',36.75,3.06],['Suudi Arabistan','Saudi Arabia','Саудовская Аравия',24.71,46.68],
+    ['Suriye','Syria','Сирия',33.51,36.28],['Gürcistan','Georgia','Грузия',41.72,44.79],
+    ['Kazakistan','Kazakhstan','Казахстан',51.17,71.43],['Afganistan','Afghanistan','Афганистан',34.56,69.21],
+    ['Katar','Qatar','Катар',25.29,51.53],['Nijerya','Nigeria','Нигерия',9.08,7.4],
+    ['Güney Afrika Cumhuriyeti','South Africa','ЮАР',-25.75,28.19],['Kenya','Kenya','Кения',-1.29,36.82]
+  ];
+  const root=document.querySelector('#hakkimizda .spread');
+  const observe=new IntersectionObserver(entries=>{
+    for(const e of entries)if(e.isIntersecting){
+      observe.unobserve(e.target);
+      const start=performance.now();
+      function count(now){
+        const t=document.body.classList.contains('paused')?1:Math.min(1,(now-start)/1800);
+        for(const b of e.target.querySelectorAll('[data-n]'))b.textContent=Math.round((1-(1-t)**3)*b.dataset.n);
+        if(t<1)requestAnimationFrame(count);
+      }
+      requestAnimationFrame(count);
+    }
+  },{threshold:.25});
+  const canvas=document.createElement('canvas');
+  canvas.id='world';canvas.width=1000;canvas.height=1000;
+  let selected=-1,redraw=()=>{},language=0;
+  window.smsAbout=function(l){
+    language=l;
+    const word=(...a)=>a[l];
+    const values=[
+      ['Kaliteli Ürün','Quality products','Качественная продукция'],
+      ['Yedek Parça','Spare parts','Запасные части'],
+      ['7/24 Teknik Servis','24/7 service','Сервис 24/7'],
+      ['Müşteri Memnuniyeti','Customer satisfaction','Забота о клиентах']
+    ];
+    const paths=['M3 5 12 2 21 5V12Q20 18 12 22Q4 18 3 12Z M8 11 11 14 17 8','M3 7 12 2 21 7V17L12 22 3 17Z M3 7 12 12 21 7 M12 12V22 M8 5 16 9','M3 14V11A9 9 0 0 1 21 11 V17Q21 21 13 21 M3 12H7V18H3Z M21 12H17V18H21Z','M12 21C-8 9 6 -2 12 7C18 -2 32 9 12 21Z'];
+    const stats=[[25,'Yıl deneyim','Years of experience','Лет опыта'],[100,'Ürün satışı','Products sold','Продано изделий'],[destinations.length,'İhracat ülkesi','Export markets','Стран экспорта']];
+    root.innerHTML='<div class="profile"><div><div class="eyebrow small">'+copy.about[l]+'</div><h2>SMSMED<br>'+word('MEDİKAL','MEDICAL','МЕДИКАЛ')+'</h2><p>'+
+      word('25 yılı aşan bilgi ve tecrübemizi siz değerli müşterilerimizle paylaşmanın heyecanını duyuyoruz. Kurulduğumuz günden bu yana ameliyat masaları, anestezi cihazları ve buhar otoklavları üretiyoruz. Satış ve satış sonrası hizmetlerimiz için Türkiye’nin her yerinde servis ağımız var.',copy.company[1],copy.company[2])+
+      '</p></div><div class="aims"><h3>'+word('Vizyonumuz','Our vision','Наше видение')+'</h3><p>'+
+      word('Türkiye’de satışı yapılan ve yerli üretimi bulunan tıbbi cihazları imal ederek dünyanın her yerine ihraç edebilen bir firma olmak.','To manufacture medical equipment produced and sold in Türkiye and export it worldwide.','Выпускать медицинскую технику, которую производят и продают в Турции, и экспортировать её по всему миру.')+
+      '</p><h3>'+word('Misyonumuz','Our mission','Наша миссия')+'</h3><p>'+
+      word('Sağlık sektöründe ve medikal sanayide yerli üretimi artırarak ülke ekonomisine katkıda bulunmak, dışa bağımlılığı azaltmak, gelişmeye ve yeniliklere açık şirket yapımızla hep daha iyiye ulaşmak ve en yüksek müşteri memnuniyetini sağlamak.','We increase domestic production to strengthen the Turkish economy and reduce dependence on imports. We embrace innovation and constantly improve our service to meet our customers’ needs.','Мы развиваем местное производство, укрепляем экономику Турции и снижаем зависимость от импорта. Внедряем новые решения и совершенствуем сервис для клиентов.')+
+      '</p></div></div><div class="values">'+values.map((v,i)=>'<div><svg viewBox="0 0 24 24"><path d="'+paths[i]+'"/></svg>'+v[l]+'</div>').join('')+
+      '</div><div class="principles"><h3>'+word('Kalite, zamanında teslim ve uygun fiyat.','Quality, on-time delivery and fair pricing.','Качество, поставки в срок и доступные цены.')+'</h3><p>'+
+      word('Bunlar firmamızın değişmez ilkeleri. Üretimde başarının ve sürekliliğin temelinde dürüst hizmet ve kalite olduğuna inanıyoruz. Yakın ilginiz ve desteğiniz için teşekkür ediyor, bugün ve gelecekte hizmetinizde olmayı sürdürüyoruz.','These are our enduring principles. Honest service and quality sustain our work. Thank you for your trust and support, today and in the years to come.','Это наши неизменные принципы. Честность и качество служат основой нашей работы. Благодарим вас за доверие и поддержку. Мы с вами сегодня и в будущем.')+
+      '</p></div><div class="exports"><div class="planet"><span>Ankara</span></div><div class="markets"><div class="eyebrow small">'+word('İhracat ağımız','Export network','География экспорта')+'</div><h3>'+word('Ankara’dan dünyaya','From Ankara to the world','Из Анкары в мир')+'</h3><div class="metrics">'+stats.map(([n,...names],i)=>'<div><strong><b data-n="'+n+'">0</b>'+(i===2?'':'+')+'</strong>'+names[l]+'</div>').join('')+
+      '</div><p>'+word('Türkiye’de ürettiğimiz cihazları bugüne kadar şu ülkelere ihraç ettik.','Our equipment made in Türkiye has reached these markets.','Мы экспортировали оборудование из Турции в следующие страны.')+
+      '</p><div class="places">'+destinations.map(row=>'<button>'+row[l]+'</button>').join('')+'</div><a class="action" href="#ameliyat-masalari">'+copy.discover[l]+' <svg class="icon"><use href="#arrow"/></svg></a></div></div>';
+    root.querySelector('.planet').prepend(canvas);
+    observe.disconnect();observe.observe(root.querySelector('.metrics'));
+    const buttons=root.querySelectorAll('.places button');
+    function choose(i){
+      selected=i;buttons.forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)));redraw();
+    }
+    buttons.forEach((b,i)=>{
+      b.onpointerenter=e=>{if(e.pointerType==='mouse')choose(i)};
+      b.onfocus=()=>choose(i);b.onclick=()=>choose(i);
+    });
+    root.querySelector('.places').onpointerleave=e=>{if(e.pointerType==='mouse')choose(-1)};
+    choose(-1);
+  };
+
+  // Equirectangular land mask from Natural Earth. The same spherical
+  // coordinate system drives the map, route endpoints and moving arrows.
+  function globe(){
+    const T=window.THREE;
+    if(!T||!window.smsLand||!canvas.getContext('webgl2',{alpha:true,antialias:true})){canvas.parentElement.hidden=true;return}
+    const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true});
+    const scene=new T.Scene(),world=new T.Group(),camera=new T.OrthographicCamera(-1.14,1.14,1.14,-1.14,.1,12);
+    camera.position.z=4;scene.add(world);
+    const mask=document.createElement('canvas');mask.width=2048;mask.height=1024;
+    const ctx=mask.getContext('2d');ctx.fillStyle='#fff';ctx.beginPath();
+    smsLand.forEach(path=>{
+      path.forEach(([lng,lat],i)=>ctx[i?'lineTo':'moveTo']((lng+180)*2048/360,(90-lat)*1024/180));
+      ctx.closePath();
+    });
+    ctx.fill('evenodd');
+    const texture=new T.Texture(mask);texture.needsUpdate=true;
+    const mat=new T.ShaderMaterial({
+      uniforms:{map:{value:texture}},
+      vertexShader:`varying vec2 st;varying vec3 N;
+        void main(){st=uv;N=normalMatrix*normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+      fragmentShader:`varying vec2 st;varying vec3 N;uniform sampler2D map;
+      void main(){
+        vec3 n=normalize(N);
+        float land=texture2D(map,st).a;
+        vec2 a=fract(st*vec2(256.,128.))-.5;
+        float dots=1.-smoothstep(.18,.38,length(a));
+        vec2 grid=abs(fract(st*vec2(24.,12.)+.5)-.5);
+        float lines=1.-smoothstep(.0,.014,min(grid.x,grid.y));
+        float key=clamp(dot(n,normalize(vec3(-.46,.7,.58))),0.,1.);
+        vec3 c=vec3(.016,.082,.206)+vec3(.03,.12,.28)*key;
+        c+=land*(vec3(.03,.22,.42)+dots*vec3(.15,.39,.32))*(.52+.48*key);
+        c+=vec3(.04,.17,.26)*lines;
+        c+=vec3(.16,.61,1.)*pow(1.-abs(n.z),3.);
+        gl_FragColor=vec4(c,1.);
+      }`
+    });
+    world.add(new T.Mesh(new T.SphereGeometry(1,110,84),mat));
+    const rad=Math.PI/180;
+    function at(lat,lon){
+      lat*=rad;lon*=rad;
+      return new T.Vector3(Math.cos(lat)*Math.cos(lon),Math.sin(lat),-Math.cos(lat)*Math.sin(lon));
+    }
+    function mesh(g,color){
+      const m=new T.Mesh(g,new T.MeshBasicMaterial({color}));world.add(m);return m;
+    }
+    const origin=at(39.93,32.86),pin=mesh(new T.SphereGeometry(.023,18,12),0xffc274);
+    pin.position.copy(origin).multiplyScalar(1.02);
+    const routes=destinations.map(([,,,lat,lon])=>{
+      const end=at(lat,lon),distance=origin.distanceTo(end);
+      const curve=new T.CatmullRomCurve3(Array.from({length:41},(_,k)=>{
+        const u=k/40;
+        return origin.clone().lerp(end,u).normalize().multiplyScalar(1.009+Math.sin(u*Math.PI)*(.044+.146*distance));
+      }));
+      const line=mesh(new T.TubeGeometry(curve,48,.0027,6,false),0x8be6ff);
+      const dot=mesh(new T.SphereGeometry(.012,12,8),0xe4fcff);dot.position.copy(end).multiplyScalar(1.009);
+      const arrow=mesh(new T.CylinderGeometry(0,.012,.032,12),0xffffff);
+      return {curve,line,dot,arrow};
+    });
+    const up=new T.Vector3(0,1,0);
+    let frame=0,visible=false,elapsed=0,last=0;
+    function draw(now){
+      frame=0;if(!visible)return;
+      const paused=document.body.classList.contains('paused');
+      if(!paused)elapsed+=Math.min(.05,(now-last)/1000);last=now;
+      world.rotation.set(.29,-2.19+.235*Math.sin(elapsed*.26),-.1);
+      routes.forEach(({curve,line,dot,arrow},i)=>{
+        const active=i===selected,u=paused?.87:(elapsed*.36+i*.213)%1;
+        arrow.position.copy(curve.getPoint(u));
+        arrow.quaternion.setFromUnitVectors(up,curve.getTangent(u));
+        arrow.scale.setScalar(active?1.85:1);
+        arrow.visible=selected===-1||active;
+        dot.scale.setScalar(active?1.7:1);
+        line.material.color.set(active?0xffc274:selected===-1?0xacefff:0x3585af);
+        dot.material.color.set(active?0xffc274:0xf2fdff);
+        arrow.material.color.set(active?0xffcf87:0xffffff);
+      });
+      renderer.render(scene,camera);
+      const point=pin.position.clone().applyMatrix4(world.matrixWorld);
+      const tag=root.querySelector('.planet span');
+      tag.style.left=(50+point.x*100/2.28)+'%';tag.style.top=(50-point.y*100/2.28)+'%';
+      tag.textContent='Ankara'+(selected>=0?' → '+destinations[selected][language]:'');
+      if(!paused)redraw();
+    }
+    redraw=()=>{if(!frame&&visible)frame=requestAnimationFrame(draw)};
+    new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;redraw()}).observe(canvas);
+    addEventListener('motionchange',redraw);
+  }
+  document.addEventListener('DOMContentLoaded',globe);
+})();

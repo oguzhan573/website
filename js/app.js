@@ -1,0 +1,309 @@
+(() => {
+  const $ = selector => document.querySelector(selector);
+  const all = selector => [...document.querySelectorAll(selector)];
+  const icon = id => `<svg class="icon" aria-hidden="true"><use href="#${id}"/></svg>`;
+  const pad = number => String(number).padStart(2,'0');
+  const langCodes = ['tr','en','ru'];
+  const panel = $('#panel'), content = $('#panel-body');
+  const mobile = $('#mobile-menu'), langBtn = $('#choose-lang'), productBtn = $('#products-toggle');
+  const nav = $('#navigation'), motion = $('#motion');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let language=0, current=-1;
+  const pick = list => list[language];
+  const label = key => pick(copy[key]);
+  const recall = key => {try {return localStorage.getItem(key)} catch {return null}};
+  function save(key,value) {try {localStorage.setItem(key,value)} catch {}}
+
+  // The scene uses the actual section boundaries so it stays aligned after
+  // a language, font or orientation change, even with oversized text.
+  for(const [i,group] of groups.entries()){
+    $('#teknik-servis').insertAdjacentHTML('beforebegin', `
+      <section class="chapter product" id="${group.slug}">
+        <div class="product-wrap">
+          <div class="figure">
+            <img src="assets/products/${group.photo}.webp" alt="" loading="lazy">
+            <button data-inspect="${i}" data-catalog="${i}"><span class="inspect-badge"><svg class="icon" viewBox="0 0 24 24"><path d="M9 17c-5-.6-8-2.7-8-5s5-5 11-5 11 2.2 11 5-3.4 4.3-7 5m2-3-3 3 3 3"/></svg><span data-i="inspect"></span></span></button>
+          </div>
+          <div class="product-copy">
+            <div class="eyebrow small"><span data-i="products"></span> / ${pad(i+1)}</div>
+            <h2></h2>
+            <p></p>
+            <div class="hint-parts" data-i="hoverParts"></div>
+            <button class="action" data-catalog="${i}"><span data-i="view"></span>${icon('arrow')}</button>
+          </div>
+        </div>
+      </section>`);
+    $('#categories').insertAdjacentHTML('beforeend',`<a href="#${group.slug}"><span></span><small></small></a>`);
+  }
+  $('#categories').insertAdjacentHTML('beforeend',`<button data-catalog="-1"><span data-i="catalog"></span>${icon('layers')}</button>`);
+  copy.hoverParts=['Parçaları ayırmak için modelin üzerinde aşağı, birleştirmek için yukarı kaydırın.','Scroll down over the model to separate the parts. Scroll up to reassemble.','Прокрутите вниз над моделью для разборки, вверх для сборки.'];
+  copy.boards=['Elektronik kart onarımı ve yazılım desteği','Circuit board repair and software support','Ремонт плат и поддержка ПО'];
+  copy.route=['Yol tarifi al','Get directions','Проложить маршрут'];
+  copy.inspect=['360° İncele','360° View','Обзор 360°'];
+  copy.home=['Ana sayfa','Home','Главная'];
+  const chapters=all('.chapter');
+  const end=chapters.length-1;
+  const roots=new Map(chapters.map((node,i)=>['#'+node.id,i]));
+  $('.progress span').textContent=pad(chapters.length);
+  function position(){
+    const y=scrollY;
+    for(let i=0; i<end; i++){
+      const next=chapters[i+1].offsetTop;
+      if(i===1 && y<next)return 1+Math.max(0,1-(next-y)/innerHeight);
+      if(y<next) return Math.max(0,i+1-(next-y)/chapters[i].offsetHeight);
+    }
+    return end;
+  }
+  window.smsJourney={position};
+
+  function update(force=false) {
+    const p=position();
+    const i=p<.82?0:Math.round(p);
+    const active=chapters[i];
+    const last=i===end;
+    // Keep the introductory artwork and navigation in sync with native scroll.
+    document.body.classList.toggle('away',p>.5);
+    const docked=p>.095;
+    if(docked!==document.body.classList.contains('docked')){
+      hideMenus();
+      document.body.classList.toggle('docked',docked);
+    }
+    mobile.style.setProperty('--read',p/end*360+'deg');
+    if (!force && current===i) return;
+    current=i;
+    document.body.classList.toggle('end',last);
+    $('.progress b').textContent=pad(i+1);
+    $('.progress i').style.width=(i+1)*100/chapters.length+'%';
+    $('#advance').href='#'+chapters[last?0:i+1].id;
+    $('.hint').textContent=label(last?'top':i===0?'scroll':'next');
+    for(const el of [...all('.nav a'),productBtn]){
+      const selected = el===productBtn ? active.classList.contains('product') : el.hash==='#'+active.id;
+      if(selected) el.setAttribute('aria-current','location');
+      else el.removeAttribute('aria-current');
+    }
+  }
+  function scrollToChapter(i, instant=false){
+    const behavior = instant || reduced.matches || document.body.classList.contains('paused') ? 'instant' : 'smooth';
+    chapters[i]?.scrollIntoView({behavior,block:'start'});
+  }
+  function changeLocation(hash){
+    if (location.hash===hash) return;
+    try {history.pushState(null,'',hash)} catch {location.hash=hash}
+  }
+  function setPaused(isPaused){
+    document.body.classList.toggle('paused',isPaused);
+    const text=label(isPaused?'play':'pause');
+    motion.title=text;
+    motion.setAttribute('aria-label',text);
+    motion.innerHTML=icon(isPaused?'play':'pause');
+    dispatchEvent(new Event('motionchange'));
+  }
+  function translate(code) {
+    language=Math.max(0,langCodes.indexOf(code));
+    document.documentElement.lang=langCodes[language];
+    window.smsAbout?.(language);
+    document.title='SMSMED Medikal | '+label('tagline');
+    $('#choose-lang span').textContent=langCodes[language].toUpperCase();
+    all('[data-i]').forEach(el=>el.textContent=label(el.dataset.i));
+    all('#languages button').forEach(el=> {
+      if(el.lang===langCodes[language]) el.setAttribute('aria-current','true');
+      else el.removeAttribute('aria-current');
+    });
+    all('#categories a').forEach((el,i)=>{
+      el.querySelector('span').textContent=pick(groups[i].name);
+      el.querySelector('small').textContent=pick(groups[i].description);
+      el.setAttribute('aria-label',pick(groups[i].name));
+    });
+    all('.product').forEach((el,i)=>{
+      el.querySelector('h2').textContent=pick(groups[i].name);
+      el.querySelector('p').textContent=pick(groups[i].description);
+      el.querySelectorAll('button').forEach(button=>button.setAttribute('aria-label',pick(groups[i].name)+' · '+label(button.hasAttribute('data-inspect')?'inspect':'view')));
+    });
+    for(const [el,key] of [[langBtn,'lang'],[mobile,'menu'],[$('#dismiss'),'close']])el.setAttribute('aria-label',label(key));
+    setPaused(document.body.classList.contains('paused'));
+    update(true);
+  }
+
+  const triggers=[mobile,langBtn,productBtn];
+  const docked=()=>document.body.classList.contains('docked');
+  let hideTimer,productTimer,hoverOpened=false;
+  const dropdown=$('.dropdown');
+  function pointerOver(event){return event.pointerType==='mouse' && !matchMedia('(max-width:710px)').matches}
+  mobile.addEventListener('pointerenter',event=>{
+    clearTimeout(hideTimer);
+    if(pointerOver(event)&&docked())expand(mobile,true);
+  });
+  nav.addEventListener('pointerenter',()=>clearTimeout(hideTimer));
+  for(const el of [mobile,nav])el.addEventListener('pointerleave',event=>{
+    if(!pointerOver(event))return;
+    hideTimer=setTimeout(()=>{if(docked())hideMenus()},380);
+  });
+  dropdown.addEventListener('pointerenter',event=>{
+    clearTimeout(productTimer);
+    if(!pointerOver(event))return;
+    hoverOpened=true;
+    expand(langBtn,false);
+    expand(productBtn,true);
+  });
+  dropdown.addEventListener('pointerleave',event=>{
+    if(pointerOver(event))productTimer=setTimeout(()=>expand(productBtn,false),180);
+  });
+  function expand(trigger,open){
+    trigger.setAttribute('aria-expanded',String(open));
+    const pop=document.getElementById(trigger.getAttribute('aria-controls'));
+    if(trigger!==mobile) pop.hidden=!open;
+    else mobile.setAttribute('aria-label',label(open?'close':'menu'));
+  }
+  function hideMenus(){
+    clearTimeout(hideTimer);
+    clearTimeout(productTimer);
+    hoverOpened=false;
+    triggers.forEach(el=>expand(el,false));
+  }
+  for(const trigger of triggers) trigger.addEventListener('click',()=>{
+    if(trigger===productBtn && hoverOpened && productBtn.getAttribute('aria-expanded')==='true'){
+      hoverOpened=false;
+      return;
+    }
+    const open=trigger.getAttribute('aria-expanded')!=='true';
+    for(const el of triggers){
+      if(trigger===productBtn && el===mobile)continue;
+      expand(el,el===trigger && open);
+    }
+  });
+  $('#languages').addEventListener('click',event=>{
+    const button=event.target.closest('button');
+    if(!button)return;
+    const previous=current;
+    hideMenus();
+    translate(button.lang);
+    save('smsmed-lang',button.lang);
+    scrollToChapter(previous,true);
+    langBtn.focus({preventScroll:true});
+  });
+  motion.addEventListener('click',()=>{
+    setPaused(!document.body.classList.contains('paused'));
+    save('smsmed-motion',document.body.classList.contains('paused')?'pause':'play');
+  });
+  reduced.addEventListener('change',e=>setPaused(e.matches));
+  document.addEventListener('click',e=>{
+    if(!e.target.closest('.mast')) hideMenus();
+    const anchor=e.target.closest('a[href^="#"]');
+    if(anchor && roots.has(anchor.hash) && !e.ctrlKey && !e.metaKey && !e.shiftKey){
+      e.preventDefault();
+      hideMenus();
+      const id=roots.get(anchor.hash);
+      changeLocation(anchor.hash);
+      scrollToChapter(id);
+    }
+    const opener=e.target.closest('[data-catalog]');
+    if(opener){
+      hideMenus();
+      showCatalog(Number(opener.dataset.catalog));
+    }
+  });
+  document.addEventListener('focusin',e=>{
+    if(!nav.contains(e.target) && !mobile.contains(e.target)){
+      expand(mobile,false);
+      expand(productBtn,false);
+    }
+    if(!$('.language').contains(e.target))expand(langBtn,false);
+  });
+  document.addEventListener('keydown',e=>{
+    if(document.querySelector('dialog[open]') || e.altKey || e.metaKey || e.ctrlKey)return;
+    if(e.key==='Escape'){
+      const opened=triggers.findLast(el=>el.getAttribute('aria-expanded')==='true');
+      if(opened){expand(opened,false);opened.focus()}
+      return;
+    }
+    if(triggers.some(el=>el.getAttribute('aria-expanded')==='true'))return;
+    if(!['ArrowDown','ArrowUp','ArrowRight','ArrowLeft','PageDown','PageUp','Home','End'].includes(e.key))return;
+    if(current!==0 && chapters[current].offsetHeight>innerHeight+3 && e.key!=='End' && e.key!=='Home')return;
+    e.preventDefault();
+    const forward=['ArrowDown','ArrowRight','PageDown'].includes(e.key);
+    scrollToChapter(e.key==='Home'?0:e.key==='End'?end:current+(forward?1:-1));
+  });
+  addEventListener('scroll',()=>update(),{passive:true});
+  addEventListener('scrollend',()=>{
+    if(!panel.open && !resizing && Math.abs(position()-current)<.29){
+      const hash=current?'#'+chapters[current].id:location.pathname+location.search;
+      try {history.replaceState(null,'',hash)} catch {}
+    }
+  });
+  addEventListener('hashchange',()=>scrollToChapter(roots.get(location.hash)??0,true));
+  // Re-anchor after rotation, including when a smooth jump was in flight.
+  let resizing=false, resizeTarget, resizeTimer, viewportWidth=innerWidth;
+  addEventListener('resize',()=>{
+    // Phone browser toolbars resize the viewport during an ordinary swipe.
+    if(innerWidth===viewportWidth && matchMedia('(pointer:coarse)').matches)return;
+    viewportWidth=innerWidth;
+    if(panel.open)return;
+    hideMenus();
+    if(!resizing)resizeTarget=current;
+    resizing=true;
+    clearTimeout(resizeTimer);
+    resizeTimer=setTimeout(()=>{
+      resizing=false;
+      if(!panel.open && resizeTarget!==1)scrollToChapter(resizeTarget,true);
+      update(true);
+    },125);
+  });
+
+  function showDialog(title,form=false){
+    panel.classList.toggle('support',form);
+    $('#panel-title').textContent=title;
+    panel.showModal();
+    content.scrollTop=0;
+    dispatchEvent(new Event('motionchange'));
+  }
+  $('#dismiss').addEventListener('click',()=>panel.close());
+  panel.addEventListener('click',e=>{
+    if(e.target!==panel)return;
+    const b=panel.getBoundingClientRect();
+    if(e.clientX<b.left || e.clientX>b.right || e.clientY<b.top || e.clientY>b.bottom)panel.close();
+  });
+  panel.addEventListener('close',()=>{
+    content.replaceChildren();
+    dispatchEvent(new Event('motionchange'));
+  });
+
+  const option = (name,value) => `<option value="${value}">${name}</option>`;
+  function showCatalog(index) {
+    location.href='urunler.html'+(index<0?'':'?grup='+groups[index].slug);
+  }
+
+  function openDraft(service) {
+    const field = (key,type,autofill,full=false)=>`<label class="${full?'full':''}">${label(key)}<input type="${type}" name="${key}" maxlength="100" autocomplete="${autofill}" required></label>`;
+    const note=service?'note':'enquiry';
+    const details=service?
+      field('city','text','address-level2')+field('email','email','email')+field('phone','tel','tel')+
+      `<label class="full">${label('category')}<select name="category">${sections.map(s=>option(pick(s),pick(s))).join('')}</select></label>`:
+      field('email','email','email')+field('subject','text','off',true);
+    content.innerHTML=`<form>
+      ${field('fullname','text','name')}${details}
+      <label class="full">${label(note)}<textarea name="${note}" rows="4" maxlength="750" required></textarea></label>
+      <p class="full">${label('mailHint')}</p>
+      <button type="submit" class="action full">${label('send')}${icon('external')}</button>
+      <div class="full draft" hidden><p>${label('draft')}</p><textarea aria-label="${label(note)}" readonly></textarea></div>
+    </form>`;
+    content.querySelector('form').addEventListener('submit',event=>{
+      event.preventDefault();
+      const form=new FormData(event.currentTarget);
+      const body=[...form].map(([key,value])=>label(key)+': '+value.trim()).join('\r\n');
+      const subject=service?label('service')+' — '+form.get('category'):form.get('subject');
+      $('.draft textarea').value=body;
+      $('.draft').hidden=false;
+      content.scrollTop=content.scrollHeight;
+      location.href='mailto:info@smsmedikal.com.tr?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+    });
+    showDialog(label(service?'request':'write'),true);
+  }
+  $('#request').addEventListener('click',()=>openDraft(true));
+  $('#write').addEventListener('click',()=>openDraft(false));
+
+  setPaused(reduced.matches || recall('smsmed-motion')==='pause');
+  translate(recall('smsmed-lang')||'tr');
+  if('scrollRestoration' in history)history.scrollRestoration='manual';
+  scrollToChapter(roots.get(location.hash)??0,true);
+  update(true);
+})();
