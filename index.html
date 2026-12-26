@@ -27,7 +27,9 @@
   <script defer src="js/inspect.js"></script>
   <script defer src="js/dna.js"></script>
   <script defer src="js/motion.js"></script>
+  <script defer src="js/cnc.js"></script>
   <script defer src="js/scene.js"></script>
+  <script defer src="js/chat.js"></script>
   <link rel="stylesheet" href="etkilesim.css">
 </head>
 <body>
@@ -90,6 +92,7 @@
         </button>
         <div class="popup" id="categories" hidden></div>
       </div>
+      <a href="#cnc"><span>CNC</span></a>
       <a href="#teknik-servis"><span data-i="service">Teknik Servis</span></a>
       <a href="#iletisim"><span data-i="contact">İletişim</span></a>
     </nav>
@@ -120,6 +123,17 @@
         </div>
       </div>
     </section>
+    <section class="chapter" id="cnc">
+      <div class="spread">
+        <div id="mill" aria-hidden="true"></div>
+        <div class="story">
+          <div class="eyebrow small" data-i="machining"></div>
+          <h2 data-i="cncTitle"></h2>
+          <p data-i="cncText"></p>
+          <a class="action" href="#iletisim"><span data-i="cncContact"></span><svg class="icon"><use href="#arrow"/></svg></a>
+        </div>
+      </div>
+    </section>
     <section class="chapter" id="teknik-servis">
       <div class="spread">
         <div>
@@ -128,7 +142,9 @@
           <figure class="repair"><img src="assets/servis.jpg" loading="lazy" alt="Elektronik kart üzerinde lehimleme"><figcaption data-i="boards"></figcaption></figure>
         </div>
         <div class="story">
+          <div class="small hotline" data-i="hotline"></div>
           <p data-i="maintenance"></p>
+          <p data-i="coverage"></p>
           <a class="phone" href="tel:+905332351487">+90 533 235 14 87</a>
           <button class="action" id="request"><span data-i="request"></span><svg class="icon"><use href="#arrow"/></svg></button>
         </div>

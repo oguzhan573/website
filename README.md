@@ -61,3 +61,11 @@ Bu klasör Türkçe, İngilizce ve Rusça çalışan statik bir tanıtım sitesi
 Üç tasarım örneği ayrı `onizleme` dalındaki `ornekler.html` sayfasında saklanıyor. DNA bölümünde fareyi modelin üzerinde tutun ve tekerleği kullanın. Modelden ayrıldığınızda parçalar birleşir. Parçaların konumları ve hareketi temsilidir.
 
 Teknik servis için kullanılan [lehimleme fotoğrafı](https://www.pexels.com/photo/a-wire-being-soldered-on-the-motherboard-6755136/) Tima Miroshnichenko tarafından çekilmiştir. Konum haritası ve yol tarifi internet bağlantısı gerektirir. Tasarım araştırmasında [Taste Skill](https://github.com/leonxlnx/taste-skill) ve [Dribbble](https://dribbble.com/tags/website-template) incelendi.
+
+## Parça görünümü ve CNC
+
+Ana sayfadaki altı üründe fareyi modelin üzerine götürün. Aşağı kaydırdığınızda parçalar tamamen ayrılır. Yukarı kaydırdığınızda veya işaretçiyi dışarı aldığınızda birleşir. Normal sayfa kaydırması ürün dışında kesintisiz çalışır. Yeşil elektronik kartlar örnek çizimlerdir. Modeller servis ve söküm talimatı olarak kullanılmamalıdır. Katalogda her ürünün bilgi oklarını **Detayları gizle** düğmesiyle kapatabilirsiniz.
+
+`#cnc` bölümünde döner kesicinin dairesel kanaldaki hareketi gösterilir. Ürünler ve CNC animasyonu aynı Three.js sahne altyapısını kullanır.
+
+Dijital asistan mesajın konusunu tarayıcı içinde belirler. **WhatsApp’a aktar** düğmesi konu ve mesaj metnini SMSMED’in WhatsApp sohbetinde taslak olarak açar. Gönderimi ziyaretçi tamamlar. Asistanın konu örnekleri ve hedef numara `js/chat.js` dosyasındadır.
