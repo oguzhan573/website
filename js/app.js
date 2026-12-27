@@ -60,7 +60,8 @@
     }
     return end;
   }
-  window.smsJourney={position};
+  const compactMenu=matchMedia('(max-width:710px), (max-width:960px) and (max-height:550px) and (pointer:coarse)');
+  window.smsJourney={position,compactMenu};
 
   function update(force=false) {
     const p=position();
@@ -76,6 +77,10 @@
     }
     mobile.style.setProperty('--read',p/end*360+'deg');
     document.body.classList.toggle('reading-form',last && document.documentElement.scrollHeight-scrollY-innerHeight>30);
+    if(compactMenu.matches){
+      const rect=active.getBoundingClientRect();
+      document.body.classList.toggle('reading-section',i>0 && (rect.top>35 || rect.bottom>innerHeight+30 || (rect.top < -35 && rect.bottom<innerHeight-35)));
+    }
     if (!force && current===i) return;
     current=i;
     document.body.classList.toggle('end',last);
@@ -106,6 +111,8 @@
     smsLocale.apply(language);
     window.smsAbout?.(language);
     document.title='SMSMED Medikal | '+label('tagline');
+    document.querySelector('meta[name="description"]').content=label('description');
+    $('.repair img').alt=pick(['Elektronik kart üzerinde lehimleme','Soldering a circuit board','Пайка печатной платы']);
     cncBtn.setAttribute('aria-label',label('line'));
     $('#choose-lang span').textContent=langCodes[language].toUpperCase();
     all('[data-i]').forEach(el=>el.textContent=label(el.dataset.i));
@@ -134,7 +141,7 @@
   const triggers=[mobile,langBtn,...submenus];
   const docked=()=>document.body.classList.contains('docked');
   let hideTimer,submenuTimer,hoverOpened=null;
-  function pointerOver(event){return event.pointerType==='mouse' && !matchMedia('(max-width:710px)').matches}
+  function pointerOver(event){return event.pointerType==='mouse' && !compactMenu.matches}
   mobile.addEventListener('pointerenter',event=>{
     clearTimeout(hideTimer);
     if(pointerOver(event)&&docked())expand(mobile,true);
@@ -164,7 +171,10 @@
     trigger.setAttribute('aria-expanded',String(open));
     const pop=document.getElementById(trigger.getAttribute('aria-controls'));
     if(trigger!==mobile) pop.hidden=!open;
-    else mobile.setAttribute('aria-label',label(open?'close':'menu'));
+    else {
+      mobile.setAttribute('aria-label',label(open?'close':'menu'));
+      if(open&&compactMenu.matches)nav.scrollTop=0;
+    }
   }
   function hideMenus(){
     clearTimeout(hideTimer);
@@ -251,11 +261,11 @@
   let resizing=false, resizeTarget, resizeTimer, viewportWidth=innerWidth;
   addEventListener('resize',()=>{
     // Phone browser toolbars resize the viewport during an ordinary swipe.
-    if(innerWidth===viewportWidth && matchMedia('(pointer:coarse)').matches)return;
+    if(innerWidth===viewportWidth && matchMedia('(pointer:coarse)').matches){update();return}
     viewportWidth=innerWidth;
     if(panel.open)return;
     hideMenus();
-    if(!resizing)resizeTarget=current;
+    if(!resizing)resizeTarget=compactMenu.matches && window.smsView?.index>=0 ? window.smsView.index+2 : current;
     resizing=true;
     clearTimeout(resizeTimer);
     resizeTimer=setTimeout(()=>{

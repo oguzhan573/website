@@ -1,6 +1,6 @@
 # SMSMED Medikal
 
-Bu klasör Türkçe, İngilizce, Rusça, Çince ve Arapça çalışan statik bir tanıtım sitesi içerir. Klasörü bütün olarak saklayın. ZIP dosyası kullanıyorsanız önce dosyaları çıkarın ve ardından `index.html` dosyasını güncel bir tarayıcıda açın. Kurulum veya derleme gerekmez.
+Bu klasör Türkçe, İngilizce, Rusça, Çince, Arapça, Fransızca, Almanca ve İspanyolca çalışan statik bir tanıtım sitesi içerir. Klasörü bütün olarak saklayın. ZIP dosyası kullanıyorsanız önce dosyaları çıkarın ve ardından `index.html` dosyasını güncel bir tarayıcıda açın. Kurulum veya derleme gerekmez.
 
 ## Yayına alma
 
@@ -30,7 +30,7 @@ Bu klasör Türkçe, İngilizce, Rusça, Çince ve Arapça çalışan statik bir
 
 ## İçerik ve iletişim
 
-- `js/catalog.js` içinde üç dildeki metinler, ürün adları ve broşür eşleştirmeleri bulunur. Kayıt sırasını değiştirirken aynı numaralı görsel ve broşürü de kontrol edin.
+- `js/catalog.js` içinde Türkçe, İngilizce ve Rusça temel metinler, ürün adları ve broşür eşleştirmeleri bulunur. Diğer beş dilin karşılıkları ve ortak içerikler `js/locale.js` dosyasındadır. Dil seçimi ana sayfada, katalogda, CNC ve kaynaklar sayfalarında saklanır. Çevirileri denetlemek için `node tests/locale.cjs` komutunu çalıştırın. Kayıt sırasını değiştirirken aynı numaralı görsel ve broşürü de kontrol edin.
 - Ürün fotoğrafları `assets/products/`, üreticinin sunduğu 16 broşür `assets/docs/` altındadır. Broşürler özgün dillerinde tutuldu. [EH-5F teknik broşürünün](https://smsmedikal.com.tr/pdf/EH-5F_Ameliyat_masasi.pdf) yerel kopyası da eklendi.
 - Katalogdaki 60 ürüne ait 3B modeller, SMSMED'in ürün fotoğrafları ve broşürlerine göre çizildi. Görünmeyen yüzler ve derinlikler tahminidir. Teknik ölçüler için üreticinin belgelerini kullanın. WebGL 2 desteği olmayan tarayıcılarda statik logo ve ürün fotoğrafları gösterilir.
 - Ürün geometrileri `js/precision.js`, `js/models.js`, `js/instruments.js` ve `js/accessories.js` dosyalarındadır. Ortak parçalar `js/model-kit.js`, malzemeler `js/precision.js`, kamera ve stüdyo ışığı `js/studio.js` içindedir. `assets/surfaces.js` ve `assets/markings.js` ürün fotoğraflarından alınan baskıları çevrimdışı kullanmak için saklar.
@@ -68,7 +68,7 @@ Ana sayfadaki altı üründe fareyi modelin üzerine götürün. Parçalar kendi
 
 `#cnc` bölümünde döner kesicinin dairesel kanaldaki hareketi gösterilir. Ürünler ve CNC animasyonu aynı Three.js sahne altyapısını kullanır. Tezgâhlar ekranda kaldığı sürece kesim, takım değişimi ve yeni parça bağlama işlemlerini tekrarlar.
 
-Dijital asistan mesajın konusunu tarayıcı içinde belirler. **WhatsApp’a aktar** düğmesi konu ve mesaj metnini SMSMED’in WhatsApp sohbetinde taslak olarak açar. Gönderimi ziyaretçi tamamlar. Asistanın konu örnekleri ve hedef numara `js/chat.js` dosyasındadır.
+Sohbet penceresi mesajı, varsa ziyaretçinin seçtiği konu başlığıyla birlikte SMSMED’in WhatsApp sohbetine taslak olarak aktarır. Gönderimi ziyaretçi WhatsApp’ta tamamlar. Hızlı konu seçenekleri ve hedef numara `js/chat.js` dosyasındadır.
 
 ### CNC inceleme sayfası
 

@@ -2,10 +2,9 @@
   const $=q=>document.querySelector(q);
   const slug=new URLSearchParams(location.search).get('grup');
   const group=groups.findIndex(g=>g.slug===slug);
-  let lang=0,paused=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  try{lang=Math.max(0,smsLocale.codes.indexOf(localStorage.getItem('smsmed-lang')))}catch{}
+  const lang=smsLocale.initPage();
+  let paused=matchMedia('(prefers-reduced-motion:reduce)').matches;
   const t=a=>smsLocale.pick(a,lang),label=k=>t(copy[k]);
-  smsLocale.apply(lang);
   const first=group<0?0:items.findIndex(item=>item.id===groups[group].photo);
   const title=group<0?label('catalog'):t(groups[group].name);
   const film=$('#product-film');
@@ -36,7 +35,7 @@
   $('#brand').href='index.html#anasayfa';
   $('#back').href='index.html#'+(groups[group]?.slug||'anasayfa');
   $('#back').textContent='← '+t(['Ana sayfa','Home','Главная']);
-  const select=$('select'),search=$('input');
+  const select=$('#liste select'),search=$('input');
   search.placeholder=label('search');
   search.setAttribute('aria-label',search.placeholder);
   select.setAttribute('aria-label',label('category'));
@@ -109,15 +108,25 @@
     el.onpointerdown=e=>{
       if(!photo.hidden||e.button!==0||!e.isPrimary)return;
       el.setPointerCapture(e.pointerId);
-      moved=false;v.hold=true;start=[e.clientX,e.clientY,v.yaw,v.pitch];refresh();
+      moved=false;
+      start={x:e.clientX,y:e.clientY,pose:{yaw:v.yaw,pitch:v.pitch,hold:v.hold,spin:v.spin}};
+      v.hold=true;refresh();
+    };
+    el.onpointercancel=e=>{
+      if(e.pointerType!=='touch'||!start||!e.isPrimary)return;
+      // Native vertical scrolling cancels the drag. Preserve any ongoing rotation.
+      Object.assign(v,start.pose);
+      start=null;if(!hero)updateButton();refresh();
     };
     el.onlostpointercapture=()=>start=null;
     el.onpointermove=e=>{
       if(!start||!el.hasPointerCapture(e.pointerId))return;
-      if(!moved&&Math.hypot(e.clientX-start[0],e.clientY-start[1])<4)return;
+      const dx=e.clientX-start.x,dy=e.clientY-start.y;
+      if(e.pointerType==='touch'&&!moved&&Math.abs(dy)>Math.abs(dx))return;
+      if(!moved&&Math.hypot(dx,dy)<4)return;
       moved=true;v.spin=false;if(!hero)updateButton();
-      v.yaw=start[2]+(e.clientX-start[0])*Math.PI*2/el.clientWidth;
-      v.pitch=start[3]+(e.clientY-start[1])*.009;
+      v.yaw=start.pose.yaw+dx*Math.PI*2/el.clientWidth;
+      v.pitch=start.pose.pitch+dy*.009;
       refresh();
     };
     const zoom=m=>{v.zoom=limit(v.zoom*m,.65,3);refresh()};
@@ -211,7 +220,7 @@
         '<div class="tools"><button>−</button><button>+</button><button>↺</button><button></button></div></div></div>'+
         '<div class="info"><details open><summary>'+t(['Teknik bilgiler','Specifications','Характеристики'])+'</summary><dl>'+
         s.rows.map(([a,b])=>'<div><dt>'+a+'</dt><dd>'+b+'</dd></div>').join('')+
-        '</dl></details><div class="links">'+doc+'<a target="_blank" rel="noopener" href="https://wa.me/905332351487?text='+encodeURIComponent(name+' '+label('message'))+'">'+label('quote')+' ↗</a></div></div>';
+        '</dl></details><div class="links">'+doc+'<a target="_blank" rel="noopener" href="https://wa.me/905332351487?text='+encodeURIComponent(name+(lang>=5?' — ':' ')+label('message'))+'">'+label('quote')+' ↗</a></div></div>';
       list.appendChild(article);
       attach(article.querySelector('.stage'),i,s.labels);
     });

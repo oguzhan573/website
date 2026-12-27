@@ -97,3 +97,19 @@ footer{justify-content:space-between}
   .links a{padding:11px 16px}
 }
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}}
+@media(max-width:710px){
+ #liste :is(input,select){font-size:16px;min-height:44px}
+ #liste select{text-overflow:ellipsis}
+ #results .studio{scroll-margin-top:84px}
+ #results .tools button{min-width:42px;height:42px}
+ #results .tools button:last-child{min-width:100px}
+ #results .stage .tag{overflow-wrap:anywhere}
+ #results .stage.annotated .tag:nth-of-type(3),#results .stage.annotated .tag:nth-of-type(4){bottom:4%}
+}
+@media(max-width:480px){
+ .filters{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;padding-block:8px}
+ #liste :is(input,select){width:100%;padding:8px 10px}
+ #results .studio{scroll-margin-top:116px}
+}
+
+@media(max-width:380px){header{gap:7px;font-size:12px}#brand img{width:64px}}

@@ -1,102 +1,129 @@
-// Small on-device nearest-neighbour classifier. No conversation is saved.
+// Local conversation preview. Only a submitted draft is passed to WhatsApp.
 (()=>{
-  const samples=[
-    ['servis','arıza','bozuldu','tamir','teknik destek','bakım','kurulum','onarım','garanti','cihaz çalışmıyor','training','repair','service','maintenance','ремонт','сервис','обслуживание'],
-    ['yedek parça','aksesuar','minder','kumanda','su tutucu','klemp','spare parts','accessory','запчасти','аксессуары'],
-    ['cnc','freze','talaşlı imalat','işleme','machining','milling','чпу','фреза'],
-    ['fiyat','bilgi','ürün','ameliyat masası','anestezi','lamba','teklif','satın almak','price','order','product','продукт','цена','заказ']
+  const number='905332351487';
+  const txt=(...words)=>smsLocale.pick(words);
+  const phone=matchMedia('(pointer:coarse) and (max-width:960px)');
+  const reduced=matchMedia('(prefers-reduced-motion:reduce)');
+  const svg=path=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg>';
+  const cross=svg('M6 6l12 12M18 6 6 18');
+  const call='<svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M4.7 22.3A13 13 0 1 1 10 27.5L3 29.3Z" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path fill="currentColor" d="M11.6 8.8c.6 0 1 .2 1.2.7l1.4 3.2c.3.6-.5 1.4-1.3 2.3-.2.2-.2.5 0 .8a11 11 0 0 0 5.3 4.5c.4.2.6.1.9-.2l1.5-1.9c.3-.4.7-.4 1.1-.2l3.1 1.5c.4.2.5.4.4 1-.2 2.5-2.7 3.8-4.8 3.4-4.3-.9-8-3.8-10.6-7.6-2.4-3.5-1-6.6.5-7.3.4-.2.8-.2 1.3-.2Z"/></svg>';
+  const topics=[
+    [svg('M14 6a5 5 0 0 1 6-3l-3 3 1 2 3-3a5 5 0 0 1-6 6L6 20a2 2 0 0 1-3-3l9-9Z'),['Teknik servis','Service','Сервис'],['Cihazın modelini ve sorunu yazabilir misiniz?','Which device and issue do you need help with?','Укажите модель и опишите проблему.']],
+    [svg('M3 7l9-5 9 5v10l-9 5-9-5ZM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5'),['Yedek parça','Spare parts','Запчасти'],['Hangi yedek parçayı arıyorsunuz?','Which part do you need?','Какая запчасть вам нужна?']],
+    [svg('M2 12h5l3-8 4 16 3-8h5'),['Ürün bilgisi','Products','Продукция'],['Hangi ürünle ilgileniyorsunuz?','Which product interests you?','Какой продукт вас интересует?']],
+    [svg('M4 3h16v5H4zM9 8v4l3 3 3-3V8M12 15v2M3 21h18'),['CNC','CNC','ЧПУ','CNC','CNC'],['Hangi malzemeyi işlemek istiyorsunuz? Kaç parça gerekiyor?','What material and quantity do you need?','Укажите материал и количество деталей.']]
   ];
-  function grams(s){
-    const words=s.toLowerCase().replaceAll('ı','i').normalize('NFD').replace(/\p{M}/gu,'').split(/[^\p{L}0-9]+/u);
-    const ids=new Set();
-    for(const word of words)for(let i=0;i<word.length-1;i++)ids.add((' '+word+' ').slice(i,i+3));
-    return ids;
-  }
-  samples[0].push('维修','技术服务','الصيانة','الخدمة الفنية');
-  samples[1].push('备件','قطع الغيار');
-  samples[2].push('数控','التصنيع');
-  samples[3].push('产品','معلومات المنتج');
-  const examples=samples.flatMap((list,i)=>list.map(s=>[i,grams(s)]));
-  function classify(message){
-    const input=grams(message);
-    let best=.58,match=4;
-    for(const [i,example] of examples){
-      let count=0;
-      for(const g of example)if(input.has(g))count++;
-      const score=count/example.size;
-      if(score>best){best=score;match=i}
-    }
-    return match;
-  }
   const el=document.createElement('aside');
   el.id='sms-chat';
   el.innerHTML=`
-    <button class="launcher" aria-controls="sms-box" aria-expanded="false">
-      <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
-        <path d="M4 22l1.1-5A10.5 10.5 0 1 1 10 23.5L4 25z"/>
-        <path d="M9 13h.5m4.5 0h.5m4.5 0h.5" stroke-linecap="round" stroke-width="2.8"/>
-      </svg>
-    </button>
-    <div id="sms-box" hidden>
-      <header><strong>SMSMED</strong><span></span><button type="button" class="dismiss">×</button></header>
-      <p class="greet" role="status"></p>
-      <div class="quick"></div>
-      <form><textarea required maxlength="600" rows="3"></textarea><p></p>
-      <button class="send" type="submit"></button></form>
-      <div class="handoff" hidden><a></a><button type="button"></button></div>
+    <button class="launcher" type="button" aria-controls="sms-box" aria-expanded="false">${call}${cross}</button>
+    <div id="sms-box" hidden role="dialog" aria-labelledby="sms-chat-title">
+      <div class="chat-head">
+        <img src="assets/icon.svg" alt="" width="42" height="42">
+        <div><strong id="sms-chat-title">SMSMED Medikal</strong><span></span></div>
+        <button type="button" class="dismiss">${cross}</button>
+      </div>
+      <div class="conversation">
+        <div class="chat-day"></div>
+        <div class="messages" role="log" aria-live="polite"></div>
+        <div class="quick"></div>
+      </div>
+      <div class="composer">
+        <div id="sms-notice"></div>
+        <form>
+          <textarea required maxlength="600" rows="1" dir="auto" aria-describedby="sms-notice" enterkeyhint="send"></textarea>
+          <button class="send" type="submit"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 3.3 23 12 3 20.7l.1-6.9L16 12 3.1 10.2Z"/></svg></button>
+        </form>
+        <div class="handoff" hidden><button type="button"></button><a rel="noreferrer">${call}<span></span></a></div>
+      </div>
     </div>`;
   document.body.append(el);
-  const $=q=>el.querySelector(q),toggle=$('.launcher'),box=$('#sms-box'),field=$('textarea'),response=$('.greet'),form=$('form'),handoff=$('.handoff');
-  const txt=(...a)=>smsLocale.pick(a);
-  let timer;
-  function type(message,done){
-    clearTimeout(timer);
-    const instant=matchMedia('(prefers-reduced-motion:reduce)').matches||document.body.classList.contains('paused');
-    let j=instant?message.length:0;
-    response.setAttribute('aria-busy','true');
-    function tick(){
-      response.textContent=message.slice(0,++j);
-      if(j<message.length)timer=setTimeout(tick,21);
-      else{
-        response.setAttribute('aria-busy','false');
-        if(done)timer=setTimeout(done,1500);
-      }
-    }
-    tick();
+  const $=q=>el.querySelector(q),toggle=$('.launcher'),box=$('#sms-box'),field=$('textarea'),form=$('form');
+  const messages=$('.messages'),thread=$('.conversation'),quick=$('.quick'),handoff=$('.handoff'),link=$('.handoff a');
+  // Keep the floating launcher out of the catalogue controls on small screens.
+  const filters=document.querySelector('#liste');
+  if(filters){
+    const compact=matchMedia('(max-width:710px)');
+    const placeLauncher=()=>{
+      if(!compact.matches)return;
+      const rect=filters.getBoundingClientRect();
+      const gap=innerHeight-rect.top;
+      const lift=gap>12&&rect.bottom>innerHeight-66?gap+8:18;
+      el.style.setProperty('--filter-gap',lift+'px');
+    };
+    addEventListener('scroll',placeLauncher,{passive:true});
+    addEventListener('resize',placeLauncher);
+    new ResizeObserver(placeLauncher).observe(filters);
   }
-  const topics=()=>txt(['Teknik servis','Yedek parça','CNC','Ürün bilgisi','Genel bilgi'],['Service','Spare parts','CNC','Products','General enquiry'],['Сервис','Запчасти','ЧПУ','Продукция','Общий вопрос']);
+  function fitKeyboard(){
+    if(box.hidden||!phone.matches||!window.visualViewport)return;
+    const v=window.visualViewport;
+    el.style.setProperty('--keyboard',Math.max(0,innerHeight-v.height-v.offsetTop)+'px');
+    el.classList.toggle('compact-chat',v.height<365);
+  }
+  window.visualViewport?.addEventListener('resize',fitKeyboard);
+  window.visualViewport?.addEventListener('scroll',fitKeyboard);
+  function resizeField(){
+    field.style.height='auto';
+    field.style.height=field.scrollHeight+'px';
+  }
+  field.addEventListener('input',resizeField);
+  let typing,redirect,subject='';
+  function bubble(message,own=false){
+    const row=document.createElement('div'),text=document.createElement('span'),clock=document.createElement('time');
+    row.className='chat-bubble'+(own?' outgoing':'');
+    text.dir='auto';text.textContent=message;
+    clock.textContent=new Date().toLocaleTimeString(document.documentElement.lang,{hour:'2-digit',minute:'2-digit',hour12:false});
+    row.append(text,clock);messages.append(row);
+    thread.scrollTop=thread.scrollHeight;
+  }
+  function stopTyping(){
+    clearTimeout(typing);$('.chat-typing')?.remove();
+  }
+  function reply(message){
+    stopTyping();
+    if(reduced.matches||document.body.classList.contains('paused'))return bubble(message);
+    messages.insertAdjacentHTML('beforeend','<div class="chat-bubble chat-typing" aria-hidden="true"><i></i><i></i><i></i></div>');
+    typing=setTimeout(()=>{stopTyping();bubble(message)},540);
+  }
   function language(){
-    $('.quick').replaceChildren(...topics().slice(0,4).map((name,i)=>{
-      const b=document.createElement('button');
-      b.type='button';b.textContent=name;
-      b.onclick=()=>{
-        field.value=name+' · ';
-        field.focus({preventScroll:true});
-        type(txt(['Model ve servis ihtiyacınızı yazın.','Hangi yedek parçayı arıyorsunuz?','Projenizin malzemesini ve adedini yazın.','Hangi modelle ilgileniyorsunuz?'][i],
-          'Please add the model or project details.','Уточните модель или детали проекта.','请填写型号或项目详情。','يرجى توضيح الطراز أو تفاصيل المشروع.'));
-      };
-      return b;
-    }));
-    toggle.title=txt('Nasıl yardımcı olabiliriz?','How can we help?','Чем мы можем помочь?');
+    const title=txt('Nasıl yardımcı olabiliriz?','How can we help?','Чем мы можем помочь?');
+    toggle.title='WhatsApp · '+title;
     toggle.setAttribute('aria-label',toggle.title);
-    $('header span').textContent=txt('Dijital asistan','Digital assistant','Цифровой помощник');
+    $('.chat-head span').textContent=txt('WhatsApp destek hattı','WhatsApp support','Поддержка в WhatsApp');
+    $('.chat-day').textContent=txt('Bugün','Today','Сегодня');
     $('.dismiss').setAttribute('aria-label',txt('Kapat','Close','Закрыть'));
     field.placeholder=txt('Mesajınızı yazın…','Your message…','Ваше сообщение…');
     field.setAttribute('aria-label',field.placeholder);
-    $('form p').textContent=txt('Mesajınız WhatsApp’ta taslak olarak açılır. Lütfen hasta bilgisi paylaşmayın.','Your message will open as a WhatsApp draft. Please omit patient information.','Сообщение откроется в WhatsApp как черновик. Не вводите данные пациентов.');
-    $('.send').textContent=txt('WhatsApp’a aktar','Continue to WhatsApp','Перейти в WhatsApp')+' ↗';
-    $('.handoff a').textContent=txt('WhatsApp’ı aç','Open WhatsApp','Открыть WhatsApp')+' ↗';
-    $('.handoff button').textContent=txt('İptal','Cancel','Отмена');
+    $('#sms-notice').textContent=txt('Mesajınız WhatsApp’ta taslak olarak açılır. Lütfen hasta bilgisi paylaşmayın.','Your message opens as a draft in WhatsApp. Please omit patient information.','Сообщение откроется в WhatsApp как черновик. Не вводите данные пациентов.');
+    $('.send').title=txt('WhatsApp’a aktar','Continue to WhatsApp','Перейти в WhatsApp');
+    $('.send').setAttribute('aria-label',$('.send').title);
+    $('.handoff a span').textContent=txt('WhatsApp’ı aç','Open WhatsApp','Открыть WhatsApp');
+    $('.handoff button').textContent=txt('Düzenle','Edit','Изменить');
+    quick.replaceChildren(...topics.map(([icon,labels,question])=>{
+      const btn=document.createElement('button');
+      btn.type='button';btn.innerHTML=icon;btn.append(txt(...labels));
+      btn.onclick=()=>{
+        subject=txt(...labels);quick.hidden=true;
+        bubble(subject,true);reply(txt(...question));field.focus({preventScroll:true});
+      };
+      return btn;
+    }));
+  }
+  function edit(){
+    clearTimeout(redirect);link.removeAttribute('href');
+    form.hidden=false;handoff.hidden=true;$('#sms-notice').hidden=false;
+    resizeField();
   }
   function greet(){
-    $('.quick').hidden=false;form.hidden=false;handoff.hidden=true;
-    $('.handoff a').removeAttribute('href');
-    type(txt('Merhaba, SMSMED’e hoş geldiniz. Size nasıl yardımcı olabiliriz?','Welcome to SMSMED. How can we help?','Добро пожаловать в SMSMED. Чем мы можем помочь?'));
-    field.focus({preventScroll:true});
+    edit();subject='';messages.replaceChildren();quick.hidden=false;
+    reply(txt('Merhaba, SMSMED’e hoş geldiniz! Size nasıl yardımcı olabilirim?','Welcome to SMSMED! How can I help you?','Добро пожаловать в SMSMED! Чем я могу вам помочь?'));
+    if(phone.matches)fitKeyboard();else field.focus({preventScroll:true});
   }
   function close(){
-    clearTimeout(timer);box.hidden=true;toggle.setAttribute('aria-expanded','false');
-    $('.handoff a').removeAttribute('href');
+    stopTyping();clearTimeout(redirect);link.removeAttribute('href');
+    box.hidden=true;toggle.setAttribute('aria-expanded','false');
+    el.style.removeProperty('--keyboard');el.classList.remove('compact-chat');
   }
   language();
   new MutationObserver(()=>{language();if(!box.hidden)greet()}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
@@ -104,20 +131,31 @@
     if(!box.hidden)return close();
     box.hidden=false;toggle.setAttribute('aria-expanded','true');greet();
   };
-  $('.dismiss').onclick=()=>{close();toggle.focus()};
-  $('.handoff button').onclick=greet;
-  $('.handoff a').onclick=()=>clearTimeout(timer);
-  el.addEventListener('keydown',e=>{if(e.key==='Escape')$('.dismiss').click()});
-  field.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();form.requestSubmit()}};
+  $('.dismiss').onclick=()=>{close();toggle.focus({preventScroll:true})};
+  document.addEventListener('click',e=>{if(!box.hidden&&!el.contains(e.target))close()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!box.hidden)$('.dismiss').click()});
+  field.onkeydown=e=>{
+    if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();form.requestSubmit()}
+  };
+  $('.handoff button').onclick=()=>{
+    stopTyping();edit();
+    while(messages.children.length>draftStart)messages.lastElementChild.remove();
+    quick.hidden=!!subject;field.focus({preventScroll:true});
+  };
+  link.onclick=()=>clearTimeout(redirect);
+  let draftStart=0;
   form.onsubmit=e=>{
     e.preventDefault();
+    if(form.hidden)return;
     const message=field.value.trim();
     if(!message){field.focus();return}
-    const intent=classify(message);
-    const topic=topics()[intent];$('.quick').hidden=true;
-    const url='https://wa.me/905332351487?text='+encodeURIComponent('['+topic+'] '+message);
-    form.hidden=true;handoff.hidden=false;$('.handoff a').href=url;
-    type(txt(topic+' için sizi WhatsApp’a yönlendiriyorum…',topic+' · I’m taking you to WhatsApp…',topic+' · Перенаправляю вас в WhatsApp…',topic+' · 即将转至 WhatsApp…',topic+' · جارٍ التحويل إلى واتساب…'),()=>location.assign(url));
+    stopTyping();draftStart=messages.children.length;
+    quick.hidden=true;form.hidden=true;$('#sms-notice').hidden=true;handoff.hidden=false;
+    const url='https://wa.me/'+number+'?text='+encodeURIComponent(subject?subject+' · '+message:message);
+    link.href=url;
+    bubble(message,true);
+    bubble(txt('Sizi WhatsApp’a yönlendiriyorum…','Opening WhatsApp…','Перенаправляю вас в WhatsApp…'));
+    redirect=setTimeout(()=>location.assign(url),1200);
   };
   addEventListener('pagehide',close);
 })();

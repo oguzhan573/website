@@ -1,3 +1,4 @@
+@import url('chat.css');
 /* Interaction controls use the same palette as the main site. */
 :root{--brand:#8de7ff;--ink:#071936}
 .tagline{text-transform:none;letter-spacing:.052em;max-width:95vw}
@@ -92,33 +93,7 @@ body:not(.ready) #cnc .spread{display:block;max-width:650px}
 @media(max-width:460px){.contact-block .contacts>div{padding:11px 7px 11px 49px}.contact-block .contacts>div:before{width:24px;left:12px}}
 @media(max-height:630px){.figure .hint-parts{top:calc(100% + 23px);font-size:10px}}
 
-/* Local assistant, shared by the homepage and catalogue */
-#sms-chat{position:fixed;z-index:12;bottom:calc(90px + env(safe-area-inset-bottom));right:var(--edge,3vw);font:500 14px/1.5 Manrope,Arial,sans-serif;color:#f2f9ff;letter-spacing:normal}
-body:has(#opening,dialog[open]) #sms-chat,#sms-chat [hidden]{display:none}
-#sms-chat button,#sms-chat a{font:inherit;color:inherit;cursor:pointer;text-decoration:none;border:0;padding:0;background:none}
-#sms-chat .launcher{display:grid;place-items:center;width:51px;height:51px;border-radius:50%;color:white;background:#103756;border:1px solid #86d7fc85;box-shadow:0 5px 25px #0003;transition:background .2s}
-#sms-chat .launcher:is(:hover,[aria-expanded=true]){background:#096895}
-#sms-chat svg{width:26px;height:26px}
-#sms-box{position:absolute;right:0;bottom:62px;padding:20px;width:min(336px,90vw);max-height:calc(100dvh - 175px);overflow:auto;background:#081d2ff7;border:1px solid #75cdf852;box-shadow:0 18px 50px #0006;border-radius:18px;backdrop-filter:blur(16px)}
-#sms-box header{display:flex;position:static;align-items:center;gap:10px;padding:0 0 13px;border-bottom:1px solid #66a5db44;background:none;color:#9dddf7;height:auto;width:auto}
-#sms-box header strong{font-weight:800;color:white;letter-spacing:.05em}
-#sms-chat .dismiss{font-size:25px;line-height:1;margin-left:auto}
-#sms-box p{margin:14px 0;color:#e9f8ff;text-align:left;font:inherit;min-height:3em}
-#sms-box textarea{box-sizing:border-box;width:100%;padding:11px;background:#011424;color:white;border:1px solid #759bb88a;border-radius:9px;font:inherit;resize:vertical}
-#sms-box form p{margin:8px 0 14px;font-size:12px;line-height:1.5;color:#b2cbdc}
-#sms-chat .send,#sms-chat .handoff a{display:block;width:100%;font-weight:700;text-align:center;padding:11px 0;border-radius:9px;background:#a2e6ff;color:#071829}
-#sms-chat .handoff button{margin-top:12px;width:100%}
-@media(max-width:710px),(max-height:550px){
- #sms-chat{right:4vw;bottom:calc(72px + env(safe-area-inset-bottom))}
- #sms-chat .launcher{width:42px;height:42px}
- #sms-box{bottom:52px;max-height:calc(100dvh - 142px)}
- #sms-box textarea{font-size:16px}
-}
-@media(max-height:420px){#sms-box{bottom:-62px;right:46px;max-height:90dvh;width:min(330px,75vw)}}
-
 @media(min-width:711px) and (max-height:730px){.figure .hint-parts{top:calc(100% + 36px);padding:3px 8px}}
-body:has(#liste) #sms-chat{right:10px;bottom:18px}
-body:has(#liste) #sms-chat .launcher{width:40px;height:40px}
 
 #cnc .cnc-note{display:block;color:#9bd5ec;margin:1em 0 0;font-size:13px}
 @media(min-width:711px) and (max-width:1080px){
@@ -165,7 +140,6 @@ body.away #grain:not([hidden])+.grain-shade{background:linear-gradient(90deg,#05
 @media(max-width:940px){
  #bize-yazin{padding-bottom:150px}
  body.reading-form .progress,body.reading-form #advance{visibility:hidden}
- body.reading-form #sms-chat{right:4px}
  body.end:has(#mail-form :focus) :is(#sms-chat,.controls){visibility:hidden}
 }
 /* Production, service and editorial sections */
@@ -206,12 +180,6 @@ body.away #grain:not([hidden])+.grain-shade{background:linear-gradient(90deg,#05
 #iletisim .reach h3,#iletisim .write-intro h2{font-size:clamp(28px,3vw,50px);margin:0 0 22px;letter-spacing:-.03em}
 #iletisim #bize-yazin{padding:50px 0 0;border-top:1px solid #b5daff40;scroll-margin-top:90px}
 #bize-yazin .spread{width:100%;align-items:start;gap:32px 6%}
-#sms-chat{bottom:calc(26px + env(safe-area-inset-bottom))}
-#sms-box .quick{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
-#sms-box .quick[hidden]{display:none}
-#sms-box .quick button{border-radius:16px;border:1px solid #78ddff73;color:#b7edff;font-size:13px;padding:6px 11px;background:#0c3755}
-#sms-box .quick button:hover{background:#135174}
-#sms-box p{text-align:start}
 .film.full-catalog{grid-template-columns:100%;min-height:61svh}
 .film.full-catalog h1{max-width:18ch}
 .split-toggle{display:none}
@@ -221,7 +189,7 @@ body.away #grain:not([hidden])+.grain-shade{background:linear-gradient(90deg,#05
  .ready.phone-controls .split-toggle[aria-pressed=true]{background:#a6eaff;color:#031a2c}
  .ready.phone-controls .split-toggle[aria-pressed=true]:before{content:"→←";font-size:14px}
 }
-@media(min-width:711px){
+@media(min-width:711px) and (min-height:551px), (min-width:961px), (min-width:711px) and (pointer:fine){
  .docked #navigation>:nth-child(7){--dy:158px;--r:61px;--line:132px;--a:-69deg;--delay:.18s}
  .docked #mobile-menu[aria-expanded=true]+#navigation:before{inset:-165px 28px -186px -15px}
  body:not(.docked) #navigation{gap:clamp(7px,1vw,24px)}
@@ -245,10 +213,7 @@ html[dir=rtl] .product-copy{padding-left:0}
 html[dir=rtl] .contacts{text-align:left}
 html[dir=rtl] .product-copy p{margin-inline-start:0}
 html[dir=rtl] .tagline{display:block}
-html[dir=rtl] #sms-chat .dismiss{margin-left:auto}
 @media(max-width:600px){
- body#machining #sms-chat{right:4px;bottom:9px}
- body#machining #sms-chat .launcher{width:36px;height:36px}
  #machines .tools{padding-inline-end:20px}
  .phone-controls .figure .inspect-badge{bottom:-17px}
  .phone-controls .product .product-wrap{row-gap:36px}
@@ -260,9 +225,82 @@ html[dir=rtl] #sms-chat .dismiss{margin-left:auto}
  .phone-controls .product-copy h2{font-size:30px}
  .phone-controls .product-copy .action{margin-top:4px}
 }
-#sms-box .quick button{min-width:0;white-space:normal}
-#sms-box .quick{direction:inherit}
-#sms-chat[dir=rtl] .dismiss{margin-inline-start:auto}
 @media(min-width:711px) and (max-width:1100px){
  body:not(.docked) #navigation{font-size:clamp(9px,1.05vw,12px);padding-inline:10px;gap:4px}
 }
+
+/* Keep navigation and reading controls clear of phone content. */
+@media(max-width:710px), (max-width:960px) and (max-height:550px) and (pointer:coarse){
+ .mast{left:max(var(--gutter),env(safe-area-inset-left));right:max(var(--gutter),env(safe-area-inset-right))}
+ .docked .mast{--dial-size:48px;--dial-y:max(44px,calc(env(safe-area-inset-top) + 32px))}
+ .docked #mobile-menu{right:max(var(--gutter),env(safe-area-inset-right))}
+ .mast #navigation,.docked .mast #navigation{
+   position:fixed;top:max(80px,calc(env(safe-area-inset-top) + 68px));right:max(var(--gutter),env(safe-area-inset-right));
+   width:min(360px,100% - 2 * var(--gutter));max-height:calc(100dvh - max(96px,env(safe-area-inset-top) + 84px) - env(safe-area-inset-bottom));
+   overscroll-behavior:contain;overflow-y:auto;scrollbar-width:thin
+ }
+ .mast #navigation :is(a,button){min-height:44px}
+ #navigation .cnc-menu>a{white-space:normal}
+ #languages{max-height:calc(100dvh - 96px);overscroll-behavior:contain}
+ body:has(.mast button[aria-expanded=true]) :is(.controls,#sms-chat),body:has(#liste input:focus) #sms-chat,
+ .reading-section .controls,body:has(#sms-box:not([hidden])) .controls{visibility:hidden}
+ .partNames span{overflow-wrap:anywhere}
+ #viewer .viewer-bottom{padding-bottom:max(12px,env(safe-area-inset-bottom))}
+ #viewer .viewer-top{padding-top:max(12px,env(safe-area-inset-top))}
+ .product-copy .split-toggle{touch-action:manipulation}
+ .product .product-copy .action{white-space:normal}
+ .mast #navigation .dropdown{height:auto}
+ .mast #navigation .cnc-menu>a{min-width:0;overflow-wrap:anywhere}
+}
+
+@media(pointer:coarse) and (max-width:960px){
+ /* Browser toolbar motion must not change the height of every earlier slide. */
+ .chapter.intro{height:156svh}
+ .chapter:not(.intro){min-height:100svh}
+ .product .figure img{max-height:100%;min-height:0}
+ .product .figure{grid-template-rows:minmax(0,1fr)}
+}
+@media(max-width:710px) and (orientation:portrait){
+ .partNames span{max-width:39vw}
+ .phone-controls .product-copy h2{font-size:clamp(27px,8vw,42px);line-height:1.1}
+ .phone-controls .product-copy p{line-height:1.45}
+ .phone-controls .product.chapter{padding-block:78px}
+ .phone-controls .product-copy .action{margin-top:12px}
+ .phone-controls .figure{height:clamp(148px,31svh,345px)}
+ .phone-controls .product .product-wrap{row-gap:34px}
+ .phone-controls .product-copy .split-toggle{margin-bottom:10px}
+ .intro .tagline{font-size:clamp(11px,3.35vw,15px)}
+}
+@media(max-width:710px) and (max-height:680px) and (orientation:portrait){
+ .phone-controls .product .figure{height:26svh}
+ .phone-controls .product-copy .action{margin-top:1px}
+ .phone-controls .product-copy h2{margin-bottom:6px}
+}
+@media(orientation:landscape) and (max-height:550px) and (max-width:960px) and (pointer:coarse){
+ .mast{--edge:10px}
+ .docked .mast{--dial-size:42px;--dial-y:35px}
+ .mast #navigation,.docked .mast #navigation{top:66px;max-height:calc(100dvh - 76px - env(safe-area-inset-bottom))}
+ .mast #navigation>a,.mast #products-toggle,.mast .cnc-menu>a{padding-block:10px;font-size:14px}
+ .mast .nav{letter-spacing:.07em}
+ .product.chapter,#cnc.chapter{padding:62px max(6vw,env(safe-area-inset-right)) 46px max(6vw,env(safe-area-inset-left))}
+ .product .product-wrap,#cnc .spread{max-width:none;grid-template-columns:minmax(0,43%) minmax(0,43%);gap:14%;text-align:left}
+ .product .figure{height:clamp(145px,53svh,275px)}
+ .ready .product .figure .inspect-badge{bottom:-24px;padding-block:4px;font-size:12px}
+ .product-copy .eyebrow,#cnc .eyebrow,.figure .hint-parts{display:none}
+ .product.chapter .product-copy h2,#cnc.chapter h2{font-size:clamp(22px,3.5vw,32px);margin-bottom:6px;line-height:1.08}
+ .product.chapter .product-copy p,#cnc .story p{font-size:clamp(12px,1.7vw,15px);line-height:1.4;margin:0 0 8px}
+ .ready.phone-controls .product-copy .split-toggle,.product .product-copy .action,#cnc .action{min-height:38px;font-size:13px;padding:7px 13px;margin:0;gap:8px;white-space:normal}
+ .ready.phone-controls .product-copy .split-toggle{margin-bottom:8px}
+ .partNames span,.partNames span:last-child{max-width:18vw;font-size:10px;white-space:normal}
+ #mill{height:52svh}
+ .controls .progress{font-size:10px;gap:6px}
+ .controls #advance{bottom:-6px;font-size:9px;padding:8px}
+}
+
+#languages{max-height:calc(100dvh - 106px);overflow-y:auto;overscroll-behavior:contain}
+.page-language{display:inline-flex;position:relative;align-items:center;justify-content:center;gap:6px;min-width:46px;min-height:42px;color:inherit;font:600 13px Manrope,sans-serif;cursor:pointer}
+.page-language::after{content:"";border:solid currentColor;border-width:0 1.5px 1.5px 0;width:5px;height:5px;transform:translateY(-2px) rotate(45deg)}
+.page-language select{position:absolute;inset:0;width:100%;height:100%;opacity:0;padding:0;cursor:pointer;font-size:16px;color:white;background:#0a1933}
+.page-language:focus-within{outline:2px solid #95e9ff;border-radius:8px}
+.page-language:hover{color:#95e9ff}
+:is(:lang(fr),:lang(de),:lang(es)):is(h1,h2,h3,.action,.links a,.values>div,.machine-info dt){overflow-wrap:anywhere;hyphens:auto}

@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="experience.css">
   <script defer src="js/catalog.js"></script>
+  <script defer src="js/locale.js"></script>
   <link rel="stylesheet" href="about.css">
   <script defer src="assets/land.js"></script>
   <script defer src="js/about.js"></script>
@@ -28,9 +29,6 @@
   <script defer src="js/dna.js"></script>
   <script defer src="js/motion.js"></script>
   <script defer src="js/cnc.js"></script>
-  <script defer src="js/scene.js"></script>
-  <script defer src="js/chat.js"></script>
-  <link rel="stylesheet" href="etkilesim.css">
 <style>
 .ambient{display:none}
 #grain-preview{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;background:#090909}
@@ -44,7 +42,11 @@ body.away #grain-preview:not([hidden])+.shade{background:linear-gradient(90deg,#
 #preview-switch:hover{border-color:#acdeff}
 body.inspecting #preview-switch{display:none}
 @media(max-width:710px){#preview-switch{font-size:10px;padding:6px 9px;bottom:calc(var(--edge) + 43px)}}
-</style></head>
+</style>
+  <script defer src="js/scene.js"></script>
+  <script defer src="js/chat.js"></script>
+  <link rel="stylesheet" href="etkilesim.css">
+</head>
 <body>
   <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <defs>
@@ -74,7 +76,11 @@ body.inspecting #preview-switch{display:none}
     </defs>
   </svg>
   <div class="ambient" aria-hidden="true"></div>
-
+  <div id="opening" hidden>
+    <video muted playsinline preload="none" aria-label="SMSMED"></video>
+    <button type="button">Atla</button>
+  </div>
+  <script src="js/intro.js"></script>
   <canvas id="light-trail" aria-hidden="true"></canvas>
   <canvas id="grain-preview" aria-hidden="true"></canvas><div class="shade" aria-hidden="true"></div>
   <canvas id="universe" aria-hidden="true"></canvas>
@@ -87,23 +93,28 @@ body.inspecting #preview-switch{display:none}
         <button id="choose-lang" class="small" aria-label="Dil seçimi" aria-expanded="false" aria-controls="languages">
           <svg class="icon"><use href="#globe"/></svg><span>TR</span><svg class="icon caret"><use href="#chevron"/></svg>
         </button>
-        <div class="popup" id="languages" hidden>
-          <button lang="tr">Türkçe</button><button lang="en">English</button><button lang="ru">Русский</button>
-        </div>
+        <div class="popup" id="languages" hidden></div>
       </div>
     </div>
     <button id="mobile-menu" class="circle" aria-expanded="false" aria-controls="navigation" aria-label="Menü"><i></i><i></i><svg viewBox="0 0 384 178" class="mini" aria-hidden="true"><use href="#symbol" x="106" fill="url(#metal)"/><use href="#wordmark" y="134"/></svg><span class="dial"></span></button>
     <nav class="nav small" id="navigation">
       <a href="#anasayfa" class="top-link" data-i="home">Ana sayfa</a>
       <a href="#hakkimizda"><span data-i="about">Hakkımızda</span></a>
+      <div class="dropdown cnc-menu">
+        <a href="#cnc" data-i="cncTitle">CNC Çözümlerimiz</a>
+        <button id="cnc-toggle" aria-expanded="false" aria-controls="cnc-links" aria-label="Üretim Hattımız"><svg class="icon caret" aria-hidden="true"><use href="#chevron"/></svg></button>
+        <div class="popup" id="cnc-links" hidden>
+          <a href="cnc.html"><span data-i="line">Üretim Hattımız</span></a>
+        </div>
+      </div>
       <div class="dropdown">
         <button id="products-toggle" aria-expanded="false" aria-controls="categories">
           <span data-i="products">Ürünler</span><svg class="icon caret"><use href="#chevron"/></svg>
         </button>
         <div class="popup" id="categories" hidden></div>
       </div>
-      <a href="#cnc"><span data-i="cncTitle">CNC Çözümlerimiz</span></a>
       <a href="#teknik-servis"><span data-i="service">Teknik Servis</span></a>
+      <a href="#blog"><span data-i="blog">Blog</span></a>
       <a href="#iletisim"><span data-i="contact">İletişim</span></a>
     </nav>
   </header>
@@ -139,9 +150,16 @@ body.inspecting #preview-switch{display:none}
         <div class="story">
           <h2 data-i="cncTitle">CNC Çözümlerimiz</h2>
           <p data-i="cncText"></p>
-          <small data-i="cncNote" class="cnc-note"></small>
           <a class="action" href="cnc.html"><span data-i="cncInspect"></span><svg class="icon"><use href="#arrow"/></svg></a>
         </div>
+      </div>
+    </section>
+    <section class="chapter" id="uretim">
+      <div class="made">
+        <div class="eyebrow small">SMSMED · Ankara</div>
+        <h2 data-i="local"></h2>
+        <p data-i="localText"></p>
+        <div class="disciplines"><div><svg viewBox="0 0 48 48" width="42" height="42" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 13 24 3l20 10v22L24 45 4 35zM4 13l20 10 20-10M24 23v22M14 8l20 10v10l-5 3"/></svg><span>01</span><h3 data-i="mechanical"></h3><p data-i="mechanicalText"></p></div><div><svg viewBox="0 0 48 48" width="42" height="42" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="10" y="10" width="28" height="28" rx="4"/><rect x="17" y="17" width="14" height="14"/><path d="M16 4v6m8-6v6m8-6v6M16 38v6m8-6v6m8-6v6M4 16h6m-6 8h6m-6 8h6m28-16h6m-6 8h6m-6 8h6"/></svg><span>02</span><h3 data-i="electronics"></h3><p data-i="electronicsText"></p></div><div><svg viewBox="0 0 48 48" width="42" height="42" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M15 13 4 24l11 11M33 13l11 11-11 11M28 6l-8 36"/></svg><span>03</span><h3 data-i="software"></h3><p data-i="softwareText"></p></div><div><svg viewBox="0 0 48 48" width="42" height="42" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 9l19-6 19 6v13q0 14-19 23Q5 36 5 22Z M14 23l7 7 14-14"/></svg><span>04</span><h3 data-i="quality"></h3><p data-i="qualityText"></p></div></div>
       </div>
     </section>
     <section class="chapter" id="teknik-servis">
@@ -149,7 +167,7 @@ body.inspecting #preview-switch{display:none}
         <div>
           <div class="eyebrow small" data-i="aftercare"></div>
           <h2 data-i="service"></h2>
-          <figure class="repair"><img src="assets/servis.jpg" loading="lazy" alt="Elektronik kart üzerinde lehimleme"><figcaption data-i="boards"></figcaption></figure>
+          <figure class="repair"><img src="assets/servis-kart.jpg" loading="lazy" alt="Elektronik kart üzerinde lehimleme"><figcaption data-i="boards"></figcaption></figure>
         </div>
         <div class="story">
           <div class="small hotline" data-i="hotline"></div>
@@ -160,10 +178,15 @@ body.inspecting #preview-switch{display:none}
         </div>
       </div>
     </section>
+    <section class="chapter" id="blog">
+      <div class="journal"><div class="eyebrow small">SMSMED</div><h2 data-i="blog">Blog</h2>
+        <div class="posts"><article><button data-post="table" aria-haspopup="dialog"><img src="assets/films/ameliyat-masalari.jpg" alt="" loading="lazy"><span data-i="tablePost"></span><b aria-hidden="true">↗</b></button></article><article><button data-post="lamp" aria-haspopup="dialog"><img src="assets/films/lambalar.jpg" alt="" loading="lazy"><span data-i="lampPost"></span><b aria-hidden="true">↗</b></button></article><article><button data-post="cnc" aria-haspopup="dialog"><img src="assets/cnc-cut.jpg" alt="" loading="lazy"><span data-i="cncPost"></span><b aria-hidden="true">↗</b></button></article></div>
+      </div>
+    </section>
     <section class="chapter" id="iletisim">
+      <h2 class="contact-title" data-i="contact">İletişim</h2>
       <div class="contact-block"><div class="reach">
-        <div class="eyebrow small">SMSMED Medikal</div>
-        <h2 data-i="hello"></h2>
+        <h3 data-i="hello"></h3>
         <div class="contacts">
           <div><a href="mailto:info@smsmedikal.com.tr">info@smsmedikal.com.tr</a><a href="mailto:sms@smsmedical.com.tr">sms@smsmedical.com.tr</a></div>
           <div><a href="tel:+903123958488">+90 312 395 84 88</a><a href="tel:+905332351487">+90 533 235 14 87</a></div>
@@ -176,9 +199,18 @@ body.inspecting #preview-switch{display:none}
           <a class="action" href="https://wa.me/905332351487" target="_blank" rel="noopener">WhatsApp<svg class="icon"><use href="#external"/></svg></a>
           <a class="action" href="https://www.instagram.com/smsmed_medikal/" target="_blank" rel="noopener">Instagram<svg class="icon"><use href="#external"/></svg></a>
         </div>
-        <button id="write" class="contact-mail" data-i="write">Bize yazın</button></div>
+      </div>
         <div class="mapbox"><iframe title="SMSMED, İvedik OSB, Ankara" src="https://maps.google.com/maps?q=1452.+Cadde+No+81+İvedik+OSB+Yenimahalle+Ankara&amp;z=17&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" tabindex="-1"></iframe><a href="https://www.google.com/maps/dir/?api=1&amp;destination=Hasemek+Sitesi+1452.+Cadde+No+81+İvedik+OSB+Yenimahalle+Ankara" target="_blank" rel="noopener"><span data-i="route"></span></a></div>
       </div>
+    <div id="bize-yazin">
+      <div class="spread">
+        <div class="write-intro">
+          <h2 id="write-title" data-i="write">Bize yazın</h2>
+          <p data-i="messageIntro"></p>
+        </div>
+        <div id="mail-form" class="support"></div>
+      </div>
+    </div>
     </section>
   </main>
   <div class="controls">
@@ -186,7 +218,6 @@ body.inspecting #preview-switch{display:none}
     <a id="advance" href="#hakkimizda" class="small">
       <span class="mouse"></span><span class="hint" data-i="scroll">Aşağı Kaydır</span>
     </a>
-    <button id="motion" class="circle" aria-label="Animasyonu duraklat"><svg class="icon"><use href="#pause"/></svg></button>
   </div>
   <dialog id="viewer" aria-labelledby="model-name" aria-describedby="instructions">
     <div class="stage"></div>
@@ -211,7 +242,6 @@ body.inspecting #preview-switch{display:none}
     <div id="panel-body"></div>
   </dialog>
   <noscript>SMSMED Medikal · <a href="tel:+903123958488">+90 312 395 84 88</a> · <a href="mailto:info@smsmedikal.com.tr">info@smsmedikal.com.tr</a></noscript>
-<button id="preview-switch" type="button">Taslak</button>
 <script>
 /* @bur4q · OpenShaders · https://openshaders.com/@bur4q · grain. Local preview only. */
 (() => {
@@ -910,5 +940,6 @@ void main(){
   })();
 })();
 
-</script></body>
+</script>
+</body>
 </html>

@@ -33,7 +33,8 @@
 .values{grid-template-columns:1fr 1fr;row-gap:24px;padding-block:24px;margin:32px 0}
 .values>div:nth-child(3){border:0}
 .exports{margin-top:32px}
+.planet{width:100%;margin:0}
 .planet span{font-size:11px;white-space:normal;text-align:center}
 .metrics{padding:17px 0}
-.places button{font-size:12px}
+.places button{font-size:13px;min-height:40px}
 }

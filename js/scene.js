@@ -366,6 +366,7 @@
     if(Math.abs(target-amount)>.001){amount+=(target-amount)*.17;schedule()}else amount=target;
     if(prior<0||prior>=figures.length)callouts.hidden=true;
     const mobile=width<=710 && !(width>height && height<=550);
+    const single=mobile||touch.matches;
     const presence=smooth((Math.min(orbit-1,figures.length+2-orbit)-.08)/.83);
     dna.visible=!inspecting && presence>.001;
     if(dna.visible){
@@ -378,7 +379,7 @@
     }
     for(const [focus,anchor] of figures.entries()){
       const rel=focus+2-orbit, dist=Math.abs(rel);
-      const hidden=inspecting ? view.index!==focus : presence<.001||dist>=(mobile ? .96 : 1.38);
+      const hidden=inspecting ? view.index!==focus : presence<.001||dist>=(single ? .96 : 1.38);
       const chapter=anchor.closest('.chapter');
       const dim=dist>.43 && dist<1.6;
       if(anchor.parentElement.classList.contains('in-orbit')!==dim)anchor.parentElement.classList.toggle('in-orbit',dim);
@@ -404,11 +405,12 @@
       const angle=(mobile?0:-1.06)+rel*Math.PI*(.44+.56*smooth(dist/.85));
       const radius=mobile?width*.52:(width/2-box.left-box.width/2)/Math.sin(1.06);
       const rear=smooth(dist/.99);
-      const fade=1-smooth(mobile?(dist-.64)/.32:(dist-1)/.38);
+      const fade=1-smooth(single?(dist-.64)/.32:(dist-1)/.38);
       const size=(1-rear*(mobile ? .86 : .76))*fade*presence;
       const chapterY=chapter.getBoundingClientRect().top;
       const baseY=height/2-(box.top-chapterY)-box.height/2;
-      const y=baseY*(1-rear)-height*rel*(1-rear*.64)+(mobile?20:10);
+      const lift=touch.matches?Math.min(11,box.height*.055):mobile?20:10;
+      const y=baseY*(1-rear)-height*rel*(1-rear*.64)+lift;
       const z=Math.cos(angle)*Math.max(width,height)*.64;
       obj.position.set(Math.sin(angle)*radius,y,z);
       obj.userData.brightness=(1-rear*.56)*fade*presence;

@@ -1,12 +1,9 @@
 // SMSMED CNC — original, illustrative geometry in millimetres.
 (()=>{
   const $=s=>document.querySelector(s);
-  let lang=0,still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  try{
-    lang=Math.max(0,smsLocale.codes.indexOf(localStorage.getItem('smsmed-lang')));
-  }catch{}
+  const lang=smsLocale.initPage();
+  let still=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const t=s=>smsLocale.pick(s.split('|'),lang);
-  smsLocale.apply(lang);
   const words={
     title:'CNC Çözümlerimiz|Our CNC Solutions|Наши решения ЧПУ',
     back:'← Ana sayfa|← Home|← Главная',
@@ -266,10 +263,12 @@
       canvas.onpointermove=e=>{
         if(!drag||!canvas.hasPointerCapture(e.pointerId))return;
         const x=e.clientX-drag.x,y=e.clientY-drag.y;
+        if(e.pointerType==='touch'&&!drag.moved&&Math.abs(y)>Math.abs(x))return;
         if(!drag.moved&&Math.hypot(x,y)<4)return;
         rotate(x*.012,y*.012);Object.assign(drag,{moved:true,x:e.clientX,y:e.clientY});
       };
       canvas.onpointerup=e=>{if(drag&&!drag.moved&&e.isPrimary)play(!drag.was);drag=null};
+      canvas.onpointercancel=e=>{if(drag&&e.isPrimary&&e.pointerType==='touch'){play(drag.was);drag=null}};
       canvas.onlostpointercapture=()=>{drag=null};
       canvas.onkeydown=e=>{
         const keys={ArrowLeft:()=>rotate(-.18,0),ArrowRight:()=>rotate(.18,0),ArrowUp:()=>rotate(0,-.14),ArrowDown:()=>rotate(0,.14),'+':()=>magnify(1.16),'-':()=>magnify(.86),' ':()=>play(!spin),Home:reset};

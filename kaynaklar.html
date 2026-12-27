@@ -1,9 +1,36 @@
 <!doctype html>
 <html lang="tr">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Görüntü kaynakları | SMSMED</title><link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="cnc.css"></head>
-<body id="machining"><main><a class="top" href="cnc.html">← CNC Çözümlerimiz</a>
+<title>Görüntü kaynakları | SMSMED</title><link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="cnc.css"><link rel="stylesheet" href="etkilesim.css"></head>
+<body id="machining"><main><nav class="top"><a href="cnc.html">← CNC Çözümlerimiz</a><label class="page-language"><span aria-hidden="true"></span><select></select></label></nav>
 <h1>Görüntü kaynakları</h1>
 <p><a href="https://commons.wikimedia.org/wiki/File:CNC_lathe.webm">CNC lathe</a> · Vandurit inserti · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a></p>
-<p>Video sessiz MP4 biçimine dönüştürüldü ve kadrajı kırpıldı.</p>
-<p>Ürün başlıklarında kullanılan klinik görüntüler <a href="https://www.pexels.com/license/">Pexels lisansı</a> kapsamındadır.</p></main></body></html>
+<p id="edit">Video sessiz MP4 biçimine dönüştürüldü ve kadrajı kırpıldı.</p>
+<p><a href="https://www.pexels.com/license/">Ürün başlıklarındaki klinik görüntüler Pexels lisansı kapsamındadır.</a></p></main>
+<script src="js/locale.js"></script>
+<script>
+  smsLocale.initPage();
+  const title=smsLocale.pick(['Görüntü kaynakları','Media credits','Источники материалов','影像来源','مصادر الصور والفيديو','Crédits des images et vidéos','Bild- und Videonachweise','Créditos de imágenes y vídeos']);
+  document.title=title+' | SMSMED';
+  document.querySelector('h1').textContent=title;
+  document.querySelector('nav a').textContent='← '+smsLocale.pick(['CNC Çözümlerimiz','Our CNC Solutions','Наши решения ЧПУ']);
+  document.querySelector('#edit').textContent=smsLocale.pick([
+    'Video sessiz MP4 biçimine dönüştürüldü ve kadrajı kırpıldı.',
+    'The video was cropped and converted to MP4 without audio.',
+    'Видео кадрировано и преобразовано в MP4 без звука.',
+    '视频已裁剪并转换成无声 MP4 格式。','تم اقتصاص الفيديو وتحويله إلى ملف MP4 بلا صوت.',
+    'La vidéo a été recadrée et convertie en MP4 sans son.',
+    'Das Video wurde zugeschnitten und ohne Ton in MP4 konvertiert.',
+    'Se recortó el encuadre del vídeo y se convirtió a MP4 sin sonido.'
+  ]);
+  document.querySelector('p:last-child a').textContent=smsLocale.pick([
+    'Ürün başlıklarındaki klinik görüntüler Pexels lisansı kapsamındadır.',
+    'Clinical footage in the product headers is covered by the Pexels license.',
+    'Клинические видеозаписи в заголовках страниц продукции используются по лицензии Pexels.',
+    '产品页顶部的临床影像遵循 Pexels 许可协议。','تخضع المشاهد السريرية في أعلى صفحات المنتجات لترخيص Pexels.',
+    'Les séquences cliniques en tête des pages produits sont sous licence Pexels.',
+    'Für die klinischen Aufnahmen im Kopfbereich der Produktseiten gilt die Pexels-Lizenz.',
+    'Las imágenes clínicas de las cabeceras de producto están sujetas a la licencia de Pexels.'
+  ]);
+</script>
+</body></html>

@@ -1,0 +1,145 @@
+/* Shared WhatsApp draft widget */
+#sms-chat{
+  --teal:#05645b;--green:#07875d;--gap:26px;
+  position:fixed;z-index:12;right:var(--edge,3vw);bottom:max(var(--gap),env(safe-area-inset-bottom));
+  color-scheme:light;color:#142625;font:500 14px/1.5 Manrope,Arial,sans-serif;
+  letter-spacing:normal;text-transform:none;text-align:start
+}
+#sms-chat *{box-sizing:border-box}
+body:has(#opening,dialog[open]) #sms-chat{display:none}
+#sms-chat [hidden]{display:none!important}
+#sms-chat :is(button,a){
+  display:flex;align-items:center;justify-content:center;min-width:0;padding:0;border:0;
+  background:none;color:inherit;text-decoration:none;cursor:pointer;font:inherit;letter-spacing:normal;
+  transition:background .18s,color .18s,transform .18s;touch-action:manipulation
+}
+#sms-chat :is(a,button):focus-visible{outline:3px solid #56b7ff;outline-offset:2px}
+#sms-chat svg{width:22px;height:22px;flex:none;display:block}
+#sms-chat .launcher{
+  width:54px;height:54px;border-radius:50%;background:#13bd64;color:white;
+  box-shadow:0 4px 19px #00171655,inset 0 0 0 1px #ffffff4a
+}
+#sms-chat .launcher:hover{transform:translateY(-2px);background:#0ba959}
+#sms-chat .launcher svg{width:63%;height:63%}
+#sms-chat .launcher[aria-expanded=true]{background:var(--teal)}
+#sms-chat .launcher[aria-expanded=false] svg:last-child,#sms-chat .launcher[aria-expanded=true] svg:first-child{display:none}
+#sms-box{
+  display:flex;flex-direction:column;position:absolute;right:0;bottom:calc(100% + 14px);
+  width:min(374px,92vw);height:446px;max-height:calc(100dvh - 116px);
+  overflow:hidden;overscroll-behavior:contain;background:#f2f3f3;
+  border-radius:20px;box-shadow:0 18px 54px #00132650,0 3px 8px #00132624;
+  transform-origin:bottom right
+}
+#sms-box .chat-head{
+  display:flex;align-items:center;gap:12px;flex:none;padding:15px 14px 15px 17px;color:white;
+  background:linear-gradient(118deg,#075e55,#08766a)
+}
+#sms-box .chat-head img{background:#fff;border-radius:50%;padding:5px}
+#sms-box .chat-head strong{display:block;font-size:16px;font-weight:750;letter-spacing:-.02em}
+#sms-box .chat-head span{display:block;font-size:12px;color:#dcf8f0}
+#sms-box .dismiss{margin-inline-start:auto;min-width:36px;height:36px;border-radius:50%}
+#sms-box .dismiss:hover{background:#ffffff25}
+#sms-box .conversation{
+  flex:1;min-height:0;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain;
+  padding:14px 18px 18px;background:#ede8e0 url('assets/chat-pattern.svg') repeat;
+}
+#sms-box .chat-day{margin:0 auto 15px;width:fit-content;padding:3px 11px;border-radius:7px;font-size:11px;color:#536363;background:#ffffffed;box-shadow:0 1px 2px #162a3220}
+#sms-box .chat-bubble{
+  width:fit-content;max-width:89%;background:#fff;position:relative;margin-block:0 9px;
+  border-radius:0 11px 11px 11px;padding:9px 12px 7px;line-height:1.5;overflow-wrap:anywhere;
+  box-shadow:0 1px 2px #001f311c
+}
+#sms-box .chat-bubble span{white-space:pre-wrap}
+#sms-box .chat-bubble:before{
+  content:"";position:absolute;top:0;left:-7px;width:9px;height:11px;background:inherit;
+  clip-path:polygon(0 0,100% 0,100% 100%)
+}
+#sms-box .outgoing{margin-left:auto;border-radius:11px 0 11px 11px;background:#d9fdd3}
+#sms-box .outgoing:before{left:auto;right:-7px;transform:scaleX(-1)}
+#sms-box time{display:inline-block;font-size:10px;line-height:1.6;float:right;color:#647675;margin:5px 0 0 10px}
+#sms-box .chat-bubble:after{content:"";display:table;clear:both}
+#sms-box .chat-typing{display:flex;gap:4px;padding:13px}
+#sms-box .chat-typing i{width:6px;height:6px;border-radius:50%;background:#829691}
+#sms-box .quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:14px}
+#sms-box .quick button{
+  border:1px solid #cadbd4;border-radius:20px;background:#fffffff7;color:#086b58;gap:7px;
+  padding:8px 5px;font-weight:650;font-size:13px;min-height:39px;white-space:normal
+}
+#sms-box .quick button:hover{background:#e2fff1}
+#sms-box .quick svg{width:17px;height:17px}
+#sms-box .composer{flex:none;padding:10px;background:#f3f4f4}
+#sms-notice{font-size:11px;color:#536361;text-align:center;line-height:1.45;margin:0 6px 9px}
+#sms-box form,#sms-box .handoff{display:flex;gap:8px;align-items:flex-end;margin:0;padding:0}
+#sms-box textarea{
+  display:block;flex:1;width:100%;min-width:0;background:white;color:#182c28;
+  font:inherit;font-size:15px;line-height:22px;min-height:44px;max-height:94px;
+  border:none;resize:none;border-radius:22px;padding:11px 15px;outline:0;scrollbar-width:thin
+}
+#sms-box textarea:focus{box-shadow:inset 0 0 0 1px #1095737a}
+#sms-box textarea::placeholder{color:#657772}
+#sms-box .send,#sms-box .handoff a{
+  border-radius:22px;background:var(--green);color:white;min-height:44px;min-width:44px;gap:8px;font-weight:700
+}
+#sms-box .send svg{width:21px;margin-inline-start:2px}
+#sms-box .send:hover,#sms-box .handoff a:hover{background:#066c51}
+#sms-box .handoff a{flex:1}
+#sms-box .handoff button{min-height:44px;padding:0 12px;color:var(--teal)}
+#sms-chat:dir(rtl) .send svg{transform:scaleX(-1)}
+#sms-chat:dir(rtl) .chat-bubble:not(.outgoing){margin-left:auto;border-radius:11px 0 11px 11px}
+#sms-chat:dir(rtl) .chat-bubble:not(.outgoing):before{right:-7px;left:auto;transform:scaleX(-1)}
+#sms-chat:dir(rtl) .outgoing{margin-right:auto;margin-left:0;border-radius:0 11px 11px 11px}
+#sms-chat:dir(rtl) .outgoing:before{right:auto;left:-7px;transform:none}
+#sms-chat:dir(rtl) time{float:left;margin:5px 10px 0 0}
+@media(prefers-reduced-motion:no-preference){
+  #sms-box{animation:chat-open .2s ease-out}
+  #sms-box .chat-bubble{animation:chat-open .14s ease-out}
+  #sms-box .chat-typing i{animation:chat-dot .55s ease-in-out infinite alternate}
+  #sms-box .chat-typing i:nth-child(2){animation-delay:.1s}
+  #sms-box .chat-typing i:nth-child(3){animation-delay:.2s}
+}
+@keyframes chat-open{from{transform:translateY(7px) scale(.98);opacity:0}}
+@keyframes chat-dot{to{transform:translateY(-4px);background:var(--green)}}
+body:has(#liste) #sms-chat{right:10px;--gap:18px}
+body:has(#liste) #sms-chat .launcher{width:44px;height:44px}
+@media(max-width:710px),(max-height:550px){
+  #sms-chat{right:max(4vw,env(safe-area-inset-right));--gap:16px}
+  #sms-chat .launcher{width:46px;height:46px}
+  #sms-box textarea{font-size:16px}
+  #sms-box .conversation{padding:12px 14px}
+  #sms-box .chat-head{padding:12px 10px 12px 14px}
+  #sms-chat:has(#sms-box:not([hidden])){
+    right:max(4vw,env(safe-area-inset-right));bottom:calc(var(--keyboard,0px) + max(10px,env(safe-area-inset-bottom)))
+  }
+  #sms-box{max-height:calc(100dvh - var(--keyboard,0px) - 87px - env(safe-area-inset-bottom) - env(safe-area-inset-top))}
+}
+@media(max-width:710px){
+  body:has(#liste) #sms-chat:not(:has(#sms-box:not([hidden]))){--gap:var(--filter-gap,18px)}
+  body.reading-form #sms-chat:not(:has(#sms-box:not([hidden]))){right:5px}
+}
+@media(max-width:710px) and (orientation:portrait){
+  #sms-box{
+    position:fixed;right:max(4vw,env(safe-area-inset-right));
+    width:min(374px,100% - 8vw);
+    bottom:calc(var(--keyboard,0px) + 60px + max(10px,env(safe-area-inset-bottom)))
+  }
+}
+@media(max-width:600px){
+  body#machining #sms-chat:not(:has(#sms-box:not([hidden]))){right:5px;--gap:9px}
+  body#machining #sms-chat .launcher{width:40px;height:40px}
+}
+@media(max-width:350px){
+  #sms-box .quick button{font-size:12px;gap:4px}
+  #sms-box .conversation{padding:11px}
+}
+@media(max-height:490px) and (orientation:landscape){
+  #sms-box{bottom:0;right:54px;width:min(370px,76vw);max-height:calc(100dvh - var(--keyboard,0px) - 38px)}
+  #sms-chat{--gap:10px}
+  #sms-box .chat-head{padding-block:6px}
+  #sms-box .chat-day{display:none}
+  #sms-box .quick{margin-top:6px}
+}
+#sms-chat.compact-chat .chat-head{padding-block:3px}
+#sms-chat.compact-chat .chat-head img,#sms-chat.compact-chat .chat-head span,#sms-chat.compact-chat .chat-day{display:none}
+#sms-chat.compact-chat .composer{padding:5px}
+#sms-chat.compact-chat textarea{max-height:48px}
+#sms-chat.compact-chat #sms-notice{margin-bottom:3px;font-size:10px}

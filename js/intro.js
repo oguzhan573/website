@@ -8,7 +8,7 @@
     language=localStorage.getItem('smsmed-lang');
   }catch{}
   const skip=overlay.querySelector('button'),video=overlay.querySelector('video');
-  skip.textContent=({en:'Skip',ru:'Пропустить',zh:'跳过',ar:'تخطّ'})[language]||'Atla';
+  skip.textContent=({en:'Skip',ru:'Пропустить',zh:'跳过',ar:'تخطّ',fr:'Passer',de:'Überspringen',es:'Omitir'})[language]||'Atla';
   function escape(e){if(e.key==='Escape'||e.key==='Tab')finish()}
   let timer,done=false;
   function finish(){

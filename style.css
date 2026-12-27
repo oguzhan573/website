@@ -201,7 +201,7 @@ noscript {position:fixed;bottom:10%;width:100%;text-align:center;background:var(
   .away .home {width:60px}
   .home svg {width:40px}
 }
-@media (max-width:710px) {
+@media(max-width:710px), (max-width:960px) and (max-height:550px) and (pointer:coarse) {
   #mobile-menu {display:flex;align-items:center; justify-content:center; flex-direction:column;gap:6px}
   #mobile-menu i {background:var(--ice);width:19px;height:1.5px;transition:transform .25s}
   #mobile-menu[aria-expanded=true] i:first-child {transform:translateY(3.75px) rotate(45deg)}

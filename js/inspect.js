@@ -125,6 +125,7 @@
     button.onpointermove=e=>{
       if(!last||!button.hasPointerCapture(e.pointerId))return;
       const x=e.clientX-last.x,y=e.clientY-last.y;
+      if(e.pointerType==='touch'&&!dragged&&Math.abs(y)>Math.abs(x))return;
       if(!dragged&&Math.hypot(x,y)<4)return;
       dragged=true;
       rotate(index,x,y,button);

@@ -58,7 +58,7 @@
     function layout(){
       frame=0;
       if(menu.hidden || !menu.clientWidth)return;
-      const mobile=matchMedia('(max-width:710px)').matches;
+      const mobile=smsJourney.compactMenu.matches;
       const side=!mobile&&document.body.classList.contains('docked');
       const grid=!mobile&&!side;
       const w=menu.clientWidth;
