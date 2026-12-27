@@ -91,6 +91,17 @@ for(let i=0;i<60;i++){
    }
    assert.ok(grip.geometry.boundingBox.min.y+grip.position.y>clamp.geometry.boundingBox.max.y+clamp.position.y);
  }
+ if(i===8){
+   const face=component('led');
+   meta.demo={mode:'run',room:true,power:1,time:1};
+   meta.rig(0,key);
+   const start=face.quaternion.clone();
+   assert.ok(root.children.some(m=>m.material?.emissiveIntensity===5));
+   meta.demo.time=4;meta.rig(0,key);
+   assert.ok(!start.equals(face.quaternion));
+   meta.demo.power=0;meta.rig(0,key);
+   assert.ok(root.children.some(m=>m.material?.emissiveIntensity===0));
+ }
  if(i===5){
    const bellows=component('monitorBellows');
    const bottom=Math.min(...root.children.filter(m=>m.userData.piece==='monitorBellows').map(m=>m.geometry.boundingBox.min.y));
@@ -103,4 +114,11 @@ for(let i=0;i<60;i++){
  }
  context.smsReleaseModel(root);
 }
-console.log('60 model transforms OK');
+for(const rows of [5,6]){
+ const hand=context.smsHandControl(rows);
+ const size=new context.THREE.Box3().setFromObject(hand);
+ assert.ok(size.min.x>=-80&&size.max.x<=80);
+ assert.ok(size.max.y<=.001&&size.min.y>=-hand.userData.height-40);
+ context.smsReleaseModel(hand);
+}
+console.log('60 model transforms, surgical light and hand controls OK');

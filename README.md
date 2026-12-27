@@ -31,10 +31,10 @@ Bu klasör Türkçe, İngilizce, Rusça, Çince, Arapça, Fransızca, Almanca ve
 
 ## Sanal ameliyathane
 
-Ana sayfada Ameliyat Masaları bölümündeki **Sanal ameliyathane** bağlantısını kullanın. Dört masanın ürün sayfasında aynı sahneye kumanda veya konfigüratör sekmesinden de girilebilir.
+Ana menüde **Ürünler** ile **Teknik Servis** arasındaki **Sanal ameliyathane** bağlantısını kullanın. Dört masanın ürün sayfasında aynı sahneye kumanda veya konfigüratör sekmesinden de girilebilir.
 
 - Modeli sürükleyerek döndürün, tekerlekle veya iki parmakla yakınlaştırın. Kamera alanına odaklanınca yön tuşları bakış açısını değiştirir ve W/A/S/D sahnede ilerletir. Genel görünüm, masa, anestezi cihazı ve lamba için hazır kamera açıları vardır.
-- Kumandada dokunarak veya basılı tutarak masa hareketlerini birleştirin. Sıfırla düğmesi o sekmenin ayarlarını geri alır. Aksesuarlar ve hareketler açık pencere boyunca korunur. Aynı alanı kullanan el tutacakları ve kol destekleri birbirinin yerini alır.
+- Odadaki anestezi cihazının açma düğmesi ve lambanın ışık şiddeti ayarı birbirinden bağımsızdır. Masadaki kumandaya dokunarak öne getirin. Tuşlara dokunarak veya basılı tutarak masa hareketlerini birleştirin. Kırmızı tuş masayı başlangıç konumuna döndürür. Sıfırla düğmesi o sekmenin ayarlarını geri alır. Aksesuarlar ve hareketler açık pencere boyunca korunur. Aynı alanı kullanan el tutacakları ve kol destekleri birbirinin yerini alır.
 - Oda ve aksesuar yerleşimleri tanıtım amaçlıdır. Gerçek cihaz kontrolü, klinik kullanım talimatı veya doğrulanmış aksesuar uyumluluk listesi değildir.
 - `js/room.js` oda geometrisini, `js/theatre.js` kamerayı ve kumandayı yönetir. Aksesuarların bağlantıları `js/precision.js`, hareketler `js/rig.js` içindedir. Testler için `node tests/pages.cjs`, `node tests/locale.cjs` ve `node tests/rig.cjs` çalıştırın.
 

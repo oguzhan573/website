@@ -16,6 +16,7 @@ for(const f of ['index.html','cnc.html','arka-plan-taslak.html','urunler.html',.
 }
 const labels=read('js/experience.js').replace(/\r/g,'').split('const rows=')[1].split(';\nconst messages')[0].trim().split(/\r?\n/);
 for(const row of labels)assert.equal(row.split('|').filter(v=>v.trim()).length,9,row);
+assert.ok(read('index.html').includes('id="or-open" data-or-mode="room"'));
 const theatre=read('js/theatre.js').split('const strings=')[1].split(';')[0];
 for(const row of theatre.trim().split(/\r?\n/))assert.equal(row.split('|').filter(v=>v.trim()).length,9,row);
 for(const f of ['index.html','urunler.html',...products]){

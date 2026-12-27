@@ -145,21 +145,25 @@
      if(run&&!ready)install();
      const cycle=.5-.5*Math.cos(time*1.13);
      const motion=axis=>pose?(pose[axis]||0):run&&(demo.axis===axis||!demo.axis||demo.axis==='all')?cycle:0;
-     const height=scale*116*motion('lift'),swing=.41*motion('arm');
+     const height=scale*116*motion('lift'),swing=demo.room&&run&&demo.power>0?.13*Math.sin(time*.68):.41*motion('arm');
      const tilt=motion(i<4?'trend':'tilt')*.115;
      // Roll around the long axis of the tabletop, before pitching the whole assembly.
      const lateral=pose?pose.lateral*(i===0?.38:.29):run&&i<4&&(demo.axis==='all'||demo.axis==='lateral')
        ?Math.sin(time*1.13)*Math.min(1,time)*(demo.axis==='all'?.12:i===0?.38:.29):0;
      const slide=pose?pose.slide*scale*(i===0?200:125):run&&i<4&&(demo.axis==='all'||demo.axis==='slide')
        ?scale*(i===0?200:125)*Math.sin(time*1.13):0;
-     extra.visible=run;extra.position.setScalar(0);extra.quaternion.identity();
+     extra.visible=run&&!demo.room;extra.position.setScalar(0);extra.quaternion.identity();
      if(piston)piston.position.y=local(0,(i===0?140:i===13?-618:-642)+282,0).y+height;
      if(screen)screen.plot(time);
      floats.forEach((m,j)=>m.position.y=local(0,170+49*Math.sin(time*1.8+j*1.6),0).y);
      const power=run?(demo.power??.85):0;
      if(lamp&&ready){
        discs.forEach(m=>m.material.uniforms.power.value=power);
-       bulbs.emissiveIntensity=power*3.5;
+       bulbs.emissiveIntensity=power*(demo.room?5:3.5);
+       if(demo.room){
+         bulbs.color.setHex(power?0xf6fdff:0x627784);
+         bulbs.emissive.setHex(0xe5faff);
+       }
        if(i===8)turn(extra,next,Y,-swing*1.35);
        turn(extra,lampHinge,Y,swing);
      }

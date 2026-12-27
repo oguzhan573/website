@@ -546,3 +546,39 @@ window.smsPrecision=function(i){
  return smsFinishModel(root,i,heading,elevation,points);
 };
 })();
+
+// One hand control for both the rail mount and the enlarged, operable view.
+// Local units are millimetres. The button centres also drive the touch targets.
+window.smsHandControl=function(rows){
+ const T=THREE,group=new T.Group(),height=rows*48+128,width=124;
+ const shell=new T.MeshStandardMaterial({color:0xe4e4e1,roughness:.35,metalness:.09});
+ const face=new T.MeshStandardMaterial({color:0xd3d4d3,roughness:.5});
+ const black=new T.MeshStandardMaterial({color:0x10121b,roughness:.52});
+ const red=new T.MeshStandardMaterial({color:0xd3122f,roughness:.43});
+ const rim=new T.MeshStandardMaterial({color:0x8d9aa6,metalness:.8,roughness:.23});
+ const glow=new T.MeshBasicMaterial({color:0x1bbaa5});
+ function place(mat,geo,x,y,z){
+   mat.userData.local=true;
+   const m=new T.Mesh(geo,mat);m.position.set(x,-y,z);group.add(m);
+ }
+ function button(mat,x,y,r){
+   place(rim,new T.CylinderGeometry(r+1.4,r+1.4,2,48).rotateX(Math.PI/2),x,y,23);
+   place(mat,new T.CylinderGeometry(r-1,r,3,48).rotateX(Math.PI/2),x,y,25.5);
+   place(mat,new T.SphereGeometry(r-1,36,14).scale(1,1,.18),x,y,26.7);
+ }
+ place(shell,new T.RoundedBoxGeometry(width,height,39,5,18),0,height/2,0);
+ place(rim,new T.RoundedBoxGeometry(111,height-26,4,3,2),0,height/2,19);
+ place(face,new T.RoundedBoxGeometry(108,height-29,3,3,1.4),0,height/2,21);
+ for(let j=0;j<rows;j++)for(const dir of [-1,1])button(black,dir*25,39+j*48,17);
+ button(red,25,height-80,16);
+ button(glow,-25,height-80,4);
+ place(shell,new T.CylinderGeometry(7,5,19,16),0,height+7,0);
+ const coil=[];
+ for(let i=0;i<=360;i++){
+   const u=i/360,a=u*Math.PI*42,r=Math.min(1,u*9)*6;
+   coil.push(new T.Vector3(71*Math.sin(u*Math.PI*.66)+r*Math.cos(a),-height-12-27*Math.sin(u*5.3)+94*u*u,-34*u+r*Math.sin(a)));
+ }
+ place(shell,new T.TubeGeometry(new T.CatmullRomCurve3(coil),360,2.8,8,false),0,0,0);
+ group.userData.height=height;
+ return group;
+};

@@ -165,3 +165,59 @@ window.smsRoom=function(scene){
    scene.add(mesh);
  }
 };
+
+// Keep the moving light local to this room. Shared catalogue materials stay unchanged.
+window.smsSurgicalLight=function(scene,light,table){
+ const T=THREE,origin=new T.Vector3(),aim=new T.Vector3(),up=new T.Vector3(0,1,0);
+ const led=light.children.find(m=>m.material===smsFinishMaterials.bulb);
+ led.geometry.computeBoundingBox();
+ const lens=led.geometry.boundingBox.getCenter(new T.Vector3());
+ const uniforms={lampPos:{value:origin},lampAxis:{value:aim},lampPower:{value:0}};
+ const finishes=new Map();
+ table.traverse(m=>{
+   if(!m.isMesh||!m.material.isMeshStandardMaterial)return;
+   const original=m.material;
+   if(!finishes.has(original)){
+     const material=original.clone();
+     material.onBeforeCompile=shader=>{
+       original.onBeforeCompile(shader);
+       Object.assign(shader.uniforms,uniforms);
+       shader.vertexShader='varying vec3 lampSurface;\n'+shader.vertexShader.replace('#include <project_vertex>',
+         '#include <project_vertex>\nlampSurface=(modelMatrix*vec4(transformed,1.)).xyz;');
+       shader.fragmentShader='varying vec3 lampSurface;uniform vec3 lampPos,lampAxis;uniform float lampPower;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',[
+         'vec3 ray=lampSurface-lampPos;',
+         'float radius=length(ray-lampAxis*dot(lampAxis,ray));',
+         'float area=1.-smoothstep(.15,.59,radius);',
+         'float incidence=max(0.,dot(inverseTransformDirection(normal,viewMatrix),-normalize(ray)));',
+         'outgoingLight+=lampPower*area*incidence*(diffuseColor.rgb*2.+vec3(.12,.15,.16));',
+         '#include <opaque_fragment>'
+       ].join('\n'));
+     };
+     finishes.set(original,material);
+   }
+   m.material=finishes.get(original);
+   if(m.userData.shell)m.userData.shell=m.material;
+ });
+ const haze=new T.Mesh(new T.CylinderGeometry(.22,.48,1,64,1,true),new T.ShaderMaterial({
+   transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,uniforms,
+   vertexShader:'varying float v;void main(){v=uv.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+   fragmentShader:'varying float v;uniform float lampPower;void main(){gl_FragColor=vec4(.76,.93,1.,lampPower*.067*smoothstep(.0,1.,v)*(.44+v));}'
+ }));
+ scene.add(haze);
+ return {
+   update(power){
+     led.updateWorldMatrix(true,false);
+     origin.copy(lens).applyMatrix4(led.matrixWorld);
+     const center=new T.Vector3(.08+(origin.x-.73)*.64,.81,.04+(origin.z+.36)*.7);
+     aim.subVectors(center,origin);
+     haze.position.copy(center).lerp(origin,.5);haze.scale.y=aim.length();aim.normalize();
+     haze.quaternion.setFromUnitVectors(up,aim.clone().negate());
+     uniforms.lampPower.value=power;
+     haze.visible=light.visible&&power>0;
+   },
+   dispose(){
+     haze.geometry.dispose();haze.material.dispose();
+     for(const mat of finishes.values())mat.dispose();
+   }
+ };
+};

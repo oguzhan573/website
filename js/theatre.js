@@ -1,5 +1,7 @@
 (()=>{
- const strings=`room|Sanal ameliyathane|Virtual operating room|Виртуальная операционная|虚拟手术室|غرفة العمليات الافتراضية|Bloc opératoire virtuel|Virtueller OP|Quirófano virtual
+ const strings=`powerOn|Açık|On|Вкл.|开启|تشغيل|Marche|Ein|Encendido
+powerOff|Kapalı|Off|Выкл.|关闭|إيقاف|Arrêt|Aus|Apagado
+room|Sanal ameliyathane|Virtual operating room|Виртуальная операционная|虚拟手术室|غرفة العمليات الافتراضية|Bloc opératoire virtuel|Virtueller OP|Quirófano virtual
 remote|İnteraktif kumanda|Interactive remote|Интерактивный пульт|交互遥控器|جهاز تحكم تفاعلي|Télécommande interactive|Interaktive Fernbedienung|Mando interactivo
 config|Ürün konfigüratörü|Product configurator|Конфигуратор|产品配置器|تخصيص المنتج|Configurateur|Produktkonfigurator|Configurador
 home|Genel görünüm|Overview|Общий вид|全景|نظرة عامة|Vue générale|Übersicht|Vista general
@@ -38,26 +40,30 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
  const modeButton=(key,i)=>'<button type="button" data-or-mode="'+key+'" data-model="'+i+'">'+icon(key)+'<span>'+t(key)+'</span></button>';
  function links(host,i){
    const entry=document.createElement('div');entry.className='or-links';
-   entry.innerHTML=modes.map(k=>modeButton(k,i)).join('');host.append(entry);
+   entry.innerHTML=modes.slice(1).map(k=>modeButton(k,i)).join('');host.append(entry);
  }
  const clip=(x,a,b)=>Math.max(a,Math.min(x,b));
  const neutral=()=>({lift:0,back:0,legs:0,trend:0,slide:0,lateral:0});
  function open(i,mode){
    if(document.querySelector('#theatre'))return;
    const dlg=document.createElement('dialog'),name=smsLocale.pick(items[i].name);
-   dlg.id='theatre';dlg.setAttribute('aria-label',t('room')+' · '+name);
-   const axes=Object.keys(neutral()).filter(k=>i!==2||k!=='legs');
-   const control=(k,d)=>'<button type="button" data-axis="'+k+'" data-dir="'+d+'" aria-label="'+t(k)+(d>0?' +':' −')+'">'+(k==='slide'?(d<0?'←':'→'):d<0?'−':'+')+'</button>';
+   dlg.id='theatre';dlg.setAttribute('aria-label',t('room'));
+   const axes=['lift','back','trend','lateral','slide','legs'].filter(k=>i!==2||k!=='legs');
+   const height=axes.length*48+128,boxH=height+40;
+   const control=(k,d)=>'<button type="button" data-axis="'+k+'" data-dir="'+d+'" title="'+t(k)+'" aria-label="'+t(k)+(d>0?' +':' −')+'">'+icon(k)+'<b>'+(k==='slide'?(d<0?'←':'→'):d<0?'−':'+')+'</b></button>';
+   const keys=axes.map((k,j)=>'<div class="or-key" style="top:'+(39+j*48)*100/boxH+'%">'+control(k,-1)+control(k,1)+'</div>').join('');
    const close=smsText('close');
    dlg.innerHTML='<div class="or-top"><strong>SMSMED</strong><span>'+name+'</span><button type="button" class="or-close" aria-label="'+close+'">×</button></div>'+
-     '<div class="or-view"><canvas tabindex="0" aria-label="'+t('move')+'"></canvas><div class="or-zoom"><button aria-label="'+t('closer')+'">+</button><button aria-label="'+t('farther')+'">−</button><button aria-label="'+t('reset')+'">'+icon('reset')+'</button></div><div class="or-loading"><span>SMSMED</span></div></div>'+
+     '<div class="or-view"><button class="or-pin" type="button" hidden aria-label="'+t('remote')+'">'+icon('remote')+'</button><canvas tabindex="0" aria-label="'+t('move')+'"></canvas><div class="or-zoom"><button aria-label="'+t('closer')+'">+</button><button aria-label="'+t('farther')+'">−</button><button aria-label="'+t('reset')+'">'+icon('reset')+'</button></div><div class="or-loading"><span>SMSMED</span></div></div>'+
      '<nav class="or-tabs">'+modes.map(k=>modeButton(k,i)).join('')+'</nav>'+
-     '<div class="or-panel"><div data-page="room"><p>'+t('move')+'</p><div class="or-tours">'+['home','table','gas','light'].map(k=>'<button data-focus="'+k+'">'+t(k)+'</button>').join('')+'</div></div>'+
-     '<div data-page="remote"><p>'+t('hold')+'</p><div class="or-handset" dir="ltr">'+axes.map(k=>'<div class="or-key">'+control(k,-1)+'<span>'+icon(k)+t(k)+'<i></i></span>'+control(k,1)+'</div>').join('')+'<button class="or-zero">'+icon('reset')+t('reset')+'</button></div></div>'+
+     '<div class="or-panel"><div data-page="room"><p>'+t('move')+'</p><div class="or-tours">'+['home','table','gas','light'].map(k=>'<button data-focus="'+k+'">'+t(k)+'</button>').join('')+'</div><div class="or-devices"><button type="button" class="or-gas" aria-pressed="true"><i></i>'+t('gas')+'<span>'+t('powerOn')+'</span></button><label>'+t('power')+'<output>88%</output><input dir="ltr" aria-label="'+t('power')+'" type="range" min="0" max="100" value="88"></label></div></div>'+
+     '<div data-page="remote"><p>'+t('hold')+'</p><div class="or-holder" style="--len:'+boxH+'"><div class="or-handset" dir="ltr"><canvas aria-hidden="true"></canvas>'+keys+
+     '<div class="or-key or-foot" style="top:'+(height-80)*100/boxH+'%"><button class="or-zero" aria-label="'+t('reset')+'" title="'+t('reset')+'">'+icon('reset')+'</button></div><img alt="" src="assets/brand.svg" style="top:'+(height-37)*100/boxH+'%"></div></div><output class="or-readout" aria-live="polite">'+name+'</output></div>'+
      '<div data-page="config"><p>'+t('note')+'</p><div class="or-options"></div><button class="or-restore">'+icon('reset')+t('reset')+'</button></div></div>';
    document.body.append(dlg);
    const $=s=>dlg.querySelector(s),all=s=>[...dlg.querySelectorAll(s)];
    const canvas=$('canvas'),load=$('.or-loading'),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+   let lastBeat=0,gasOn=true,intensity=.88,sourcePoint;
    let alive=true,frame=0,render,dispose=()=>{},pressed,clock=0,prev=0,dragTime=0,active='home';
    const stop=()=>{pressed=null;for(const el of all('.or-key .down'))el.classList.remove('down')};
    const dirty=()=>{if(alive&&render&&!frame&&!document.hidden)frame=requestAnimationFrame(tick)};
@@ -81,8 +87,8 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
      target={
        home:[0,1.43,0,.19,.12,4.57],
        table:[0,.7,0,.52,.3,2.96],
-       gas:[-1.65,.81,-.69,.32,.11,2.88],
-       light:[.05,2.55,.02,-.32,-.33,2.85]
+       gas:[-1.65,.89,-.69,.32,.075,2.55],
+       light:[.08,2.54,-.76,-.32,-.33,2.66]
      }[key];
      if(key==='table'&&i===3)target[1]=.79;
      if(!view||reduced)view=target.slice();
@@ -91,15 +97,35 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
    };
    function page(key){
      mode=key;stop();dlg.dataset.mode=key;
+     $('.or-top span').textContent=key==='room'?t('room'):name;
      all('[data-page]').forEach(p=>p.hidden=p.dataset.page!==key);
      all('[data-or-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.orMode===key));
      focus(key==='room'?'home':'table');
+     if(key==='remote'&&sourcePoint&&!reduced){
+       const el=$('.or-holder'),r=el.getBoundingClientRect(),s=canvas.getBoundingClientRect();
+       const dx=s.left+sourcePoint.x-r.left-r.width/2,dy=s.top+sourcePoint.y-r.top-r.height/2;
+       el.animate([{transform:'translate('+dx+'px,'+dy+'px) scale(.08)',opacity:.35},{transform:'none',opacity:1}],{duration:520,easing:'cubic-bezier(.2,.78,.25,1)'});
+     }
    }
    page(mode);dlg.showModal();
+   $('.or-pin').onclick=()=>page('remote');
    all('[data-or-mode]').forEach(b=>b.onclick=()=>page(b.dataset.orMode));
    all('[data-focus]').forEach(b=>b.onclick=()=>focus(b.dataset.focus));
+   $('.or-gas').onclick=e=>{
+     gasOn=!gasOn;
+     e.currentTarget.setAttribute('aria-pressed',gasOn);
+     e.currentTarget.querySelector('span').textContent=t(gasOn?'powerOn':'powerOff');
+     if(active!=='gas')focus('gas');
+     dirty();
+   };
+   $('.or-devices input').oninput=e=>{
+     intensity=Number(e.target.value)/100;
+     $('.or-devices output').value=e.target.value+'%';
+     dirty();
+   };
    function move(button,step){
      const {axis,dir}=button.dataset;
+     $('.or-readout').textContent=button.getAttribute('aria-label');
      destination[axis]=clip(destination[axis]+step*Number(dir),(axis==='lift'||axis==='legs'&&i===3)?0:-1,1);
      dirty();
    }
@@ -117,7 +143,11 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
      b.onclick=e=>{if(!e.detail)move(b,.12)};
      b.oncontextmenu=e=>e.preventDefault();
    }
-   $('.or-zero').onclick=()=>{stop();destination=neutral();dirty()};
+   $('.or-zero').onclick=()=>{stop();destination=neutral();$('.or-readout').textContent=t('reset');dirty()};
+   for(const button of all('[data-axis]')){
+     const label=()=>$('.or-readout').textContent=button.getAttribute('aria-label');
+     button.onpointerenter=button.onfocus=label;
+   }
    const sync=()=>{
      all('[data-kit]').forEach(b=>b.setAttribute('aria-pressed',hardware.options.get(b.dataset.kit).enabled));dirty();
    };
@@ -171,19 +201,16 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
      }
      for(const k of axes)pose[k]=approach(pose[k],destination[k],16);
      view=view.map((x,j)=>approach(x,target[j],now-dragTime<120?36:8));
-     all('.or-key').forEach((el,j)=>{
-       const val=pose[axes[j]],bar=el.querySelector('i');
-       bar.style.setProperty('--meter',(((axes[j]==='lift'||axes[j]==='legs'&&i===3)?val:(val+1)/2)*100).toFixed(2)+'%');
-     });
-     const running=mode==='room'&&!reduced&&!document.body.classList.contains('paused');
-     if(running)clock+=dt;
+     const running=(gasOn||intensity>0)&&!reduced&&!document.body.classList.contains('paused');
+     if(running)clock+=Math.min(.16,(now-(lastBeat||now-16))*.001);
+     lastBeat=now;
      render();
      if(moving||pressed||running)dirty();
    }
    function init(){
      if(!alive)return;
      const T=window.THREE;
-     const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false});
+     const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true});
      const scene=new T.Scene(),camera=new T.PerspectiveCamera(41,1,.025,32);
      scene.background=new T.Color(0x92b4c1);
      renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.98;
@@ -212,6 +239,26 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
      };
      const table=addModel(i,0,0);
      hardware=smsTableOptions(table);
+     const panelHand=smsHandControl(axes.length);
+     const flat=new T.Scene(),flatCam=new T.OrthographicCamera(-80,80,0,-boxH,1,800);
+     flatCam.position.z=400;flat.environment=scene.environment;flat.environmentIntensity=.52;
+     const soft=new T.DirectionalLight(0xf5f9ff,1.85);soft.position.set(-1,1.3,2);flat.add(panelHand,soft);
+     // Bake the front elevation with the same renderer and exact physical key spacing.
+     renderer.setSize(400,boxH*2.5,false);
+     renderer.render(flat,flatCam);
+     const pad=$('.or-handset canvas');pad.width=canvas.width;pad.height=canvas.height;
+     pad.getContext('2d').drawImage(canvas,0,0);flat.remove(panelHand);
+     const mount=new T.Group(),joint=table.children.find(m=>m.userData.piece===(i?'seat':'remote'));
+     const origin=table.userData.center;
+     panelHand.position.set(...(i?[0,-39,342]:[-445,710,347])).sub(origin).multiplyScalar(table.userData.scale);
+     panelHand.scale.setScalar(.43*table.userData.scale);
+     for(const m of table.children)if(m.userData.piece==='remote')m.visible=false;
+     {
+       const holder=new T.Mesh(new T.BoxGeometry(75,36,132),smsFinishMaterials.steel);
+       holder.position.set(0,23,-76);panelHand.add(holder);
+     }
+     mount.add(panelHand);table.add(mount);
+     const handPoint=new T.Vector3(),pin=$('.or-pin');
      const defaults=new Map([...hardware.options].map(([k,v])=>[k,v.enabled]));
      const list=$('.or-options');
      for(const [key] of hardware.options){
@@ -226,13 +273,15 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
      };
      sync();
      const gas=addModel(5,-1.65,-.69,.805);gas.rotation.y=.37;
-     const light=addModel(8,0,-.05,1.22);light.position.y=3.20+light.userData.floor*1.22;
+     const light=addModel(8,0,-.78,1.22);light.position.y=3.20+light.userData.floor*1.22;
      // The surgical light has its own ceiling mount and stays fixed while the camera orbits.
      for(const m of light.children)if(m.isMesh)m.castShadow=false;
      table.userData.demo={mode:'run',pose};
      gas.userData.demo={mode:'run',time:0};
-     const bulb=smsFinishMaterials.bulb.clone();bulb.emissiveIntensity=2.2;bulb.userData.local=true;
-     for(const m of light.children)if(m.material===smsFinishMaterials.bulb){m.material=bulb;m.userData.shell=bulb}
+     light.userData.demo={mode:'run',room:true,time:0,power:intensity};
+     const surgicalLight=smsSurgicalLight(scene,light,table);
+     const oldDispose=dispose;
+     dispose=()=>{surgicalLight.dispose();oldDispose()};
      let width=0,height=0,shadowState='';
      render=()=>{
        const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
@@ -249,10 +298,24 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
        camera.lookAt(x,y,z);
        if(active==='table')light.visible=camera.position.y<1.83;
        else light.visible=true;
+       gas.userData.demo.mode=gasOn?'run':'normal';
        gas.userData.demo.time=clock;
+       light.userData.demo.power=intensity;light.userData.demo.time=clock;
+       light.userData.rig(0,key);
+       surgicalLight.update(intensity);
        gas.userData.rig(0,key);
        table.userData.rig(0,key);hardware.sync();
-       const revision=[...Object.values(pose),...[...hardware.options.values()].map(v=>v.enabled)].join('/');
+       mount.position.copy(joint.position);mount.quaternion.copy(joint.quaternion);
+       mount.visible=mode!=='remote';
+       for(const m of table.children)if(m.userData.piece==='leadBack')m.visible=mount.visible;
+       if(mount.visible){
+         camera.updateMatrixWorld();
+         handPoint.set(0,-height/2,28);panelHand.localToWorld(handPoint);handPoint.project(camera);
+         sourcePoint={x:(1+handPoint.x)*w/2,y:(1-handPoint.y)*h/2};
+         pin.hidden=active==='light'||active==='gas'||Math.abs(handPoint.x)>.96||Math.abs(handPoint.y)>.95||Math.abs(handPoint.z)>1;
+         pin.style.left=sourcePoint.x+'px';pin.style.top=sourcePoint.y+'px';
+       }else pin.hidden=true;
+       const revision=[mode,...Object.values(pose),...[...hardware.options.values()].map(v=>v.enabled)].join('/');
        key.shadow.needsUpdate=shadowState!==revision;shadowState=revision;
        renderer.render(scene,camera);load.hidden=true;
      };
@@ -266,13 +329,13 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
  window.smsTheatre={links,open};
  document.addEventListener('click',e=>{
    const b=e.target.closest('[data-or-mode]');if(!b||b.closest('#theatre'))return;
-   open(+b.dataset.model,b.dataset.orMode);
+   e.preventDefault();open(+b.dataset.model,b.dataset.orMode);
  });
- const copyHost=document.querySelector('.product .product-copy');
- if(copyHost&&window.THREE){
-   const entry=document.createElement('div');entry.className='or-entry';
-   const translate=()=>entry.innerHTML=modeButton('room',0);
-   translate();copyHost.append(entry);
+ const mainLink=document.querySelector('#or-open span');
+ if(mainLink){
+   const translate=()=>mainLink.textContent=t('room');
+   translate();
    new MutationObserver(translate).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+   if(location.hash==='#ameliyathane')open(0,'room');
  }
 })();

@@ -203,7 +203,7 @@
   });
   reduced.addEventListener('change',e=>setPaused(e.matches));
   document.addEventListener('click',e=>{
-    if(!e.target.closest('.mast')) hideMenus();
+    if(!e.target.closest('.mast')||e.target.closest('#or-open')) hideMenus();
     const anchor=e.target.closest('a[href^="#"]');
     if(anchor && roots.has(anchor.hash) && !e.ctrlKey && !e.metaKey && !e.shiftKey){
       e.preventDefault();
