@@ -20,9 +20,27 @@ body:has(#opening,dialog[open]) #sms-chat{display:none}
   box-shadow:0 4px 19px #00171655,inset 0 0 0 1px #ffffff4a
 }
 #sms-chat .launcher:hover{transform:translateY(-2px);background:#0ba959}
-#sms-chat .launcher svg{width:63%;height:63%}
+#sms-chat .launcher svg{width:64%;height:64%}
+#sms-chat .launcher{position:relative;--portrait:96px}
+#sms-chat .launcher .whatsapp-badge{display:grid;place-items:center;width:100%;height:100%}
+#sms-chat .launcher.has-doctor[aria-expanded=false]{
+  width:var(--portrait);height:var(--portrait);background:#d7e8fc;
+  box-shadow:0 6px 21px #00133360,0 0 0 2px #ffffffbd
+}
+#sms-chat .launcher.has-doctor .whatsapp-badge{
+  position:absolute;bottom:-2%;right:-3%;width:36%;height:36%;color:#fff;
+  background:#0aba5a;border-radius:50%;box-shadow:0 0 0 2px white,0 2px 5px #00321b40
+}
+#sms-chat .launcher.has-doctor .whatsapp-badge svg{width:79%;height:79%}
+#sms-chat canvas.doctor{display:block;width:100%;height:100%;border-radius:50%;pointer-events:none;position:static}
 #sms-chat .launcher[aria-expanded=true]{background:var(--teal)}
-#sms-chat .launcher[aria-expanded=false] svg:last-child,#sms-chat .launcher[aria-expanded=true] svg:first-child{display:none}
+#sms-chat .launcher[aria-expanded=false]>svg,#sms-chat .launcher[aria-expanded=true] .whatsapp-badge{display:none}
+#sms-chat:not(:has(.launcher.has-doctor)) .whatsapp-badge svg{width:34px;height:34px}
+body:is(#machining,:has(#liste)) #sms-chat .launcher{--portrait:76px}
+@media(max-width:710px),(max-height:550px){
+  #sms-chat .launcher{--portrait:72px}
+  body:is(#machining,:has(#liste)) #sms-chat .launcher{--portrait:58px}
+}
 #sms-box{
   display:flex;flex-direction:column;position:absolute;right:0;bottom:calc(100% + 14px);
   width:min(374px,92vw);height:446px;max-height:calc(100dvh - 116px);
@@ -34,7 +52,10 @@ body:has(#opening,dialog[open]) #sms-chat{display:none}
   display:flex;align-items:center;gap:12px;flex:none;padding:15px 14px 15px 17px;color:white;
   background:linear-gradient(118deg,#075e55,#08766a)
 }
-#sms-box .chat-head img{background:#fff;border-radius:50%;padding:5px}
+#sms-box .chat-avatar{
+  flex:none;width:54px;height:54px;border-radius:50%;box-shadow:0 0 0 1.5px #fff;
+  background:white url('assets/icon.svg') center/76% no-repeat
+}
 #sms-box .chat-head strong{display:block;font-size:16px;font-weight:750;letter-spacing:-.02em}
 #sms-box .chat-head span{display:block;font-size:12px;color:#dcf8f0}
 #sms-box .dismiss{margin-inline-start:auto;min-width:36px;height:36px;border-radius:50%}
@@ -100,7 +121,7 @@ body:has(#opening,dialog[open]) #sms-chat{display:none}
 @keyframes chat-open{from{transform:translateY(7px) scale(.98);opacity:0}}
 @keyframes chat-dot{to{transform:translateY(-4px);background:var(--green)}}
 body:has(#liste) #sms-chat{right:10px;--gap:18px}
-body:has(#liste) #sms-chat .launcher{width:44px;height:44px}
+:where(body:has(#liste)) #sms-chat .launcher[aria-expanded=true]{width:44px;height:44px}
 @media(max-width:710px),(max-height:550px){
   #sms-chat{right:max(4vw,env(safe-area-inset-right));--gap:16px}
   #sms-chat .launcher{width:46px;height:46px}
@@ -125,7 +146,7 @@ body:has(#liste) #sms-chat .launcher{width:44px;height:44px}
 }
 @media(max-width:600px){
   body#machining #sms-chat:not(:has(#sms-box:not([hidden]))){right:5px;--gap:9px}
-  body#machining #sms-chat .launcher{width:40px;height:40px}
+  body#machining #sms-chat .launcher[aria-expanded=true]{width:44px;height:44px}
 }
 @media(max-width:350px){
   #sms-box .quick button{font-size:12px;gap:4px}
@@ -139,7 +160,7 @@ body:has(#liste) #sms-chat .launcher{width:44px;height:44px}
   #sms-box .quick{margin-top:6px}
 }
 #sms-chat.compact-chat .chat-head{padding-block:3px}
-#sms-chat.compact-chat .chat-head img,#sms-chat.compact-chat .chat-head span,#sms-chat.compact-chat .chat-day{display:none}
+#sms-chat.compact-chat .chat-avatar,#sms-chat.compact-chat .chat-head span,#sms-chat.compact-chat .chat-day{display:none}
 #sms-chat.compact-chat .composer{padding:5px}
 #sms-chat.compact-chat textarea{max-height:48px}
 #sms-chat.compact-chat #sms-notice{margin-bottom:3px;font-size:10px}

@@ -16,10 +16,12 @@
   const el=document.createElement('aside');
   el.id='sms-chat';
   el.innerHTML=`
-    <button class="launcher" type="button" aria-controls="sms-box" aria-expanded="false">${call}${cross}</button>
+    <button class="launcher" type="button" aria-controls="sms-box" aria-expanded="false">
+      <span class="whatsapp-badge" aria-hidden="true">${call}</span>${cross}
+    </button>
     <div id="sms-box" hidden role="dialog" aria-labelledby="sms-chat-title">
       <div class="chat-head">
-        <img src="assets/icon.svg" alt="" width="42" height="42">
+        <div class="chat-avatar" aria-hidden="true"></div>
         <div><strong id="sms-chat-title">SMSMED Medikal</strong><span></span></div>
         <button type="button" class="dismiss">${cross}</button>
       </div>
@@ -40,6 +42,7 @@
   document.body.append(el);
   const $=q=>el.querySelector(q),toggle=$('.launcher'),box=$('#sms-box'),field=$('textarea'),form=$('form');
   const messages=$('.messages'),thread=$('.conversation'),quick=$('.quick'),handoff=$('.handoff'),link=$('.handoff a');
+  const doctor=window.smsDoctor?.(toggle,$('.chat-avatar'),reduced);
   // Keep the floating launcher out of the catalogue controls on small screens.
   const filters=document.querySelector('#liste');
   if(filters){
@@ -48,7 +51,7 @@
       if(!compact.matches)return;
       const rect=filters.getBoundingClientRect();
       const gap=innerHeight-rect.top;
-      const lift=gap>12&&rect.bottom>innerHeight-66?gap+8:18;
+      const lift=gap>12&&rect.bottom>innerHeight-toggle.offsetHeight-24?gap+8:18;
       el.style.setProperty('--filter-gap',lift+'px');
     };
     addEventListener('scroll',placeLauncher,{passive:true});
@@ -123,13 +126,14 @@
   function close(){
     stopTyping();clearTimeout(redirect);link.removeAttribute('href');
     box.hidden=true;toggle.setAttribute('aria-expanded','false');
+    doctor?.show(false);
     el.style.removeProperty('--keyboard');el.classList.remove('compact-chat');
   }
   language();
   new MutationObserver(()=>{language();if(!box.hidden)greet()}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
   toggle.onclick=()=>{
     if(!box.hidden)return close();
-    box.hidden=false;toggle.setAttribute('aria-expanded','true');greet();
+    box.hidden=false;toggle.setAttribute('aria-expanded','true');doctor?.show(true);greet();
   };
   $('.dismiss').onclick=()=>{close();toggle.focus({preventScroll:true})};
   document.addEventListener('click',e=>{if(!box.hidden&&!el.contains(e.target))close()});
