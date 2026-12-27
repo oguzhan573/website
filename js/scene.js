@@ -265,7 +265,7 @@
   // Prepare the next mesh between frames so crossing a section is inexpensive.
   if(window.requestIdleCallback){
     const warm=i=>requestIdleCallback(()=>{
-      if(!document.hidden)loadProduct(i);
+      if(!document.hidden&&(!smsBudget.small||i===0))loadProduct(i);
       if(i+1<figures.length)warm(i+1);
     });
     warm(0);
@@ -352,6 +352,10 @@
     for(const obj of productModels.values()){
       if(obj.visible&&obj.scale.x>.1&&(obj.position.z<0)===rear){
         const cam=drawProduct(obj.asset,width,height,obj.scale.x,obj.rotation.y,obj.rotation.x,obj.position.x,obj.position.y,obj.userData.brightness);
+        if(view.index===0&&obj.focus===0){
+          const remote=obj.userData.points[2].clone().applyMatrix4(obj.userData.targets[2].matrix).project(cam);
+          view.remote={x:(1+remote.x)*width/2,y:(1-remote.y)*height/2};
+        }
         annotate(obj,cam);
       }
     }
@@ -372,7 +376,9 @@
     if(dna.visible){
       const h=Math.min(height,width*(mobile?1.85:.63));
       dna.scale.set(h*presence,height,h*presence);
-      dna.rotation.y=t*.46+orbit*1.87;
+      dna.rotation.y=t*.46+orbit*1.87+.16*Math.sin(orbit*Math.PI*2);
+      dna.rotation.z=.045*Math.sin(orbit*Math.PI);
+      dna.position.x=Math.sin(orbit*Math.PI*2)*width*.019;
       dna.position.y=height*((orbit%1)-.5)*.485;
       dna.material.uniforms.strength.value=presence;
       dna.material.uniforms.mobile.value=Number(mobile);
@@ -391,13 +397,16 @@
       const obj=productModels.get(focus), a=view.angles[focus];
       const {w,h,yaw,pitch,elevation}=obj.userData;
       obj.visible=true;
-      obj.userData.explode=prior===focus?amount:0;
+      const arrival=inspecting||document.body.classList.contains('paused')?0:smooth((dist-.14)/.39)*(1-smooth((dist-.57)/.28));
+      obj.userData.demo=inspecting?view.demo:null;
+      obj.userData.sweep=arrival;
+      obj.userData.explode=inspecting?(view.demo?.amount||0):Math.max(prior===focus?amount:0,arrival*.46);
       obj.userData.brightness=1;
       if(inspecting){
-        obj.position.set(view.x,-view.y,0);
+        obj.position.set(view.x,-view.y+Math.min(height*.046,44),0);
         const available=height-2*Math.min(116,height*.129);
         obj.rotation.set(elevation+a.pitch,a.yaw,0);
-        obj.scale.setScalar(view.zoom*Math.min(width*.9,available)/obj.userData.diameter);
+        obj.scale.setScalar(view.zoom*(1-.35*obj.userData.explode)*Math.min(width*.9,available*.92)/obj.userData.diameter);
         continue;
       }
       // Sort orbiting products on the near and far sides of the helix.
@@ -413,7 +422,7 @@
       const y=baseY*(1-rear)-height*rel*(1-rear*.64)+lift;
       const z=Math.cos(angle)*Math.max(width,height)*.64;
       obj.position.set(Math.sin(angle)*radius,y,z);
-      obj.userData.brightness=(1-rear*.56)*fade*presence;
+      obj.userData.brightness=(1-rear*.64+.12*arrival)*fade*presence;
       const drift=a.manual?0:1-obj.userData.explode;
       obj.rotation.set(elevation+a.pitch+pitch*drift*(.48*Math.sin(t*.43)-cursor.y*1.16)+rear*.2,
         a.yaw+yaw*drift*(.52*Math.sin(t*.62)+cursor.x*1.18)+rel*1.05,0);
@@ -426,7 +435,7 @@
   const paused=()=>document.body.classList.contains('paused') || !!document.querySelector('dialog[open]');
   function resize(){
     width=innerWidth; height=innerHeight;
-    const dpr=Math.min(devicePixelRatio,2,Math.sqrt(3100000/(width*height)));
+    const dpr=Math.min(devicePixelRatio,smsBudget.ratio,Math.sqrt(3100000/(width*height)));
     renderer.setPixelRatio(dpr);
     renderer.setSize(width,height,false);
     camera.left=-width/2;camera.right=width/2;camera.top=height/2;camera.bottom=-height/2;
@@ -442,7 +451,9 @@
     if(!innerWidth||!innerHeight){dirty=true;return}
     if (dirty) resize();
     const stopped=paused();
+    if(!stopped&&smsBudget.sample(stamp-last))dirty=true;
     const delta=Math.min((stamp-last)/1000,.05);
+    if(view.demo?.tick(delta,document.body.classList.contains('paused')))schedule();
     last=stamp;
     if (!stopped){
       t+=delta;

@@ -24,6 +24,8 @@
   const canvas=document.createElement('canvas');
   canvas.id='world';canvas.width=1000;canvas.height=1000;
   let selected=-1,redraw=()=>{},language=0;
+  let pointAt=()=>{},select=()=>{};
+  const flags='iq az ly cy dz sa sy ge kz af qa ng za ke'.split(' ');
   window.smsAbout=function(l){
     language=l;
     const word=(...a)=>smsLocale.pick(a,l);
@@ -51,13 +53,24 @@
     observe.disconnect();observe.observe(root.querySelector('.metrics'));
     const buttons=root.querySelectorAll('.places button');
     function choose(i){
-      selected=i;buttons.forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)));redraw();
+      selected=i;
+      const info=root.querySelector('.route-info');
+      info.hidden=i<0;
+      if(i>=0){
+        const icon=new Image(26,20);icon.alt='';icon.src='assets/flags/'+flags[i]+'.svg';
+        info.replaceChildren(icon,' '+smsText('route')+' · Ankara → '+smsLocale.pick(destinations[i],l));
+      }
+      buttons.forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)));redraw();
     }
+    select=choose;
+    canvas.tabIndex=0;
+    canvas.setAttribute('aria-label',smsText('route')+' · '+smsLocale.pick(['Sürükleyerek döndür','Drag to rotate','Проведите для вращения']));
+    root.querySelector('.places').insertAdjacentHTML('beforebegin','<p class="route-info" aria-live="polite" hidden></p>');
     buttons.forEach((b,i)=>{
       b.onpointerenter=e=>{if(e.pointerType==='mouse')choose(i)};
-      b.onfocus=()=>choose(i);b.onclick=()=>choose(i);
+      b.onfocus=()=>choose(i);b.onclick=()=>{choose(i);pointAt(i)};
     });
-    root.querySelector('.places').onpointerleave=e=>{if(e.pointerType==='mouse')choose(-1)};
+
     choose(-1);
   };
 
@@ -119,13 +132,63 @@
       const arrow=mesh(new T.CylinderGeometry(0,.012,.032,12),0xffffff);
       return {curve,line,dot,arrow};
     });
+    // Small urban light clusters, seeded around the marked destinations.
+    let seed=29;const rand=()=>((seed=seed*16807%2147483647)/2147483647);
+    const lights=new T.InstancedMesh(new T.SphereGeometry(.0025,5,4),new T.MeshBasicMaterial({color:0xffcb7a}),336);
+    const city=new T.Group();
+    destinations.forEach(([,,,lat,lon],i)=>{
+      for(let j=0;j<24;j++){
+        const r=rand()**2*2.7,a=rand()*6.283;
+        city.position.copy(at(lat+r*Math.cos(a),lon+r*Math.sin(a))).multiplyScalar(1.004);
+        city.scale.setScalar(rand()+.52);city.updateMatrix();lights.setMatrixAt(i*24+j,city.matrix);
+      }
+    });world.add(lights);
+    const atmosphere=new T.Mesh(new T.PlaneGeometry(2.26,2.26),new T.ShaderMaterial({
+      transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+      vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+      fragmentShader:'varying vec2 v;void main(){float d=2.26*length(v-.5);gl_FragColor=vec4(.14,.62,1.,.49*smoothstep(.98,1.,d)*exp(-32.*max(d-1.,0.)));}'
+    }));scene.add(atmosphere);
+    let spin=-2.19,pitch=.29,drag=null,target=null;
+    const manual=()=>{target=null;redraw()};
+    canvas.onpointerdown=e=>{if(!e.isPrimary)return;drag={x:e.clientX,y:e.clientY,spin,pitch};canvas.setPointerCapture(e.pointerId)};
+    canvas.onpointermove=e=>{
+      if(!drag||!canvas.hasPointerCapture(e.pointerId))return;
+      const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+      if(Math.hypot(dx,dy)>5)drag.moved=true;
+      spin=drag.spin+dx*5/canvas.clientWidth;pitch=Math.max(-1.38,Math.min(1.38,drag.pitch+dy*4/canvas.clientHeight));manual();
+    };
+    canvas.onlostpointercapture=()=>drag=null;
+    canvas.onpointerup=e=>{
+      if(!drag||drag.moved)return;
+      const rect=canvas.getBoundingClientRect();
+      let min=.15,index=-1;
+      routes.forEach(({dot},j)=>{
+        const pos=dot.position.clone().applyMatrix4(world.matrixWorld);
+        const d=Math.hypot(pos.x-2.28*((e.clientX-rect.left)/rect.width-.5),pos.y+2.28*((e.clientY-rect.top)/rect.height-.5));
+        if(pos.z>0&&d<min){min=d;index=j}
+      });
+      select(index);if(index>=0)pointAt(index);
+    };
+    canvas.onkeydown=e=>{
+      if(!e.key.startsWith('Arrow'))return;e.preventDefault();
+      spin+=.14*((e.key==='ArrowRight')-(e.key==='ArrowLeft'));
+      pitch=Math.max(-1.38,Math.min(1.38,pitch+.14*((e.key==='ArrowDown')-(e.key==='ArrowUp'))));manual();
+    };
+    pointAt=i=>{
+      let yaw=-Math.PI/2-destinations[i][4]*rad;
+      const diff=yaw-spin;target={spin:spin+Math.atan2(Math.sin(diff),Math.cos(diff)),pitch:destinations[i][3]*rad};redraw();
+    };
     const up=new T.Vector3(0,1,0);
     let frame=0,visible=false,elapsed=0,last=0;
     function draw(now){
       frame=0;if(!visible)return;
       const paused=document.body.classList.contains('paused');
       if(!paused)elapsed+=Math.min(.05,(now-last)/1000);last=now;
-      world.rotation.set(.29,-2.19+.235*Math.sin(elapsed*.26),-.1);
+      if(target){
+        const k=paused?1:.095;spin+=(target.spin-spin)*k;pitch+=(target.pitch-pitch)*k;
+      }
+      world.rotation.set(pitch,spin+(drag||target?0:.12*Math.sin(elapsed*.26)),0);
+      atmosphere.position.z=1.05;
       routes.forEach(({curve,line,dot,arrow},i)=>{
         const active=i===selected,u=paused?.87:(elapsed*.36+i*.213)%1;
         arrow.position.copy(curve.getPoint(u));
@@ -140,7 +203,7 @@
       renderer.render(scene,camera);
       const point=pin.position.clone().applyMatrix4(world.matrixWorld);
       const tag=root.querySelector('.planet span');
-      tag.style.left=(50+point.x*100/2.28)+'%';tag.style.top=(50-point.y*100/2.28)+'%';
+      tag.hidden=point.z<0;tag.style.left=Math.max(20,Math.min(80,50+point.x*100/2.28))+'%';tag.style.top=(50-point.y*100/2.28)+'%';
       tag.textContent='Ankara'+(selected>=0?' → '+smsLocale.pick(destinations[selected],language):'');
       if(!paused)redraw();
     }

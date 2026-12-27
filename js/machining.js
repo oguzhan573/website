@@ -126,6 +126,7 @@
     });
     $('#step-count').textContent=label('step')+' 0'+(current+1)+' / 0'+steps.length;
     $('#drawingStep').innerHTML='<svg viewBox="0 0 200 120" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round"><path class="plan" d="'+paths[current]+'"/><path class="ink" pathLength="1" d="'+paths[current]+'"/></svg>';
+    window.smsFactoryStage?.(current);
     $('#stageText').innerHTML='<h3>'+t(name)+'</h3><p>'+t(description)+'</p>';
     schedule();
   }
@@ -142,6 +143,26 @@
     if(playing&&current===steps.length-1)visit(0,false);
     else schedule();
   };
+  const tour=document.createElement('button');
+  tour.className='work-button';tour.textContent=smsText('process')+' ↓';tour.setAttribute('aria-pressed','false');
+  road.before(tour);
+  const track=document.createElement('div');track.className='track';road.before(track);track.append(road);
+  let follow=false;
+  function seek(){
+    if(!follow)return;
+    const rect=track.getBoundingClientRect();
+    const n=Math.max(0,Math.min(7,Math.floor(8*(12-rect.top)/Math.max(1,rect.height-innerHeight))));
+    if(n!==current)visit(n);
+  }
+  function followScroll(on){
+    follow=on;track.classList.toggle('follow',on);tour.setAttribute('aria-pressed',String(on));
+    if(on){playing=false;schedule();track.scrollIntoView({block:'start',behavior:'instant'});seek()}
+  }
+  tour.onclick=()=>followScroll(!follow);
+  addEventListener('scroll',seek,{passive:true});
+  road.addEventListener('click',e=>{
+    if(follow&&e.target.closest('button')){followScroll(false);road.scrollIntoView({block:'center',behavior:'instant'})}
+  },true);
   visit(0,false);
   document.addEventListener('visibilitychange',schedule);
   new IntersectionObserver(([e])=>{visible=e.isIntersecting;schedule()},{threshold:.22}).observe(station);
@@ -225,7 +246,7 @@
         model.userData.openDoor(opening*opening*(3-2*opening));
       }
       last=now;
-      const ratio=Math.min(Math.max(devicePixelRatio,1.45),2,2048/Math.max(W,H));
+      const ratio=Math.min(Math.max(devicePixelRatio,1.45),smsBudget.ratio,2048/Math.max(W,H));
       if(canvas.width!==Math.floor(W*ratio)||canvas.height!==Math.floor(H*ratio)){
         renderer.setPixelRatio(ratio);renderer.setSize(W,H,false);
       }

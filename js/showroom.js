@@ -1,12 +1,13 @@
 (() => {
   const $=q=>document.querySelector(q);
   const slug=new URLSearchParams(location.search).get('grup');
-  const group=groups.findIndex(g=>g.slug===slug);
+  const single=items.findIndex(x=>x.id===document.body.dataset.product);
+  const group=single>=0?Math.min(5,items[single].section):groups.findIndex(g=>g.slug===slug);
   const lang=smsLocale.initPage();
   let paused=matchMedia('(prefers-reduced-motion:reduce)').matches;
   const t=a=>smsLocale.pick(a,lang),label=k=>t(copy[k]);
-  const first=group<0?0:items.findIndex(item=>item.id===groups[group].photo);
-  const title=group<0?label('catalog'):t(groups[group].name);
+  const first=single>=0?single:group<0?0:items.findIndex(item=>item.id===groups[group].photo);
+  const title=single>=0?t(items[single].name):group<0?label('catalog'):t(groups[group].name);
   const film=$('#product-film');
   const shot=groups[group]?.slug||'katalog';
   const filmPath='assets/films/'+shot;
@@ -32,10 +33,16 @@
   $('h1').textContent=title;
   $('#caption').textContent=t(items[first].name);
   $('#next').textContent=label('view');
+  if(single>=0){
+    $('#liste').hidden=true;
+    $('#next').href=location.pathname+location.search+'#results';
+    document.querySelector('footer a').href=location.pathname+location.search+'#top';
+    document.querySelector('meta[name=description]').content=title+' · '+t(groups[group].description);
+  }
   $('#brand').href='index.html#anasayfa';
   $('#back').href='index.html#'+(groups[group]?.slug||'anasayfa');
   $('#back').textContent='← '+t(['Ana sayfa','Home','Главная']);
-  const select=$('#liste select'),search=$('input');
+  const select=$('#liste select'),search=$('#liste input');
   search.placeholder=label('search');
   search.setAttribute('aria-label',search.placeholder);
   select.setAttribute('aria-label',label('category'));
@@ -84,7 +91,7 @@
     refresh();
   });
   const limit=(n,min,max)=>Math.max(min,Math.min(max,n));
-  function attach(el,i,labels=[],hero=false){
+  function attach(el,i,labels=[],hero=false,shared=null){
     const item=items[i],tools=el.nextElementSibling;
     el.innerHTML='<img alt="'+t(item.name)+'" loading="lazy" src="'+item.image+'">';
     if(!renderer){if(!hero)tools.hidden=true;return}
@@ -93,13 +100,22 @@
     el.insertAdjacentHTML('beforeend','<canvas></canvas><svg aria-hidden="true"><defs><marker id="arrow'+(hero?'hero':i)+'" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path fill="#8de7ff" d="M0 0 8 4 0 8 2 4Z"/></marker></defs>'+labels.map(()=>'<polyline pathLength="1" marker-end="url(#arrow'+i+')"/><circle r="4"/>').join('')+'</svg>'+labels.map(s=>'<span class="tag">'+s+'</span>').join(''));
     const canvas=el.querySelector('canvas');
     const v={i,hero,canvas,ctx:canvas.getContext('2d'),photo,yaw:0,pitch:0,zoom:1,hold:!hero,spin:false,tags:[...el.querySelectorAll('.tag')],lines:el.querySelectorAll('polyline'),dots:el.querySelectorAll('circle')};
+    if(shared){
+      v.shared=shared;
+      for(const k of Object.keys(shared))Object.defineProperty(v,k,{get:()=>shared[k],set:x=>{shared[k]=x}});
+    }else if(!hero)v.demo=smsControls(el.parentElement,i,refresh);
     if(v.tags.length===4)el.classList.add('annotated');
     views.set(el,v);observer.observe(el);
     el.tabIndex=0;
     el.setAttribute('aria-label',t(item.name)+' · '+t(['Sürükleyerek döndür','Drag to rotate','Проведите для вращения']));
     let start,moved=false;
     const play=()=>{v.spin=!v.spin;v.hold=!v.spin;if(paused&&v.spin){paused=false;playback()}if(!hero)updateButton();refresh()};
-    el.onpointerup=e=>{if(start&&!moved&&el.hasPointerCapture(e.pointerId))play()};
+    el.onpointerup=e=>{if(!start||moved||!el.hasPointerCapture(e.pointerId))return;
+      if(i===0&&v.remote&&v.demo){
+        const rect=el.getBoundingClientRect();
+        if(Math.hypot(e.clientX-rect.left-v.remote.x,e.clientY-rect.top-v.remote.y)<19){v.demo.handset();return}
+      }
+      play()};
     el.addEventListener('wheel',e=>{
       // Only zoom intentionally, so a regular wheel always scrolls the catalogue.
       if(!e.shiftKey||!photo.hidden||hero)return;
@@ -130,7 +146,7 @@
       refresh();
     };
     const zoom=m=>{v.zoom=limit(v.zoom*m,.65,3);refresh()};
-    const reset=()=>{Object.assign(v,{yaw:0,pitch:0,hold:true,spin:false,zoom:1});if(!hero)updateButton();refresh()};
+    const reset=()=>{v.demo?.reset();Object.assign(v,{yaw:0,pitch:0,hold:true,spin:false,zoom:1});if(!hero)updateButton();refresh()};
     el.ondblclick=reset;
     el.onkeydown=e=>{
       if(!photo.hidden)return;
@@ -159,6 +175,7 @@
   function render(now){
     frame=0;
     if(document.hidden||gl?.isContextLost())return;
+    if(!paused)smsBudget.sample(now-last);
     const dt=Math.min(.055,(now-last)*.001);if(!paused)time+=dt;
     last=now;
     let moving=false;
@@ -166,28 +183,35 @@
       const v=views.get(el);
       if(!v?.photo.hidden)continue;
       const {hero,canvas,ctx}=v;
-      if(!v.hold&&!paused)moving=true;
-      else if(!dirty)continue;
+      if(comparison.open&&!v.shared)continue;
+      const animated=v.demo?.tick(dt,paused);
+      if(animated||(!v.hold&&!paused))moving=true;
+      else if(!dirty&&!v.wasAnimating)continue;
+      v.wasAnimating=animated;
       const model=get(v.i),{diameter,elevation,points,w,h}=model.userData;
       const W=el.clientWidth,H=el.clientHeight;
       if(!W||!H)continue;
-      const ratio=Math.min(2,devicePixelRatio*1.3);
+      const ratio=Math.min(smsBudget.ratio,devicePixelRatio*1.3);
       const X=Math.round(W*ratio),Y=Math.round(H*ratio);
       if(canvas.width!==X||canvas.height!==Y){canvas.width=X;canvas.height=Y}
       if(surface.width!==X||surface.height!==Y)renderer.setSize(X,Y,false);
       if(!v.hold&&!paused){
-        if(v.spin)v.yaw+=dt*.67;
+        if(v.spin){if(!v.shared||v.shared.last!==now)v.yaw+=dt*.67;if(v.shared)v.shared.last=now}
         else v.yaw=hero?time*.285-.57*Math.exp(-time*1.3)+.15*Math.sin(time*.64):.225*Math.sin(time*.58);
         if(!v.spin)v.pitch=hero?.155*Math.sin(time*.44):.045*Math.sin(time*.4);
       }
       const dolly=hero&&!v.hold?1+.045*Math.sin(time*.74)+(paused?0:.095*Math.exp(-time*1.23)):1;
-      const camera=draw(model,W,H,Math.min(W*.9/Math.max(w,diameter*.85),H*(hero?.87:.69)/Math.max(h,diameter*.67))*v.zoom*dolly,v.yaw,elevation+v.pitch);
+      model.userData.demo=v.demo;model.userData.explode=v.demo?.amount||0;
+      const camera=draw(model,W,H,(1-.34*model.userData.explode)*Math.min(W*.9/Math.max(w,diameter*.85),H*(hero?.87:.69)/Math.max(h,diameter*.67))*v.zoom*dolly,v.yaw,elevation+v.pitch);
       ctx.clearRect(0,0,X,Y);ctx.drawImage(surface,0,0);
       v.tags.forEach((tag,j)=>{
-        const q=(points?.[j]||new T.Vector3()).clone().project(camera);
+        const q=(points?.[j]||new T.Vector3()).clone();
+        if(v.i===0&&j===2)q.applyMatrix4(model.userData.targets[j].matrix);
+        q.project(camera);
         const x=W/2*(1+q.x),y=H/2*(1-q.y);
+        if(v.i===0&&j===2)v.remote={x,y};
         const a=tag.offsetLeft+tag.offsetWidth*.5,b=tag.offsetTop+(tag.offsetTop<H/2?tag.offsetHeight:0);
-        const hide=x<5||y<5||x>W-5||y>H-5;
+        const hide=v.demo?.mode!=='normal'||v.demo?.amount>.01||x<5||y<5||x>W-5||y>H-5;
         for(const node of [tag,v.lines[j],v.dots[j]])node.style.visibility=hide?'hidden':'';
         const bend=b+(y-b)*.46;
         const len=Math.max(1,Math.hypot(x-a,y-bend));
@@ -199,11 +223,80 @@
     if(moving)frame=requestAnimationFrame(render);
   }
   function clean(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('ı','i').replace(/[^\p{L}0-9]/gu,'')}
+  const urlFor=i=>'urun/'+items[i].id+'.html';
+  const comparison=document.createElement('dialog');
+  comparison.id='compare';
+  comparison.innerHTML='<div class="compare-head"><strong>'+smsText('compare')+'</strong><button type="button" aria-label="'+label('close')+'">×</button></div><div class="compare-grid"></div><div class="sync"></div><table></table>';
+  document.body.append(comparison);
+  const grid=comparison.querySelector('.compare-grid');
+  comparison.querySelector('button').onclick=()=>comparison.close();
+  function clearCompare(){
+    for(const stage of grid.querySelectorAll('.stage')){
+      observer.unobserve(stage);views.delete(stage);active.delete(stage);
+    }
+    grid.replaceChildren();
+  }
+  comparison.onclose=()=>{clearCompare();refresh()};
+  function compare(a,b){
+    clearCompare();
+    if(!comparison.open)comparison.showModal();
+    const ids=[a,b],pose={yaw:0,pitch:0,zoom:1,hold:true,spin:false};
+    ids.forEach((id,j)=>{
+      const side=document.createElement('div');
+      side.innerHTML='<select></select><div class="stage"></div><div hidden><button></button><button></button><button></button><button></button></div>';
+      const menu=side.firstChild;
+      menu.setAttribute('aria-label',smsText('compare')+' '+(j+1));
+      items.forEach((item,k)=>{if(k!==ids[1-j])menu.add(new Option(t(item.name),k))});
+      menu.value=id;
+      menu.onchange=()=>j?compare(a,+menu.value):compare(+menu.value,b);
+      grid.append(side);
+      attach(side.querySelector('.stage'),id,[],false,pose);
+    });
+    const controls=comparison.querySelector('.sync');
+    controls.innerHTML=renderer?'<span>'+smsText('linked')+'</span><button>−</button><button>+</button><button>↺</button>':'';
+    controls.querySelectorAll('button').forEach((el,j)=>{
+      el.setAttribute('aria-label',t([['Uzaklaştır','Zoom out','Уменьшить'],['Yakınlaştır','Zoom in','Увеличить'],['Sıfırla','Reset','Сбросить']][j]));
+      el.onclick=()=>{if(j===2)Object.assign(pose,{yaw:0,pitch:0,zoom:1,hold:true,spin:false});else pose.zoom=limit(pose.zoom*(j?1.25:.8),.65,3);refresh()};
+    });
+    const data=ids.map(i=>new Map(smsSpecs(i,lang).rows));
+    const table=comparison.querySelector('table');
+    table.replaceChildren();
+    const row=(x,y,z,head=false)=>{
+      const tr=table.insertRow();
+      [x,y,z].forEach((text,j)=>{
+        const cell=document.createElement(!j||head?'th':'td');cell.textContent=text||'—';tr.append(cell);
+      });
+      tr.classList.toggle('different',!head&&y!==z);
+    };
+    row(t(['Teknik bilgiler','Specifications','Характеристики']),t(items[a].name),t(items[b].name),true);
+    for(const k of new Set(data.flatMap(d=>[...d.keys()])))row(k,...data.map(d=>d.get(k)));
+    comparison.scrollTop=0;refresh();
+  }
+  function actions(article,i){
+    const links=article.querySelector('.links'),other=items.findIndex((x,k)=>k!==i&&x.section===items[i].section);
+    const add=(key,click,href)=>{
+      const el=document.createElement(href?'a':'button');el.textContent=smsText(key);
+      if(href)el.href=href;else el.onclick=click;
+      links.insertBefore(el,links.lastChild);
+    };
+    add(single<0?'details':'catalog',null,single<0?urlFor(i):'urunler.html?grup='+groups[group].slug);
+    if(other>=0)add('compare',()=>compare(i,other));
+    add('print',()=>{
+      const details=article.querySelector('details'),wasOpen=details.open;
+      details.open=true;article.classList.add('printing');
+      const after=()=>{article.classList.remove('printing');details.open=wasOpen};
+      window.addEventListener('afterprint',after,{once:true});
+      window.print();
+    });
+    const note=document.createElement('p');note.className='print-note';
+    note.textContent='SMSMED Medikal   ·   info@smsmedikal.com.tr   ·   +90 312 395 84 88   ·   '+smsText('demo');
+    article.append(note);
+  }
   function filter(){
     for(const [el,v] of views)if(!v.hero){active.delete(el);observer.unobserve(el);views.delete(el)}
     const list=$('#results');list.replaceChildren();
     const q=clean(search.value),key=+select.value;
-    const ids=items.map((_,i)=>i).filter(i=>{
+    const ids=single>=0?[single]:items.map((_,i)=>i).filter(i=>{
       const x=items[i];
       return (key===-1||(key===5?x.section>=5:x.section===(key>5?key-1:key)))&&[...x.name,t(x.name)].some(n=>clean(n).includes(q));
     });
@@ -221,7 +314,7 @@
         '<div class="info"><details open><summary>'+t(['Teknik bilgiler','Specifications','Характеристики'])+'</summary><dl>'+
         s.rows.map(([a,b])=>'<div><dt>'+a+'</dt><dd>'+b+'</dd></div>').join('')+
         '</dl></details><div class="links">'+doc+'<a target="_blank" rel="noopener" href="https://wa.me/905332351487?text='+encodeURIComponent(name+(lang>=5?' — ':' ')+label('message'))+'">'+label('quote')+' ↗</a></div></div>';
-      list.appendChild(article);
+      actions(article,i);list.appendChild(article);
       attach(article.querySelector('.stage'),i,s.labels);
     });
   }

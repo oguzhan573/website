@@ -52,6 +52,7 @@ window.smsDoctor=function(launcher,header,reduced){
     ctx.fillStyle=white;ctx.fill();
     ctx.save();ctx.clip();
     const x=side*13+gazeX*32,g=2+gazeY*29;
+    if(!paused()&&performance.now()<surprise)ctx.scale(.77,.77);
     ctx.beginPath();ctx.arc(x,g,53,0,2*Math.PI);ctx.clip();
     // Sample the original hazel iris and its catchlight inside each socket.
     ctx.drawImage(art,469,421,102,102,x-54,g-54,108,108);
@@ -60,6 +61,60 @@ window.smsDoctor=function(launcher,header,reduced){
     ctx.strokeStyle='#492213';ctx.lineWidth=8;ctx.lineCap='round';ctx.stroke();
     ctx.restore();
   }
+  let touched=performance.now(),writing=0,surprise=0,section='',sending=false;
+  function kit(now,asleep,write){
+    ctx.save();
+    ctx.lineJoin='round';ctx.lineCap='round';
+    const stroke=(path,color,width)=>{ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke(new Path2D(path))};
+    const fill=(path,color)=>{ctx.fillStyle=color;ctx.fill(new Path2D(path))};
+    if(section==='cnc'&&!open){
+      ctx.translate(572,201);ctx.rotate(-.18);ctx.translate(-572,-201);
+      const yellow=ctx.createLinearGradient(0,-30,0,257);
+      yellow.addColorStop(0,'#ffd86a');yellow.addColorStop(.68,'#ffb521');yellow.addColorStop(1,'#df7813');
+      fill('M155 236 Q180 -40 552 -58 Q910 -30 956 233Z',yellow);
+      stroke('M381 -12L367 125 M563 -18V126 M732 -14L764 121','#ffe595',33);
+      stroke('M146 233Q536 136 982 232','#a25c10',61);
+      stroke('M146 219Q536 122 982 218','#ffcf41',58);
+    }
+    if(section==='teknik-servis'&&!open){
+      stroke('M268 680 L156 400','#748b9e',30);stroke('M267 670L155 399','#e8f3ff',12);
+      stroke('M251 621L313 778','#163c69',68);stroke('M252 617L309 771','#2b9de8',39);
+      stroke('M264 674L293 662 M272 699L304 688','#ffc79b',25);
+    }
+    if(write||section==='product'&&!open){
+      ctx.translate(640,834);ctx.rotate(-.08);
+      ctx.fillStyle='#21769c';ctx.fillRect(-180,-90,360,342);
+      ctx.fillStyle='#f2fbff';ctx.fillRect(-153,-61,306,297);
+      for(let j=0;j<4;j++)stroke('M-118 '+(j*54-11)+'h215','#86b6c8',13);
+      if(write){
+        ctx.translate(Math.sin(now*.014)*61,24+Math.sin(now*.028)*16);
+        stroke('M0 0L-157 -143','#e89527',31);stroke('M-75 -66L-118 -106','#ffc097',73);
+      }
+    }
+    if(sending){
+      ctx.translate(320,616);
+      fill('M-86 34Q-39 -14 -29 -93 Q-13 -143 25 -116Q48 -106 28 -24H104Q140 -23 130 29L107 123Q101 148 69 148H-86Z','#ffbd8d');
+      stroke('M-90 25V150','#168d98',52);
+    }
+    if(asleep){
+      ctx.font='bold 100px sans-serif';ctx.fillStyle='#284f80';ctx.fillText('Z',899,342+Math.sin(now*.002)*21);
+    }
+    ctx.restore();
+  }
+  function activity(){touched=performance.now();if(sleeping){sleeping=false;greet()}}
+  let sleeping=false;
+  const field=header.closest('#sms-box').querySelector('textarea');
+  field.addEventListener('input',()=>{writing=performance.now()+1250;activity();wake()});
+  const handoff=header.closest('#sms-box').querySelector('.handoff');
+  new MutationObserver(()=>{sending=!handoff.hidden;wake()}).observe(handoff,{attributes:true,attributeFilter:['hidden']});
+  if(document.querySelector('.chapter')){
+    const observer=new IntersectionObserver(entries=>{
+      for(const e of entries)if(e.isIntersecting){section=e.target.classList.contains('product')?'product':e.target.id;wake()}
+    },{rootMargin:'-41% 0px -41% 0px'});
+    document.querySelectorAll('.chapter').forEach(n=>observer.observe(n));
+  }else section=document.querySelector('#liste')?'product':'cnc';
+  window.addEventListener('scroll',activity,{passive:true});
+  window.addEventListener('pointerdown',activity,{passive:true});
   let ready=false,open=false,frame=0,timer=0,last=0;
   let gazeX=0,gazeY=0,goalX=0,goalY=0;
   let waveAt=0,blinkAt=0;
@@ -81,14 +136,20 @@ window.smsDoctor=function(launcher,header,reduced){
     const t=Math.max(0,(now-waveAt)/1600),b=(now-blinkAt)/265;
     const angle=t>=1||still?0:Math.sin(t*Math.PI)*(.49*Math.sin(6*Math.PI*t)-.12);
     // Fast close, a short hold and a gentler reopening.
-    const shut=still||b<0||b>=1?0:Math.sin(Math.min(1,b/.32,(1-b)/.42)*Math.PI/2)**2;
+    sleeping=!still&&!open&&now-touched>32000;
+    const write=open&&now<writing&&!still&&!sending;
+    const reading=write||(!open&&section==='product'&&now>=waveAt&&t<1&&!still);
+    if(reading){gazeX=0;gazeY=.86}
+    if(surprise>now&&!still){gazeX=0;gazeY=0}
+    const shut=sleeping?1:still||b<0||b>=1?0:Math.sin(Math.min(1,b/.32,(1-b)/.42)*Math.PI/2)**2;
     ctx.drawImage(backdrop,110,-30,1000,1000);
-    wave(angle);
+    wave(sleeping||write||sending||section==='teknik-servis'&&!open?0:angle);
     eye(501,470,1,shut);eye(780,419,-1,shut);
-    if(still)return;
+    kit(now,sleeping,write);
+    if(still||sleeping)return;
     if(t>=1)waveAt=now+8800;
     if(b>=1)blinkAt=now+2650+Math.random()*2100;
-    if(now>=waveAt||now>=blinkAt||Math.hypot(goalX-gazeX,goalY-gazeY)>.003)wake();
+    if(write||surprise>now||now>=waveAt||now>=blinkAt||Math.hypot(goalX-gazeX,goalY-gazeY)>.003)wake();
     else timer=setTimeout(wake,Math.max(5,Math.min(waveAt,blinkAt)-now));
   }
   function show(inHeader){
@@ -106,9 +167,9 @@ window.smsDoctor=function(launcher,header,reduced){
       if(entries.some(e=>e.isIntersecting))greet();
     });
     visible.observe(canvas);
-    launcher.addEventListener('pointerenter',()=>{if(!open)greet()});
+    launcher.addEventListener('pointerenter',()=>{if(!open){surprise=performance.now()+430;greet()}});
     window.addEventListener('pointermove',event=>{
-      if(event.pointerType!=='mouse'||paused())return;
+      activity();if(event.pointerType!=='mouse'||paused())return;
       const rect=canvas.getBoundingClientRect();
       if(!rect.width)return;
       const x=event.clientX-rect.left-rect.width*.53,y=event.clientY-rect.top-rect.height*.47;
@@ -123,6 +184,6 @@ window.smsDoctor=function(launcher,header,reduced){
     reduced.addEventListener('change',greet);
     new MutationObserver(wake).observe(document.body,{attributes:true,attributeFilter:['class']});
   };
-  art.src='assets/smsmed-doctor.png';
+  art.src='assets/smsmed-doctor.jpg';
   return {show};
 };

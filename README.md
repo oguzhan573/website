@@ -4,7 +4,7 @@ Bu klasör Türkçe, İngilizce, Rusça, Çince, Arapça, Fransızca, Almanca ve
 
 ## Yayına alma
 
-`index.html`, `urunler.html`, `cnc.html`, `kaynaklar.html`, `cnc.css`, `style.css`, `experience.css`, `about.css`, `urunler.css`, `fonts.css`, `etkilesim.css`, `assets/` ve `js/` öğelerini aynı dizin yapısıyla web sunucusuna yükleyin. Canlı sitede değişiklik yapılmadı. Mevcut alt sayfalara giden bağlantılar korunacaksa eski adreslerden aşağıdaki bölümlere yönlendirme tanımlanabilir.
+`index.html`, `urunler.html`, `cnc.html`, `kaynaklar.html`, `urun/`, `sitemap.xml`, `lab.css`, `cnc.css`, `style.css`, `experience.css`, `about.css`, `urunler.css`, `fonts.css`, `etkilesim.css`, `assets/` ve `js/` öğelerini aynı dizin yapısıyla web sunucusuna yükleyin. Canlı sitede değişiklik yapılmadı. Mevcut alt sayfalara giden bağlantılar korunacaksa eski adreslerden aşağıdaki bölümlere yönlendirme tanımlanabilir.
 
 | Önceki sayfa | Yeni bölüm |
 | --- | --- |
@@ -17,6 +17,17 @@ Bu klasör Türkçe, İngilizce, Rusça, Çince, Arapça, Fransızca, Almanca ve
 | yedek_parca.html ve anestezi_aksesuar.html | #yedek-parcalar |
 | teknik_servis.html | #teknik-servis |
 | iletisim.html | #iletisim |
+
+## Ürün inceleme ve karşılaştırma
+
+- Yerel önizleme için `node preview.cjs` çalıştırılıp [ana sayfa](http://127.0.0.1:4323/) açılabilir. Site statik dosyalarla çalışır.
+- Katalog veya sayfa şablonu değişince proje kökünde `node build-products.cjs` ile 60 ürün sayfasını ve site haritasını güncelleyin. Varsayılan alan adı `https://www.smsmedikal.com.tr` olarak tanımlıdır. Başka bir alan adına kurulumda `SITE_ORIGIN` ortam değişkenini ayarlayın.
+- İki ürünün görünümü Karşılaştır penceresinde birlikte döner. Mavi satırlar farklı veya yalnızca bir ürün için mevcut bilgileri gösterir. Çizgi, veri bulunmadığını belirtir.
+- Teknik föy düğmesi, seçili dildeki ürün adını, fotoğrafını ve katalog bilgilerini tarayıcının yazdırma ekranına taşır. PDF olarak kaydetme tarayıcı üzerinden yapılır. Özgün broşür bağlantıları ayrıca korunur.
+- Çalıştır ve X-Ray modları ürün işlevlerini temsili olarak açıklar. Parçaların yerleri, iç mekanizmalar, gösterge grafikleri ve hareket mesafeleri üretim, klinik kullanım veya servis talimatı niteliği taşımaz.
+- İhracat haritasındaki bayraklar [flag-icons](https://github.com/lipis/flag-icons) projesinden gelir. [Lisans](assets/flags/LICENSE.txt) simgelerle birlikte saklanır.
+- Üretim sekmesinde mevcut CNC çekimi temsili olarak kullanılır. Onaylı çekimler ve belgeler sağlandığında `js/work.js` içindeki `footage` ve `certificates` listesi güncellenebilir. Her belgenin adı ve dosya yolu `{name, file}` biçimindedir.
+- Test için `node tests/locale.cjs`, `node tests/rig.cjs` ve `node tests/pages.cjs` komutlarını çalıştırabilirsiniz.
 
 ## Açılış ve 360° inceleme
 

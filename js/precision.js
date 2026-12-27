@@ -16,14 +16,15 @@ function noise(brushed){
  return m;
 }
 const grain=noise(false),satin=noise(true);
-const steel=make(0xb1aba3,.88,.43,{roughnessMap:satin,bumpMap:satin,bumpScale:.15});
-const dark=make(0x98928a,.91,.44,{roughnessMap:satin,bumpMap:satin,bumpScale:.21});
+grain.repeat.set(4,4);satin.repeat.set(1,2);
+const steel=make(0xb1aba3,.9,.38,{roughnessMap:satin,bumpMap:satin,bumpScale:.045});
+const dark=make(0x98928a,.9,.42,{roughnessMap:satin,bumpMap:satin,bumpScale:.06});
 const polished=make(0xd6d5d2,.96,.16),silver=make(0xd8d8d6,.84,.42,{roughnessMap:satin}),rubber=make(0x1d1e21,.015,.63);
-const pad=make(0x222328,.035,.56,{roughnessMap:grain,bumpMap:grain,bumpScale:.38}),welt=make(0x101113,.02,.46);
+const pad=make(0x222328,.035,.56,{roughnessMap:grain,bumpMap:grain,bumpScale:.078}),welt=make(0x101113,.02,.46);
 const black=make(0x16171a,.13,.28),paint=make(0xe3e3df,.19,.36),lead=make(0xd1ccc1,.04,.46),trim=make(0x68696a,.7,.34),red=make(0xb22019,.13,.4);
 // Suppress mirror-like grazing glare on the textured, matte upholstery.
 for(const m of [rubber,welt,black,pad]){
- m.roughness=m===pad?.77:.65;
+ m.roughness=m===pad?.67:.65;
  m.onBeforeCompile=s=>{
    s.fragmentShader=s.fragmentShader.replace('totalDiffuse + totalSpecular + totalEmissiveRadiance','totalDiffuse + (.34 - .086 * pow(1.0-abs(dot(normal,normalize(vViewPosition))),2.0)) * totalSpecular + totalEmissiveRadiance');
  };
@@ -226,12 +227,13 @@ function table(){
  }
  // Individual pads with rounded shoulders, perimeter piping and independent steel runners.
  function deck(x,len,w,z){
-   section='deck';
+   const leaf=x<-330?'Back':x>210?(z>0?'Right':'Left'):'';
+   section='deck'+leaf;
    box(dark,x,709,z,len-9,25,w-10,5);
-   section='pad';box(welt,x,725,z,len-3,10,w-5,4);
+   section='pad'+leaf;box(welt,x,725,z,len-3,10,w-5,4);
    box(pad,x,752,z,len,53,w,12);
    for(const s of signs){
-     section='rails';const q=z+s*(w/2+11);
+     section='rails'+leaf;const q=z+s*(w/2+11);
      box(polished,x,707,q,len-35,27,10,2);
      for(const k of signs){
        const xx=x+k*(len/2-52);
@@ -243,8 +245,10 @@ function table(){
  deck(-1129,310,548,0);deck(-650,625,533,0);deck(-62,530,530,0);
  for(const s of signs){
    deck(571,710,255,137*s);
-   section='frame';box(steel,-595,679,188*s,1077,23,44,5);
-   box(steel,367,675,161*s,612,33,49,5,.042);
+   section='frameBack';box(steel,-744,679,188*s,786,23,44,5);
+   section='frame';box(steel,-60,677,161*s,510,33,49,5);
+   section=s>0?'frameRight':'frameLeft';box(steel,441,675,161*s,465,33,49,5,.042);
+   section='frame';
    for(const x of [-969,-333,211]){
      Z(dark,x,690,214*s,255*s,24);
      Z(silver,x,690,255*s,271*s,18);
@@ -258,10 +262,10 @@ function table(){
    box(pad,-71,777,411*s,578,44,160,18);
    box(welt,-66,778,411*s,62,49,164,7);
    for(const x of [-282,110])box(steel,x,723,s*364,33,39,171,4);
-   mount(557,708,s*321,s);cup(557,750+s*36,s*349);
-   mount(-324,705,s*313,s);
+   section=s>0?'nearRight':'farLeft';mount(557,708,s*321,s);cup(557,750+s*36,s*349);
+   section=s>0?'near':'far';mount(-324,705,s*313,s);
    Y(polished,-325,539,717,s*325,7);
-   Y(polished,839,659,699,s*233,4);
+   section=s>0?'nearRight':'farLeft';Y(polished,839,659,699,s*233,4);
    Y(black,839,631,659,s*233,8,6);
  }
  section='pole';hook(-877,710,-315);mount(-877,710,-311,-1);
@@ -319,7 +323,7 @@ function handset(){
 const materials=window.smsFinishMaterials={
  chrome:polished,steel,brushed:dark,zinc:silver,pewter:trim,graphite:make(0x36373c,.43,.35),
  white:paint,pearl:make(0xd0d3d5,.19,.39),grey:make(0xa3a9af,.23,.35),cream:make(0xf0e0b9,.14,.36),trim:lead,sand:make(0xd3c6ab,.14,.52),
- rubber,leather:pad,slate:make(0x303c4b,.025,.65,{roughnessMap:grain,bumpMap:grain,bumpScale:.32}),thread:welt,
+ rubber,leather:pad,slate:make(0x303c4b,.025,.65,{roughnessMap:grain,bumpMap:grain,bumpScale:.07}),thread:welt,
  blue,bluegrey:make(0x344860,.12,.55),bezel:black,glass:make(0x94abb6,.28,.16),amber:make(0x936433,.48,.25),
  red,teal:make(0x008999,.22,.34),bulb:make(0xf8fcff,.16,.21,{emissive:0xabb4ca}),
  clear:make(0xc6dae1,.21,.125,{transparent:true,opacity:.215,depthWrite:false}),

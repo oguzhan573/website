@@ -120,11 +120,11 @@ for(const [id,[p,a,q,b]] of Object.entries(accessories))smsParts[id]=[['',p,a],[
    const data=root.userData, specs=smsParts[index];
    if(!specs)return;
    data.points=specs.map(([,p])=>V(...p).sub(c).multiplyScalar(scale));
-   if(!window.smsSeparating||!layout[index])return;
+   if(!layout[index])return;
    const q=new T.Quaternion().setFromAxisAngle(V(0,1,0),-data.heading);
    const shifts=layout[index],byPart=new Map();
    for(const mesh of root.children){
-     const name=mesh.userData.piece;
+     const name=String(mesh.userData.piece).replace(/(Back|Left|Right)$/,'');
      byPart.set(name,mesh);
      mesh.userData.shift=V(...(shifts[name]||[0,0])).applyQuaternion(q);
    }
@@ -144,10 +144,8 @@ for(const [id,[p,a,q,b]] of Object.entries(accessories))smsParts[id]=[['',p,a],[
    }
  };
 })();
-// Keep the original mechanical parts intact. Only the six orbital assemblies need
-// extra batches for the exploded view. Materials and assembly geometry stay shared.
+// Preserve rigid assemblies when batching by material for the two viewers.
 window.smsPack=function(parts){
- if(!window.smsSeparating)return [[0,parts]];
  const group=new Map();
  for(const g of parts){
    const cell=g.userData.section||'base';
@@ -185,13 +183,16 @@ window.smsFinishModel=function(root,index,heading,elevation,pins){
    for(let j=0;j<a.count;j++)oriented.expandByPoint(p.fromBufferAttribute(a,j).applyQuaternion(q));
  }
  const bounds=oriented.getSize(p);
- root.userData={index,heading,elevation,points,w:bounds.x*1.07,h:bounds.y*1.05,diameter:2*Math.sqrt(radius2),yaw:.22,pitch:.115};
+ root.userData={floor:-size.y/2-.002,index,heading,elevation,points,w:bounds.x*1.07,h:bounds.y*1.05,diameter:2*Math.sqrt(radius2),yaw:.22,pitch:.115};
  smsConfigure(root,index,c,scale);
+ window.smsRig?.(root,index,c,scale);
  return root;
 };
 window.smsReleaseModel=function(root){
+ root.userData.release?.();
  root.traverse(m=>{
   if(!m.isMesh)return;
+  if(m.userData.shell)m.material=m.userData.shell;
   m.geometry.dispose();
   if(m.material.userData.local){m.material.map?.dispose();m.material.dispose()}
  });
@@ -200,6 +201,8 @@ window.smsReleaseModel=function(root){
 window.smsStudio=function(renderer){
  const T=THREE;
  let prepared=false;
+ const floor=new T.Mesh(new T.PlaneGeometry(3.2,3.2).rotateX(-Math.PI/2),new T.ShadowMaterial({opacity:.27,depthWrite:false}));
+ floor.receiveShadow=true;
  const camera=new T.PerspectiveCamera(20,1,.04,80),scene=new T.Scene();
  function prepare(){
  prepared=true;
@@ -231,7 +234,7 @@ gen.dispose();room.traverse(m=>{if(m.isMesh){m.geometry.dispose();m.material.dis
  function light(){
  const key=new T.DirectionalLight(0xfff8f0,1.85);
 key.position.set(-3.3,6,3.4);key.castShadow=true;
-key.shadow.mapSize.set(1024,1024);Object.assign(key.shadow.camera,{left:-1.5,right:1.5,top:1.5,bottom:-1.5,near:1,far:15});
+const res=window.smsBudget?.small?512:1024;key.shadow.mapSize.set(res,res);Object.assign(key.shadow.camera,{left:-1.5,right:1.5,top:1.5,bottom:-1.5,near:1,far:15});
 key.shadow.normalBias=.0012;key.shadow.bias=-.00013;key.shadow.radius=11;key.shadow.camera.updateProjectionMatrix();
 
  key.shadow.autoUpdate=false;key.shadow.needsUpdate=true;
@@ -241,7 +244,8 @@ key.shadow.normalBias=.0012;key.shadow.bias=-.00013;key.shadow.radius=11;key.sha
    if(!prepared)prepare();
    const meta=model.userData, key=meta.light??=light();
    const amount=meta.explode||0;
-   if(meta.was!==amount){
+   if(meta.rig)meta.rig(amount,key);
+   else if(meta.was!==amount){
      for(const m of model.children)if(m.userData.shift)m.position.copy(m.userData.shift).multiplyScalar(amount);
      meta.moveBoard?.(amount);
      meta.was=amount;key.shadow.needsUpdate=true;
@@ -249,16 +253,22 @@ key.shadow.normalBias=.0012;key.shadow.bias=-.00013;key.shadow.radius=11;key.sha
    const old=renderer.toneMapping,exp=renderer.toneMappingExposure,shadow=renderer.shadowMap.enabled;
    renderer.shadowMap.enabled=true;
    renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05*brightness;
+   key.position.x=-3.3+(meta.sweep||0)*4.9;key.intensity=1.85+.85*(meta.sweep||0);
    const distance=6.2;
    camera.rotation.set(-pitch,-(yaw+meta.heading),0,'YXZ');
    camera.position.set(0,0,distance).applyQuaternion(camera.quaternion);
    if(meta.inspectionMix)camera.position.addScaledVector(meta.inspectionPoint,meta.inspectionMix);
    camera.zoom=2*distance*Math.tan(Math.PI/18)*pixels/H;
    camera.setViewOffset(W,H,-x,y,W,H);
+   if(meta.floor!==undefined&&meta.index<16&&!(meta.index>=8&&meta.index<=12)&&pitch>.045&&!amount&&meta.demo?.mode!=='xray'){
+     floor.position.y=meta.floor;
+     floor.material.opacity=.29*Math.min(1,(pitch-.045)*8);
+     scene.add(floor);
+   }
    scene.add(model,key);
    if(!renderer.autoClear)renderer.clearDepth();
    renderer.render(scene,camera);
-   scene.remove(model,key);
+   scene.remove(model,key,floor);
    renderer.toneMapping=old;renderer.toneMappingExposure=exp;renderer.shadowMap.enabled=shadow;
    return camera;
  };

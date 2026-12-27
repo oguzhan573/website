@@ -99,12 +99,12 @@ window.smsInstrument=function(i){
       for(let j=-3;j<=3;j++)b(G,s*254+j*11,632,0,5,4,90,2);
     }
     b(frame,0,631,0,406,80,384,19);
-    b(frame,0,437,0,348,369,331,13);
+    part('column');b(frame,0,437,0,348,369,331,13);
     b(C,0,259,0,357,18,338,5);
     b(M,0,201,0,302,121,293,8);
     for(let j=0;j<6;j++)b(ortho?K:P,0,155+j*17,0,327,13,315,6);
-    b(frame,0,112,0,487,107,342,19);
-    b('grey',-57,355,168,84,157,13,8);
+    part('lift');b(frame,0,112,0,487,107,342,19);
+    part('column');b('grey',-57,355,168,84,157,13,8);
     b(W,-57,355,176,76,148,6,5);
     for(const side of S)for(let j=0;j<4;j++){
       const x=-57+side*16,y=304+j*33;
@@ -117,10 +117,11 @@ window.smsInstrument=function(i){
       for(let j=-3;j<=3;j++)b(G,j*14,505,s*166,6,57,4,2);
     }
 
-    pad(-9,0,496,565);
+    part('seat');pad(-9,0,496,565);
     if(up){
       // The two leaves have separate pivot axes on the EM-4F.
       for(const side of S){
+        part(side>0?'footRight':'footLeft');
         const z=side*144,a=side>0?1.54:.045;
         const at=(u,v)=>[290+u*Math.cos(a)-v*Math.sin(a),55+u*Math.sin(a)+v*Math.cos(a),z];
         pad(...at(284,-55).slice(0,2),560,256,a,z);
@@ -130,13 +131,14 @@ window.smsInstrument=function(i){
         bolt(290,55,z+side*145,side,9);
       }
     }else if(!ortho){
-      pad(652,0,800,565);
+      part('foot');pad(652,0,800,565);
       for(const s of S){
         rail(M,[165,69,215*s],[985,69,215*s],22,32);
         d(M,249,57,s*270,29,45);
         d(C,249,57,s*295,18,11);
       }
     }
+    part('back');
     if(up){
       pad(-404,-292,625,565,1.135);
       pad(-606,-660,241,509,.41);
@@ -152,6 +154,7 @@ window.smsInstrument=function(i){
     }
     pins=[up?[-419,-321,268]:[-602,-31,116],[50,446,166]];
     if(ortho){
+      part('traction');
       for(const s of S){
         const z=s*245;
         rail(M,[0,548,z*.57],[1305,548,z],36);
@@ -168,12 +171,12 @@ window.smsInstrument=function(i){
       pins[1]=[1210,-150,245];
     }
     for(const s of S){
-      for(const x of [-153,153])for(const y of [294,584])bolt(x,y,s*166,s,6);
+      part('column');for(const x of [-153,153])for(const y of [294,584])bolt(x,y,s*166,s,6);
       for(const x of [-195,192])bolt(x,108,172*s,s,10);
       for(const x of [-155,155])b('trim',x,466,167*s,3,251,2,1);
       if(up)continue;
       if(!ortho){
-        r(C,[900,57,230*s],[900,132,230*s],5);
+        part('foot');r(C,[900,57,230*s],[900,132,230*s],5);
         r(K,[900,114,230*s],[900,175,230*s],11,7);
         rail(C,[43,85,138*s],[687,84,138*s],17,24);
       }else{
@@ -183,7 +186,7 @@ window.smsInstrument=function(i){
         b(K,1115,-27,s*245,34,89,153,9);
       }
     }
-    p(K,[[-204,105,104],[-270,194,106],[-259,511,99],[-154,664,99]],5);
+    part('base');p(K,[[-204,105,104],[-270,194,106],[-259,511,99],[-154,664,99]],5);
     r(C,[-265,598,214],[-312,527,214],7);b(K,-314,518,214,55,22,28,7,-.33);
   }
   function vet(){
@@ -249,6 +252,7 @@ window.smsInstrument=function(i){
     }
     const targets=[];
     for(const s of mobile?[i===9?-1:1]:S){
+      part(s>0?'lampR':'lampL');
       const R=mobile?202:s===1?166:203,x=(mobile?498:497)*s,y=mobile?245:515;
       const arm=[s*245,mobile?33:202,-79],tip=[x,mobile?-14:48,0];
       rail(W,[0,43+s*27,0],arm,32,46);rail(P,arm,tip,33,43);
@@ -302,12 +306,12 @@ window.smsInstrument=function(i){
       for(const s of S)for(const z of S)r(K,[s*164,136,z*112],[s*164,152,z*112],12);
       r('bezel',[0,-64,0],[0,-99,0],136,129);
       r(M,[0,-101,0],[0,-111,0],120);
-      for(let k=0;k<8;k++){
+      part('bellows');for(let k=0;k<8;k++){
         const a=-109-k*22;
         r(K,[0,a,0],[0,a-11,0],82,99);r(G,[0,a-11,0],[0,a-23,0],99,82);
       }
       r(K,[0,-281,0],[0,-292,0],105);
-      r('tint',[0,-103,0],[0,-346,0],117,109);
+      part('glass');r('tint',[0,-103,0],[0,-346,0],117,109);
       r('amber',[0,-345,0],[0,-351,0],109,101);
       for(let k=0;k<7;k++){
         const y=-306+k*26,z=111+k*.86;
@@ -340,17 +344,17 @@ window.smsInstrument=function(i){
       r(G,[-243,-190,0],[-243,-112,0],28);
     }
     for(const s of S){
-      b(P,166*s,476,0,52,47,383,12);
+      part('base');b(P,166*s,476,0,52,47,383,12);
       for(const t of S)wheel(s*166,509,t*161,32);
-      const x=-29+s*27;
+      part('flow');const x=-29+s*27;
       r('clear',[x,-304,63],[x,-1,63],18);r('grey',[x,-290,63],[x,-1,63],9);
       for(let j=0;j<19;j++)b(G,x,-282+14*j,81,16,2,3);
       d(s===1?'blue':M,x,0,87,18,26);
     }
-    b(W,0,47,0,364,103,242,11);
+    part('tray');b(W,0,47,0,364,103,242,11);
     b(M,0,109,38,398,22,364,7);
     b(P,-32,-155,0,117,311,102,7);
-    r(P,[100,-2,0],[100,-298,0],63);
+    part('vapor');r(P,[100,-2,0],[100,-298,0],63);
     d(G,100,-207,61,54,36);d('amber',100,-207,84,24,23);
     for(const x of [-106,-26,89]){
       d(M,x,49,122,36,9);d(W,x,49,128,29,5);

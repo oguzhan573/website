@@ -627,6 +627,9 @@ window.smsMachine=function(id,code){
   const light=new T.DirectionalLight(0xdff5ff,.68);
   light.target.position.copy(contact);
   light.position.copy(contact).add(new T.Vector3(0,174,249));root.add(light,light.target);
+  const spray=new T.InstancedMesh(new T.SphereGeometry(1.65,6,4),new T.MeshBasicMaterial({color:0xabdcf4,transparent:true,opacity:.45,depthWrite:false}),72);
+  spray.frustumCulled=false;root.add(spray);
+  const droplet=new T.Group();
   let lastTick=-1;
   root.userData.machineAt=time=>{
     const end=root.userData.duration;
@@ -644,6 +647,27 @@ window.smsMachine=function(id,code){
     root.userData.inspectionPoint.copy(focus).multiplyScalar(scale).add(root.position);
     light.target.position.copy(contact);
     light.position.set(contact.x,contact.y+174,contact.z+249);
+    spray.visible=!!cutting&&loading<0;
+    if(spray.visible){
+      for(let j=0;j<72;j++){
+        const f=(j/72+time*5.5)%1,dir=j*2.4;
+        droplet.position.copy(contact);
+        if(f<.68){
+          const u=1-f/.68;
+          droplet.position.x+=u*(lathe?-88:112)+Math.sin(dir)*3;
+          droplet.position.y+=u*(168-42*u);
+          droplet.position.z+=u*82+Math.cos(dir)*3;
+          droplet.scale.set(1.5,2.6,1.5);
+        }else{
+          const v=(f-.68)/.32;
+          droplet.position.x+=Math.cos(dir)*v*64;
+          droplet.position.y+=v*(64-104*v);droplet.position.z+=Math.sin(dir)*v*69;
+          droplet.scale.setScalar(1.3-v*.7);
+        }
+        droplet.updateMatrix();spray.setMatrixAt(j,droplet.matrix);
+      }
+      spray.instanceMatrix.needsUpdate=true;
+    }
     const tick=Math.floor(time*89);
     for(let n=Math.max(lastTick+1,tick-count+1);cutting&&n<=tick;n++){
       const j=n%count;

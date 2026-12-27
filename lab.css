@@ -1,0 +1,105 @@
+/* Product demonstrations use the site's existing colour and type system. */
+.lab-slot{width:min(100%,780px);pointer-events:auto}
+.lab{position:relative;display:grid;gap:8px;justify-items:center;margin:13px auto 0;max-width:100%;font:600 13px/1.35 Manrope,Arial,sans-serif}
+.lab :is(.lab-modes,.lab-motion),.sync{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px}
+.lab [hidden],.print-note{display:none!important}
+.lab button,.sync button,.links button,.compare-head button,.work-button{
+ appearance:none;color:#d1e7f9;background:#071632cf;border:1px solid #92bee347;border-radius:22px;padding:9px 15px;min-height:40px;cursor:pointer;font:inherit;transition:background .2s,color .2s}
+.lab button:hover,.links button:hover,.work-button:hover{border-color:#84d4ff}
+.lab button[aria-pressed=true]{color:#03152e;background:#ade8ff;border-color:#ade8ff}
+.lab small:before{display:none!important}.lab small{letter-spacing:normal;text-transform:none;color:#b7cce2;font-size:11px;text-align:center}
+.lab label{display:flex;align-items:center;gap:14px}
+.lab input{accent-color:#a7eaff;width:126px;cursor:pointer;padding:0}
+#viewer .lab{margin:0}
+#viewer .lab-modes{background:#030d23bf;border-radius:24px;padding:4px}
+#viewer .lab button{font:inherit}
+.is-scan .stage:after{content:"";position:absolute;pointer-events:none;z-index:1;left:8%;width:84%;top:12%;height:12%;background:linear-gradient(transparent,#65e9ff22);border-bottom:1px solid #71e7feaa;mask-image:linear-gradient(90deg,transparent,#000 30% 70%,transparent)}
+@media(prefers-reduced-motion:no-preference){body:not(.paused) .is-scan .stage:after{animation:scan-line 3.1s ease-in-out infinite alternate}}
+@keyframes scan-line{to{top:73%}}
+.links button{padding:13px 21px;border-color:var(--line);background:none}
+#compare,.work-dialog{color:#eff8ff;background:#051127;border:1px solid #93d5fb4d;width:min(1040px,96vw);max-width:96vw;max-height:92dvh;border-radius:22px;padding:0 clamp(14px,3vw,38px) 26px;overscroll-behavior:contain;margin:auto;overflow:auto}
+#compare::backdrop,.work-dialog::backdrop{background:#01081ccd;backdrop-filter:blur(10px)}
+.compare-head,.work-head{position:sticky;top:0;background:#051127;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0}
+.compare-head button,.work-head button{font-size:24px;padding:3px;width:42px}
+.compare-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.compare-grid .stage{height:clamp(195px,31vw,380px);background:radial-gradient(ellipse,#0f335c,transparent 72%);touch-action:pan-y}
+.compare-grid select{width:100%}
+.sync{font-size:14px;gap:8px}
+.sync span{margin-inline-end:8px}
+.sync button{min-width:40px;font-size:18px;padding:5px}
+#compare table{width:100%;table-layout:fixed;text-align:start;font-size:14px;margin-top:16px;border-collapse:collapse}
+#compare :is(td,th){text-align:start;border-bottom:1px solid #729fc53b;padding:12px 10px;overflow-wrap:anywhere;hyphens:auto}
+#compare th{font-weight:600;color:#c9ddee}
+#compare .different td{background:#1835538c;color:#a7efff}
+@media(max-width:720px),(max-height:550px){
+ .lab,.sync{font-size:12px}.lab button{padding:7px 10px}.lab{gap:5px}
+ #viewer .viewer-bottom{gap:6px;padding-inline:7px}
+ #compare table{font-size:12px}#compare :is(td,th){padding:9px 4px}
+ .compare-grid select{font-size:13px;padding:10px 5px}
+ .compare-grid .stage{height:clamp(145px,46vw,260px)}
+ .links :is(a,button){padding:10px 14px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ #viewer .viewer-bottom{display:flex;justify-content:space-between;align-items:end}
+ #viewer .lab-slot{width:auto;flex:1}.lab small{font-size:10px}
+ #viewer .lab button{min-height:32px;padding:6px 9px}
+}
+@media print{
+ @page{margin:13mm}
+ body:has(.printing){background:white!important;color:#152c47!important}
+ body:has(.printing) :is(header,.film,#liste,footer,#sms-chat,.lab,.tools,.links,.stage svg,.stage .tag,article:not(.printing),.studio:before){display:none!important}
+ body:has(.printing) #results article.printing{background:white;padding:0;display:block;break-inside:avoid}
+ .printing .comparison{grid-template-columns:1fr 1fr}.printing .info{display:block}
+ .printing .comparison :is(.stage,.photograph){height:62mm;background:none}
+ .printing .comparison img{object-fit:contain}
+ .printing :is(dt,dd,h2,h3,small){color:#173054}
+ .printing h2{font-size:24px}.printing dl div{font-size:13px;padding:8px 0;border-bottom:1px solid #aac3d8}
+ .printing .print-note{display:block!important;font-size:11px;border-top:2px solid #1a5895;padding-top:14px}
+}
+
+#world{touch-action:pan-y;cursor:grab}#world:active{cursor:grabbing}
+.route-info img{vertical-align:middle;margin-inline-end:5px;border-radius:3px}.route-info{color:#b5eaff;min-height:1.5em;margin:7px 0;font:600 14px Manrope,sans-serif}
+.work-actions,.documents{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+.work-button{font-size:14px}
+.work-head button{margin-inline-start:auto}
+.work-dialog .work-content{padding-block:0 20px}
+.work-dialog h2{font-size:clamp(25px,4vw,56px);line-height:1.12}
+.work-dialog .action{margin-top:24px;white-space:normal;line-height:1.4}
+.work-dialog .disciplines{margin-top:20px}
+.work-dialog .disciplines h3{overflow-wrap:anywhere}
+.plant-film{isolation:isolate;position:relative;background:#081631;border-radius:14px;overflow:hidden;display:grid;align-items:center}
+.plant-film video{width:100%;object-fit:cover;height:clamp(320px,51vh,530px)}
+.plant-film>div{position:absolute;inset:0;display:grid;align-content:center;padding:6% 6% 56px;background:linear-gradient(90deg,#02122ee6,transparent);pointer-events:none}
+.plant-film h2{max-width:17ch;text-wrap:balance;color:white;text-shadow:0 2px 16px #061224}
+.plant-film small{color:#c7eaff}
+.documents{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr))}
+.documents a{padding:20px;border:1px solid #79d6ff40;background:linear-gradient(125deg,#76c6ff1c,#5484a506);border-radius:12px;color:#e4f7ff;transition:transform .25s,border-color .2s;overflow-wrap:anywhere}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.documents a:hover{transform:perspective(650px) rotateX(5deg) rotateY(-5deg);border-color:#93daff}}
+body:has(.work-dialog[open],#compare[open]){overflow:hidden}
+#surec>.work-button{margin:0 0 18px}
+#surec>.work-button[aria-pressed=true]{color:#92dfff}
+#machining .track.follow{height:460svh}
+.track.follow .road{position:sticky;top:12px;padding-block:10px}
+#drawingStep:has(canvas){display:flex;align-items:center}
+#drawingStep:has(canvas) svg{position:absolute;width:35%;inset-inline-start:0}
+#drawingStep canvas{width:100%;height:100%;transform:translateX(10%);pointer-events:none}
+[dir=rtl] #drawingStep canvas{transform:translateX(-10%)}
+#drawingStep:has(canvas){overflow:hidden}
+@media(max-width:760px),(max-height:590px){
+ .track.follow .road{display:block}
+ .track.follow #steps{display:none}
+ .track.follow #station{min-height:0;padding:14px}
+ .track.follow #drawingStep{height:clamp(70px,22svh,146px)}
+ .track.follow #stageText p{font-size:13px;line-height:1.45}
+ .work-dialog .disciplines{grid-template-columns:1fr 1fr}
+ .work-dialog .disciplines>div{padding:12px}
+ .work-dialog .disciplines h3{font-size:15px}
+ .work-dialog .disciplines p{font-size:12px}
+}
+@media(max-width:420px){
+ .studio .lab button{padding:7px 6px;min-height:40px}
+ .studio .lab :is(.lab-modes,.lab-motion){gap:4px}
+ .info .links{padding-inline-end:46px}
+}
+@media(max-height:490px) and (orientation:landscape){.track.follow #station{display:grid;grid-template-columns:28% 1fr;gap:12px}.track.follow .station-head{grid-column:1/-1}}
+@media print{.printing .comparison .studio{display:none!important}.printing .comparison{display:block}.printing .photograph{width:100%}}
