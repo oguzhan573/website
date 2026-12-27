@@ -60,7 +60,6 @@ body:has(dialog[open]) .partNames{display:none}
 /* Assembly notes and the two lower chapters */
 .partNames span{max-width:21vw;white-space:normal;text-align:center;line-height:1.25}
 .partNames span:last-child{margin:0}
-.board-note:not([hidden]){display:block;color:#93efc8;font-size:.93em}
 @media(max-width:710px){.ready .figure .inspect-badge{bottom:-21px}.product .product-wrap{row-gap:42px}}
 .figure .hint-parts{position:absolute;top:calc(100% + 43px);left:50%;transform:translate(-50%,5px);width:max-content;max-width:110%;padding:6px 12px;border:0;border-radius:9px;color:#e5f7ff;background:#071827dc;text-align:center;pointer-events:none;margin:0;opacity:0;transition:opacity .22s,transform .22s;font-size:clamp(11px,.95vw,15px)}
 .ready .figure:is(:hover,:focus-within) .hint-parts{opacity:1;transform:translate(-50%,0)}
@@ -156,7 +155,8 @@ body.away #grain:not([hidden])+.grain-shade{background:linear-gradient(90deg,#05
 .disciplines>div:before{content:"";position:absolute;top:-2px;left:0;height:3px;width:32px;background:#77deff;transition:width .45s}
 .disciplines>div:hover:before{width:100%}
 .industries{counter-reset:sector;margin:74px 0}
-.industries>div{margin-top:18px}
+.industries>div{margin-top:18px;grid-template-columns:repeat(5,minmax(0,1fr))}
+.industries span{overflow-wrap:anywhere;hyphens:auto}
 .industries span:before{counter-increment:sector;content:"0" counter(sector);margin-bottom:16px}
 #teknik-servis .repair{position:relative;border:0;border-radius:16px;isolation:isolate}
 #teknik-servis .repair img{height:clamp(280px,44vh,515px);transition:transform .85s;filter:contrast(1.08)}
@@ -182,12 +182,7 @@ body.away #grain:not([hidden])+.grain-shade{background:linear-gradient(90deg,#05
 #bize-yazin .spread{width:100%;align-items:start;gap:32px 6%}
 .film.full-catalog{grid-template-columns:100%;min-height:61svh}
 .film.full-catalog h1{max-width:18ch}
-.split-toggle{display:none}
 @media(max-width:600px),(max-height:550px){
- .ready.phone-controls .split-toggle{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;border-radius:28px;border:1px solid #89dbfa9c;padding:8px 17px;background:#071d3ddd;color:#c2f2ff;font-size:14px;font-weight:600;margin:0 0 15px}
- .ready.phone-controls .split-toggle:before{content:"↔";font-size:21px;line-height:1}
- .ready.phone-controls .split-toggle[aria-pressed=true]{background:#a6eaff;color:#031a2c}
- .ready.phone-controls .split-toggle[aria-pressed=true]:before{content:"→←";font-size:14px}
 }
 @media(min-width:711px) and (min-height:551px), (min-width:961px), (min-width:711px) and (pointer:fine){
  .docked #navigation>:nth-child(7){--dy:158px;--r:61px;--line:132px;--a:-69deg;--delay:.18s}
@@ -247,7 +242,6 @@ html[dir=rtl] .tagline{display:block}
  .partNames span{overflow-wrap:anywhere}
  #viewer .viewer-bottom{padding-bottom:max(12px,env(safe-area-inset-bottom))}
  #viewer .viewer-top{padding-top:max(12px,env(safe-area-inset-top))}
- .product-copy .split-toggle{touch-action:manipulation}
  .product .product-copy .action{white-space:normal}
  .mast #navigation .dropdown{height:auto}
  .mast #navigation .cnc-menu>a{min-width:0;overflow-wrap:anywhere}
@@ -268,7 +262,6 @@ html[dir=rtl] .tagline{display:block}
  .phone-controls .product-copy .action{margin-top:12px}
  .phone-controls .figure{height:clamp(148px,31svh,345px)}
  .phone-controls .product .product-wrap{row-gap:34px}
- .phone-controls .product-copy .split-toggle{margin-bottom:10px}
  .intro .tagline{font-size:clamp(11px,3.35vw,15px)}
 }
 @media(max-width:710px) and (max-height:680px) and (orientation:portrait){
@@ -289,8 +282,7 @@ html[dir=rtl] .tagline{display:block}
  .product-copy .eyebrow,#cnc .eyebrow,.figure .hint-parts{display:none}
  .product.chapter .product-copy h2,#cnc.chapter h2{font-size:clamp(22px,3.5vw,32px);margin-bottom:6px;line-height:1.08}
  .product.chapter .product-copy p,#cnc .story p{font-size:clamp(12px,1.7vw,15px);line-height:1.4;margin:0 0 8px}
- .ready.phone-controls .product-copy .split-toggle,.product .product-copy .action,#cnc .action{min-height:38px;font-size:13px;padding:7px 13px;margin:0;gap:8px;white-space:normal}
- .ready.phone-controls .product-copy .split-toggle{margin-bottom:8px}
+ .product .product-copy .action,#cnc .action{min-height:38px;font-size:13px;padding:7px 13px;margin:0;gap:8px;white-space:normal}
  .partNames span,.partNames span:last-child{max-width:18vw;font-size:10px;white-space:normal}
  #mill{height:52svh}
  .controls .progress{font-size:10px;gap:6px}

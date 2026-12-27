@@ -2,9 +2,9 @@
 window.smsParts={
   0:[
     ['pole',[-999,1240,222],'Paslanmaz çelik çubuk|Stainless steel rod|Стальная стойка'],
-    ['pad',[-650,776,93],'Dikişsiz poliüretan minder|Seamless polyurethane pad|Бесшовный ПУ матрас'],
+    ['padBack',[-650,776,93],'Dikişsiz poliüretan minder|Seamless polyurethane pad|Бесшовный ПУ матрас'],
     ['remote',[-445,639,366],'Kontrol kumandası|Hand control|Пульт управления'],
-    ['rails',[571,707,275],'Paslanmaz çelik yan ray|Stainless steel side rail|Стальная рейка']
+    ['railsRight',[571,707,275],'Paslanmaz çelik yan ray|Stainless steel side rail|Стальная рейка']
   ],
   5:[
     ['flow',[-8,206,53],'Akış ölçer|Flowmeter|Расходомер'],
@@ -39,7 +39,6 @@ window.smsParts={
 };
 (()=>{
  const T=window.THREE;
- if(!T)return;
 // Two fixed points on each smaller accessory, in the same coordinate system.
 const lock='Sıkma düğmesi|Locking knob|Фиксатор',join='Bağlantı ucu|Connector|Штуцер',bag='Balon gövdesi|Bag body|Мешок';
 const accessories={
@@ -68,11 +67,12 @@ const accessories={
 for(const [id,r] of [[18,52],[35,68]])accessories[id]=[[-r,r*.47,0],'Baş minderi|Head cushion|Подушка',[r*.58,r*.35,0],'İç halka|Inner ring|Внутренний ободок'];
 for(const [id,w] of [[32,107],[34,194]])accessories[id]=[[0,80,8],'Kemer|Strap|Ремень',[w-21,-44,25],'Toka|Buckle|Пряжка'];
 for(const [id,[p,a,q,b]] of Object.entries(accessories))smsParts[id]=[['',p,a],['',q,b]];
+ if(!T)return;
  const V=(...p)=>new T.Vector3(...p);
  // Offsets in the front view, not random offsets per triangle or per material.
  const layout={
-   0:{base:[-.13,-.42],column:[0,-.1],frame:[0,.04],deck:[0,.21],pad:[0,.64],rails:[.24,-.11,.25],near:[.49,.19,.28],far:[-.38,.31,-.28],pole:[-.35,.23],remote:[-.73,-.29,.24],pcb:[1.05,-.63]},
-   5:{base:[0,-.32],frame:[0,.01],drawers:[.62,-.25],tray:[.46,.01,.25],screen:[.23,.39],flow:[-.7,.32],vapor:[.93,.2],absorber:[-.52,-.13],pcb:[-1.06,-.02]},
+   0:{padHeadBack:[-.24,.71],deckHeadBack:[-.23,.18],padRight:[.15,.55,.18],padLeft:[.15,.73,-.18],hingeBack:[0,.04],standBack:[-.16,.44,-.21],leadBack:[-.73,-.29,.24],base:[-.13,-.42],column:[0,-.1],frame:[0,.04],carriage:[0,.04],deck:[0,.21],pad:[0,.64],rails:[.24,-.11,.25],near:[.49,.19,.28],far:[-.38,.31,-.28],pole:[-.35,.23],remote:[-.73,-.29,.24],pcb:[.43,-1.2]},
+   5:{base:[0,-.32],frame:[0,.01],drawers:[.62,-.25],tray:[.46,.01,.25],screen:[.23,.39],monitorBellows:[.23,.39],flow:[-.7,.32],vapor:[.93,.2],absorber:[-.52,-.13],pcb:[-1.06,-.02]},
    8:{base:[.33,.36],arm:[-.19,.25],joint:[-.32,.07],head:[.06,.07],led:[.36,-.52],handle:[-.39,-.59,.19],pcb:[-.94,-.68]},
    13:{base:[0,-.35],column:[.03,-.08],seat:[0,.39],foot:[-.51,.35],back:[.33,.3],deck:[-.18,.13],rails:[-.56,-.03,.21],pcb:[.93,-.48]},
    15:{top:[0,.51],deck:[0,.21],frame:[0,-.24],wheels:[0,-.52],scissors:[0,0],piston:[.29,.04],pedal:[.52,-.03]},
@@ -118,27 +118,42 @@ for(const [id,[p,a,q,b]] of Object.entries(accessories))smsParts[id]=[['',p,a],[
  }
  window.smsConfigure=(root,index,c,scale)=>{
    const data=root.userData, specs=smsParts[index];
-   if(!specs)return;
-   data.points=specs.map(([,p])=>V(...p).sub(c).multiplyScalar(scale));
-   if(!layout[index])return;
+   if(specs)data.points=specs.map(([,p])=>V(...p).sub(c).multiplyScalar(scale));
+   // Board centre in the unscaled model.
+   const mount={
+     0:[-358,59,0],
+     1:[-245,-706,0],
+     2:[-245,-706,0],
+     3:[-245,-706,0],
+     5:[175,400,26],
+     7:[-62,-39,81],
+     13:[-256,-671,0]
+   }[index];
+   if(!layout[index]&&!mount)return;
    const q=new T.Quaternion().setFromAxisAngle(V(0,1,0),-data.heading);
-   const shifts=layout[index],byPart=new Map();
-   for(const mesh of root.children){
-     const name=String(mesh.userData.piece).replace(/(Back|Left|Right)$/,'');
-     byPart.set(name,mesh);
-     mesh.userData.shift=V(...(shifts[name]||[0,0])).applyQuaternion(q);
+   const shifts=layout[index]||{},byPart=new Map();
+   if(layout[index])for(const mesh of root.children){
+     const exact=String(mesh.userData.piece),name=exact.replace(/(HeadBack|Back|Left|Right)$/,'');
+     byPart.set(exact,mesh);
+     mesh.userData.shift=V(...(shifts[exact]||shifts[name]||[0,0])).applyQuaternion(q);
    }
-   data.targets=specs.map(([name])=>byPart.get(name));
-   if(shifts.pcb){
+   if(layout[index])data.targets=specs.map(([name])=>byPart.get(name));
+   if(shifts.pcb||mount){
      const board=electronics();
      board.visible=false;root.add(board);
      board.rotation.set(-.13,-data.heading+.14,-.07,'YXZ');
-     const dest=V(...shifts.pcb,.35).applyQuaternion(q);
+     const facing=board.quaternion.clone(),origin=V();
+     if(mount){
+       const [x,y,z]=mount;
+       origin.set(x,y,z).sub(c).multiplyScalar(scale);
+     }
+     const dest=V(...(shifts.pcb||[.94,-.36]),.35).applyQuaternion(q);
      data.board=board;
      data.moveBoard=a=>{
        const f=Math.max(0,Math.min(1,(a-.12)/.77));
        board.visible=f>0;
-       board.position.copy(dest).multiplyScalar(f);
+       board.quaternion.copy(facing);
+       board.position.copy(origin).lerp(dest,f);
        board.scale.setScalar(f*(index===22?1.17:1));
      };
    }
@@ -183,9 +198,10 @@ window.smsFinishModel=function(root,index,heading,elevation,pins){
    for(let j=0;j<a.count;j++)oriented.expandByPoint(p.fromBufferAttribute(a,j).applyQuaternion(q));
  }
  const bounds=oriented.getSize(p);
- root.userData={floor:-size.y/2-.002,index,heading,elevation,points,w:bounds.x*1.07,h:bounds.y*1.05,diameter:2*Math.sqrt(radius2),yaw:.22,pitch:.115};
+ root.userData={center:c,scale,floor:-size.y/2-.002,index,heading,elevation,points,w:bounds.x*1.07,h:bounds.y*1.05,diameter:2*Math.sqrt(radius2),yaw:.22,pitch:.115};
  smsConfigure(root,index,c,scale);
  window.smsRig?.(root,index,c,scale);
+ if(root.userData.rig)window.smsBindParts(root,index,c,scale);
  return root;
 };
 window.smsReleaseModel=function(root){
@@ -206,30 +222,7 @@ window.smsStudio=function(renderer){
  const camera=new T.PerspectiveCamera(20,1,.04,80),scene=new T.Scene();
  function prepare(){
  prepared=true;
- const room=new T.Scene();
-room.background=new T.Color(.16,.16,.16);
-function panel(pos,w,h,c){
- const material=new T.MeshBasicMaterial({color:new T.Color(...c),side:T.DoubleSide});
- const m=new T.Mesh(new T.PlaneGeometry(w,h),material);
- m.position.set(...pos);m.lookAt(0,0,0);room.add(m);
-}
-// Large ceiling diffuser, two vertical strips, flags, and neutral floor.
-panel([0,-6,0],20,19,[.32,.31,.3]);
-panel([0,6,-1],10,8,[2.2,2.25,2.3]);
-panel([-5,3,3],3.8,6.1,[5.2,5.15,5.1]);
-panel([-6,.6,-3],1.5,8,[2.4,2.6,2.7]);
-panel([6,2,1.7],3,6,[2.95,3.1,3.35]);
-panel([3,1,-6],4,6.5,[3.5,3.45,3.4]);
-panel([0,.5,6],4,3.8,[.04,.04,.04]);
-panel([1.8,.8,5.5],.44,4,[3.4,3.33,3.3]);
-panel([-2,.1,-4],1.9,4,[.016,.016,.016]);
-panel([0,2.7,5],8,1,[1.15,1.2,1.3]);
-const gen=new T.PMREMGenerator(renderer),env=gen.fromScene(room,.025,.1,40,{size:256});
-scene.environment=env.texture;scene.environmentIntensity=.61;
-gen.dispose();room.traverse(m=>{if(m.isMesh){m.geometry.dispose();m.material.dispose()}});
- const rim=new T.DirectionalLight(0xe6f1ff,1.3);
- rim.position.set(3.8,3,-4);scene.add(rim);
- renderer.shadowMap.type=T.PCFShadowMap;
+ smsEnvironment(renderer,scene);
  }
  function light(){
  const key=new T.DirectionalLight(0xfff8f0,1.85);
@@ -260,7 +253,7 @@ key.shadow.normalBias=.0012;key.shadow.bias=-.00013;key.shadow.radius=11;key.sha
    if(meta.inspectionMix)camera.position.addScaledVector(meta.inspectionPoint,meta.inspectionMix);
    camera.zoom=2*distance*Math.tan(Math.PI/18)*pixels/H;
    camera.setViewOffset(W,H,-x,y,W,H);
-   if(meta.floor!==undefined&&meta.index<16&&!(meta.index>=8&&meta.index<=12)&&pitch>.045&&!amount&&meta.demo?.mode!=='xray'){
+   if(meta.floor!==undefined&&meta.index<16&&!(meta.index>=8&&meta.index<=12)&&pitch>.045&&!amount){
      floor.position.y=meta.floor;
      floor.material.opacity=.29*Math.min(1,(pitch-.045)*8);
      scene.add(floor);
@@ -273,3 +266,32 @@ key.shadow.normalBias=.0012;key.shadow.bias=-.00013;key.shadow.radius=11;key.sha
    return camera;
  };
 };
+
+window.smsEnvironment=function(renderer,scene){
+ const T=THREE;
+ const room=new T.Scene();
+room.background=new T.Color(.16,.16,.16);
+function panel(pos,w,h,c){
+ const material=new T.MeshBasicMaterial({color:new T.Color(...c),side:T.DoubleSide});
+ const m=new T.Mesh(new T.PlaneGeometry(w,h),material);
+ m.position.set(...pos);m.lookAt(0,0,0);room.add(m);
+}
+// Large ceiling diffuser, two vertical strips, flags, and neutral floor.
+panel([0,-6,0],20,19,[.32,.31,.3]);
+panel([0,6,-1],10,8,[2.2,2.25,2.3]);
+panel([-5,3,3],3.8,6.1,[5.2,5.15,5.1]);
+panel([-6,.6,-3],1.5,8,[2.4,2.6,2.7]);
+panel([6,2,1.7],3,6,[2.95,3.1,3.35]);
+panel([3,1,-6],4,6.5,[3.5,3.45,3.4]);
+panel([0,.5,6],4,3.8,[.04,.04,.04]);
+panel([1.8,.8,5.5],.44,4,[3.4,3.33,3.3]);
+panel([-2,.1,-4],1.9,4,[.016,.016,.016]);
+panel([0,2.7,5],8,1,[1.15,1.2,1.3]);
+const gen=new T.PMREMGenerator(renderer),env=gen.fromScene(room,.025,.1,40,{size:256});
+scene.environment=env.texture;scene.environmentIntensity=.61;
+gen.dispose();room.traverse(m=>{if(m.isMesh){m.geometry.dispose();m.material.dispose()}});
+ const rim=new T.DirectionalLight(0xe6f1ff,1.3);
+ rim.position.set(3.8,3,-4);scene.add(rim);
+ renderer.shadowMap.type=T.PCFShadowMap;
+ return env;
+ };

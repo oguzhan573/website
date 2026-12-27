@@ -68,7 +68,19 @@ window.smsAssembly = function(kind){
     block('zinc',1106,159,89,229,77,11,4);
     rect(skin('white'),996,123,1216,195,96);
     disc('teal',1199,183,102,10,14);
-    rect(skin('amber'),830,111,898,214,87);
+    // The bellows compress inside a fixed, graduated chamber beside the display.
+    block('bezel',864,162,89,76,110,6,3);
+    block('amber',864,162,93,67,102,3,2);
+    rod('tint',[864,206,118],[864,115,118],23);
+    for(const y of [115,207])rod('chrome',[864,y-2,118],[864,y+2,118],24);
+    for(let k=0;k<10;k++)block('pearl',877,120+k*9,138,k%3?5:10,1.2,1);
+    part('monitorBellows');
+    for(let k=0;k<9;k++){
+      const y=205-k*9;
+      rod('rubber',[864,y,118],[864,y-4.5,118],14,19);
+      rod('graphite',[864,y-4.5,118],[864,y-9,118],19,14);
+    }
+    rod('zinc',[864,124,118],[864,119,118],19);
     part('frame');block('pearl',1003,358,-142,438,206,47,5);
     rect(enamel,893,262,1213,453,-116);
     part('flow');// Three scaled flow tubes, adjustment knobs and the vaporiser assembly.

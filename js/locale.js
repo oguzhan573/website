@@ -354,6 +354,7 @@ Genel görünüm|全景|العرض الكامل|Vue d’ensemble|Gesamtansicht|V
 İşlenen parça alınıyor|取出工件|إخراج القطعة|Retrait de la pièce usinée|Werkstück wird entnommen|Retirada de la pieza mecanizada
 Yeni parça bağlanıyor|装入毛坯|تثبيت قطعة جديدة|Serrage de la nouvelle pièce|Neues Werkstück wird eingespannt|Sujeción de la nueva pieza
 Kaynaklar|来源|المصادر|Sources|Quellen|Fuentes
+Otomotiv|汽车工业|صناعة السيارات|Automobile|Automobilindustrie|Automoción
 Çalıştığımız alanlar|服务领域|مجالات عملنا|Secteurs d’activité|Branchen|Sectores
 Savunma|国防|الدفاع|Défense|Verteidigung|Defensa
 Havacılık|航空|الطيران|Aéronautique|Luftfahrt|Aeronáutica
@@ -404,7 +405,9 @@ Paketleme ve teslimat|包装与交付|التعبئة والتسليم|Emballage 
 Yatay torna|卧式车床|مخرطة أفقية|Tour horizontal|Horizontaldrehmaschine|Torno horizontal
 Y eksenli torna|Y 轴车床|مخرطة بمحور Y|Tour à axe Y|Drehmaschine mit Y-Achse|Torno con eje Y
 Dik işleme merkezi|立式加工中心|مركز تشغيل رأسي|Centre d’usinage vertical|Vertikalbearbeitungszentrum|Centro de mecanizado vertical
-5 eksenli işleme merkezi|五轴加工中心|مركز تشغيل بخمسة محاور|Centre d’usinage 5 axes|5-Achs-Bearbeitungszentrum|Centro de mecanizado de 5 ejes
+4 eksenli işleme merkezi|四轴加工中心|مركز تشغيل بأربعة محاور|Centre d’usinage 4 axes|4-Achs-Bearbeitungszentrum|Centro de mecanizado de 4 ejes
+Doğrusal eksenler|直线轴|المحاور الخطية|Axes linéaires|Linearachsen|Ejes lineales
+Döner tabla|回转工作台|طاولة دوارة|Plateau rotatif|Rundtisch|Mesa giratoria
 CNC Torna|数控车床|مخرطة CNC|Tour CNC|CNC-Drehmaschine|Torno CNC
 CNC Freze|数控铣床|فريزة CNC|Fraiseuse CNC|CNC-Fräsmaschine|Fresadora CNC
 Eksenler|轴|المحاور|Axes|Achsen|Ejes

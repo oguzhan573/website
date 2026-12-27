@@ -24,10 +24,19 @@ Bu klasör Türkçe, İngilizce, Rusça, Çince, Arapça, Fransızca, Almanca ve
 - Katalog veya sayfa şablonu değişince proje kökünde `node build-products.cjs` ile 60 ürün sayfasını ve site haritasını güncelleyin. Varsayılan alan adı `https://www.smsmedikal.com.tr` olarak tanımlıdır. Başka bir alan adına kurulumda `SITE_ORIGIN` ortam değişkenini ayarlayın.
 - İki ürünün görünümü Karşılaştır penceresinde birlikte döner. Mavi satırlar farklı veya yalnızca bir ürün için mevcut bilgileri gösterir. Çizgi, veri bulunmadığını belirtir.
 - Teknik föy düğmesi, seçili dildeki ürün adını, fotoğrafını ve katalog bilgilerini tarayıcının yazdırma ekranına taşır. PDF olarak kaydetme tarayıcı üzerinden yapılır. Özgün broşür bağlantıları ayrıca korunur.
-- Çalıştır ve X-Ray modları ürün işlevlerini temsili olarak açıklar. Parçaların yerleri, iç mekanizmalar, gösterge grafikleri ve hareket mesafeleri üretim, klinik kullanım veya servis talimatı niteliği taşımaz.
+- Çalıştır modu ürün işlevlerini temsili olarak gösterir. Parçaların yerleri, iç mekanizmalar, gösterge grafikleri ve hareket mesafeleri üretim, klinik kullanım veya servis talimatı niteliği taşımaz.
 - İhracat haritasındaki bayraklar [flag-icons](https://github.com/lipis/flag-icons) projesinden gelir. [Lisans](assets/flags/LICENSE.txt) simgelerle birlikte saklanır.
-- Üretim sekmesinde mevcut CNC çekimi temsili olarak kullanılır. Onaylı çekimler ve belgeler sağlandığında `js/work.js` içindeki `footage` ve `certificates` listesi güncellenebilir. Her belgenin adı ve dosya yolu `{name, file}` biçimindedir.
+- Üretim sekmesinde mevcut CNC çekimi temsili olarak kullanılır. Tesise ait görüntüler geldiğinde `js/work.js` içindeki `footage` yolu güncellenebilir.
 - Test için `node tests/locale.cjs`, `node tests/rig.cjs` ve `node tests/pages.cjs` komutlarını çalıştırabilirsiniz.
+
+## Sanal ameliyathane
+
+Ana sayfada Ameliyat Masaları bölümündeki **Sanal ameliyathane** bağlantısını kullanın. Dört masanın ürün sayfasında aynı sahneye kumanda veya konfigüratör sekmesinden de girilebilir.
+
+- Modeli sürükleyerek döndürün, tekerlekle veya iki parmakla yakınlaştırın. Kamera alanına odaklanınca yön tuşları bakış açısını değiştirir ve W/A/S/D sahnede ilerletir. Genel görünüm, masa, anestezi cihazı ve lamba için hazır kamera açıları vardır.
+- Kumandada dokunarak veya basılı tutarak masa hareketlerini birleştirin. Sıfırla düğmesi o sekmenin ayarlarını geri alır. Aksesuarlar ve hareketler açık pencere boyunca korunur. Aynı alanı kullanan el tutacakları ve kol destekleri birbirinin yerini alır.
+- Oda ve aksesuar yerleşimleri tanıtım amaçlıdır. Gerçek cihaz kontrolü, klinik kullanım talimatı veya doğrulanmış aksesuar uyumluluk listesi değildir.
+- `js/room.js` oda geometrisini, `js/theatre.js` kamerayı ve kumandayı yönetir. Aksesuarların bağlantıları `js/precision.js`, hareketler `js/rig.js` içindedir. Testler için `node tests/pages.cjs`, `node tests/locale.cjs` ve `node tests/rig.cjs` çalıştırın.
 
 ## Açılış ve 360° inceleme
 
@@ -43,9 +52,11 @@ Bu klasör Türkçe, İngilizce, Rusça, Çince, Arapça, Fransızca, Almanca ve
 
 - `js/catalog.js` içinde Türkçe, İngilizce ve Rusça temel metinler, ürün adları ve broşür eşleştirmeleri bulunur. Diğer beş dilin karşılıkları ve ortak içerikler `js/locale.js` dosyasındadır. Dil seçimi ana sayfada, katalogda, CNC ve kaynaklar sayfalarında saklanır. Çevirileri denetlemek için `node tests/locale.cjs` komutunu çalıştırın. Kayıt sırasını değiştirirken aynı numaralı görsel ve broşürü de kontrol edin.
 - Ürün fotoğrafları `assets/products/`, üreticinin sunduğu 16 broşür `assets/docs/` altındadır. Broşürler özgün dillerinde tutuldu. [EH-5F teknik broşürünün](https://smsmedikal.com.tr/pdf/EH-5F_Ameliyat_masasi.pdf) yerel kopyası da eklendi.
+- Teknik bilgi satırları ve sekiz dildeki terimler `js/specs.js` dosyasındadır. Kaynak eşleştirmesinde 13 PDF ve 3 PNG kullanılır. Üç broşür sadece görsel içerir. Ayrı broşürü olmayan 44 aksesuar için SMSMED katalog adları ve fotoğrafta görünen parçalar esas alınır. 300 LED broşüründe LED ömrü tanıtım metninde 50.000, teknik tabloda 60.000 saat olarak verildiği için iki değer ayrı gösterilir. Değişikliklerden sonra `node build-products.cjs` ile statik verileri güncelleyin.
 - Katalogdaki 60 ürüne ait 3B modeller, SMSMED'in ürün fotoğrafları ve broşürlerine göre çizildi. Görünmeyen yüzler ve derinlikler tahminidir. Teknik ölçüler için üreticinin belgelerini kullanın. WebGL 2 desteği olmayan tarayıcılarda statik logo ve ürün fotoğrafları gösterilir.
+- `js/parts.js` parça gruplarının adlarını ve okların model üzerindeki bağlantı noktalarını içerir. Normal görünümde ürün tipine göre iki ila dört önemli parça işaretlenir. Ayrılmış görünümde etiket ve ok gösterilmez. Hareket ve bağlantı kontrolleri için `node tests/rig.cjs` çalıştırın.
 - Ürün geometrileri `js/precision.js`, `js/models.js`, `js/instruments.js` ve `js/accessories.js` dosyalarındadır. Ortak parçalar `js/model-kit.js`, malzemeler `js/precision.js`, kamera ve stüdyo ışığı `js/studio.js` içindedir. `assets/surfaces.js` ve `assets/markings.js` ürün fotoğraflarından alınan baskıları çevrimdışı kullanmak için saklar.
-- **Ürünleri incele** ekranı ürün fotoğrafını ve modelini birlikte gösterir. Modeli tıklayarak döndürün, sürükleyerek elle kontrol edin. Okları detay düğmesinden kapatabilirsiniz. Modeller tanıtım amaçlıdır. Üretim veya bakım ölçüleri için kullanmayın.
+- **Ürünleri incele** ekranı ürün fotoğrafını ve modelini birlikte gösterir. Modeli tıklayarak döndürün, sürükleyerek elle kontrol edin. Modeller tanıtım amaçlıdır. Üretim veya bakım ölçüleri için kullanmayın.
 
 | Ürün grubu | Model için kullanılan ürün |
 | --- | --- |
@@ -75,7 +86,7 @@ Konum haritası ve yol tarifi internet bağlantısı gerektirir. Tasarım araşt
 
 ## Parça görünümü ve CNC
 
-Ana sayfadaki altı üründe fareyi modelin üzerine götürün. Parçalar kendiliğinden ayrılır ve imleç dışarı çıktığında yeniden birleşir. Fare tekerleği sayfayı kaydırır. Dokunmatik telefonlarda **Parçalara ayır** ve **Birleştir** aynı düğmededir. Yeşil elektronik kartlar örnek çizimlerdir. Modeller servis ve söküm talimatı olarak kullanılmamalıdır. Katalogdaki 3D modellerin parça açıklamaları oklarla gösterilir.
+Ana sayfadaki altı üründe fareyi modelin üzerine götürün. Parçalar kendiliğinden ayrılır ve imleç dışarı çıktığında yeniden birleşir. Fare tekerleği sayfayı kaydırır. Ana sayfadaki 360° penceresinde model bütün halde kalır. **Parçalarına ayır** ve desteklenen modellerdeki **Çalıştır** düğmeleri yalnızca ürün inceleme sayfalarındadır. Yeşil elektronik kartlar örnek çizimlerdir. Modeller servis ve söküm talimatı olarak kullanılmamalıdır. Katalogdaki 3D modellerin parça açıklamaları oklarla gösterilir.
 
 `#cnc` bölümünde döner kesicinin dairesel kanaldaki hareketi gösterilir. Ürünler ve CNC animasyonu aynı Three.js sahne altyapısını kullanır. Tezgâhlar ekranda kaldığı sürece kesim, takım değişimi ve yeni parça bağlama işlemlerini tekrarlar.
 
@@ -96,11 +107,11 @@ Temsili modeller için Haas UK ürün fotoğrafları ve yerleşim çizimleri ref
 | [ST-10](https://www.haas.co.uk/lathes/st-10/) | [ST-10/15 çizimi](https://haascnc.com/content/dam/haascnc/pdp_feed/mld/st-10_st-15_mld_12_2024.pdf) |
 | [ST-30Y](https://www.haas.co.uk/lathes/st-30y/) | [ST-30/30Y çizimi](https://pub-aem.haascnc.com/content/dam/haascnc/pdp_feed/mld/st-30y_35y_10-2022.pdf) |
 | [VF-2](https://www.haas.co.uk/machines/vf-2/) | [VF-2 çizimi](https://legacy-aem.haascnc.com/content/dam/haascnc/pdp_feed/mld/vf-2_mld__1_2023.pdf) |
-| [UMC-750](https://www.haas.co.uk/machines/umc-750/) | [UMC-750 çizimi](https://legacy-aem.haascnc.com/content/dam/haascnc/pdp_feed/mld/umc-750_mld__11_2022.pdf) |
+| 4 eksenli CNC freze | Sabit tabla, X/Y/Z ve döner C ekseni. Marka, model ve kapasite verileri doğrulanana kadar örnek geometri kullanılır. |
 
 Süreç başlıkları için Skydef Mühendislik’in [prototip](https://www.skydef.com.tr/hizmetlerimiz/prototip-calismalari/), [hassas imalat](https://www.skydef.com.tr/hizmetlerimiz/hassas-talasli-imalat/), [kalıp](https://www.skydef.com.tr/hizmetlerimiz/kalip-uretimi/), [fikstür](https://www.skydef.com.tr/hizmetlerimiz/motor-montaj-fiksturleri/) ve [ölçüm](https://www.skydef.com.tr/hizmetlerimiz/3d-olcum-hizmeti/) sayfaları incelendi.
 
-[Malzemeler](cnc.html#malzemeler) bölümünde seçilen metalin kullanım bilgileri gösterilir. [Üretim süreci](cnc.html#surec) talep aşamasından teslimata kadar sekiz adımda oynatılır. Hareket azaltma tercihi açıkken adımlar elle seçilebilir.
+[Üretim süreci](cnc.html#surec) talep aşamasından teslimata kadar sekiz adımda oynatılır. Hareket azaltma tercihi açıkken adımlar elle seçilebilir.
 
 ### Ürün gruplarının arka plan videoları
 

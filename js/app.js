@@ -23,10 +23,9 @@
           <div class="figure">
             <img src="assets/products/${group.photo}.webp" alt="" loading="lazy">
             <button aria-describedby="tip-${i}" data-inspect="${i}" data-catalog="${i}"><span class="inspect-badge"><svg class="icon" viewBox="0 0 24 24"><path d="M9 17c-5-.6-8-2.7-8-5s5-5 11-5 11 2.2 11 5-3.4 4.3-7 5m2-3-3 3 3 3"/></svg><span data-i="inspect"></span></span></button>
-            <div class="hint-parts" id="tip-${i}"><span data-i="hoverParts"></span><span class="board-note" hidden data-i="boardNote"></span></div>
+            <div class="hint-parts" id="tip-${i}"><span data-i="hoverParts"></span></div>
           </div>
           <div class="product-copy">
-            <button class="split-toggle" type="button" aria-pressed="false" data-i="split"></button>
             <div class="eyebrow small"><span data-i="products"></span> / ${pad(i+1)}</div>
             <h2></h2>
             <p></p>
@@ -41,7 +40,6 @@
   copy.line=['Üretim Hattımız','Our production line','Производственная линия'];
   copy.cncInspect=['CNC çözümlerini incele','Explore CNC solutions','Подробнее о ЧПУ'];
   Object.assign(copy,smsLocale.content);
-  copy.boardNote=['Yeşil kontrol kartı temsilidir.','The green control board is illustrative.','Зелёная плата показана условно.'];
   copy.boards=['Elektronik kart onarımı ve yazılım desteği','Circuit board repair and software support','Ремонт плат и поддержка ПО'];
   copy.messageIntro=['Ürünlerimizle ilgili sorunuzu veya CNC projenizin ayrıntılarını paylaşın.','Tell us about your CNC project or ask a question about our products.','Расскажите о вашем проекте ЧПУ или задайте вопрос о продукции.'];
   copy.route=['Yol tarifi al','Get directions','Проложить маршрут'];

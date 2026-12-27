@@ -78,6 +78,9 @@
     cache.delete(i);cache.set(i,obj);
     return obj;
   }
+  const layoutObserver=new ResizeObserver(entries=>{
+    if(entries.some(({target})=>active.has(target)))refresh();
+  });
   const observer=new IntersectionObserver(changes=>{
     for(const entry of changes){
       const el=entry.target;
@@ -103,17 +106,17 @@
     if(shared){
       v.shared=shared;
       for(const k of Object.keys(shared))Object.defineProperty(v,k,{get:()=>shared[k],set:x=>{shared[k]=x}});
-    }else if(!hero)v.demo=smsControls(el.parentElement,i,refresh);
-    if(v.tags.length===4)el.classList.add('annotated');
-    views.set(el,v);observer.observe(el);
+    }else if(!hero){v.demo=smsControls(el.parentElement,i,refresh)}
+    if(v.tags.length>=3)el.classList.add('annotated');
+    views.set(el,v);observer.observe(el);layoutObserver.observe(el);
     el.tabIndex=0;
     el.setAttribute('aria-label',t(item.name)+' · '+t(['Sürükleyerek döndür','Drag to rotate','Проведите для вращения']));
     let start,moved=false;
     const play=()=>{v.spin=!v.spin;v.hold=!v.spin;if(paused&&v.spin){paused=false;playback()}if(!hero)updateButton();refresh()};
     el.onpointerup=e=>{if(!start||moved||!el.hasPointerCapture(e.pointerId))return;
-      if(i===0&&v.remote&&v.demo){
+      if(i===0&&v.remote&&v.demo?.mode==='normal'){
         const rect=el.getBoundingClientRect();
-        if(Math.hypot(e.clientX-rect.left-v.remote.x,e.clientY-rect.top-v.remote.y)<19){v.demo.handset();return}
+        if(Math.hypot(e.clientX-rect.left-v.remote.x,e.clientY-rect.top-v.remote.y)<19){smsTheatre.open(i,'remote');return}
       }
       play()};
     el.addEventListener('wheel',e=>{
@@ -159,6 +162,7 @@
       }else return;
       e.preventDefault();refresh();
     };
+    if(!hero&&!shared&&i<4)smsTheatre.links(el.parentElement,i);
     if(hero)return;
     const [minus,plus,home,flip]=tools.children;
 
@@ -174,7 +178,7 @@
   }
   function render(now){
     frame=0;
-    if(document.hidden||gl?.isContextLost())return;
+    if(document.hidden||gl?.isContextLost()||document.querySelector('#theatre[open]'))return;
     if(!paused)smsBudget.sample(now-last);
     const dt=Math.min(.055,(now-last)*.001);if(!paused)time+=dt;
     last=now;
@@ -188,12 +192,16 @@
       if(animated||(!v.hold&&!paused))moving=true;
       else if(!dirty&&!v.wasAnimating)continue;
       v.wasAnimating=animated;
-      const model=get(v.i),{diameter,elevation,points,w,h}=model.userData;
+      const model=get(v.i),{diameter,elevation,w,h}=model.userData;
       const W=el.clientWidth,H=el.clientHeight;
       if(!W||!H)continue;
       const ratio=Math.min(smsBudget.ratio,devicePixelRatio*1.3);
       const X=Math.round(W*ratio),Y=Math.round(H*ratio);
-      if(canvas.width!==X||canvas.height!==Y){canvas.width=X;canvas.height=Y}
+      if(canvas.width!==X||canvas.height!==Y){
+        canvas.width=X;canvas.height=Y;
+        // Draw once more after the first composited frame, even for a still model.
+        v.wasAnimating=moving=true;
+      }
       if(surface.width!==X||surface.height!==Y)renderer.setSize(X,Y,false);
       if(!v.hold&&!paused){
         if(v.spin){if(!v.shared||v.shared.last!==now)v.yaw+=dt*.67;if(v.shared)v.shared.last=now}
@@ -202,14 +210,27 @@
       }
       const dolly=hero&&!v.hold?1+.045*Math.sin(time*.74)+(paused?0:.095*Math.exp(-time*1.23)):1;
       model.userData.demo=v.demo;model.userData.explode=v.demo?.amount||0;
-      const camera=draw(model,W,H,(1-.34*model.userData.explode)*Math.min(W*.9/Math.max(w,diameter*.85),H*(hero?.87:.69)/Math.max(h,diameter*.67))*v.zoom*dolly,v.yaw,elevation+v.pitch);
+      const camera=draw(model,W,H,(1-([0,1,2,3,5,10,12].includes(v.i)?.45:.37)*model.userData.explode)*Math.min(W*.9/Math.max(w,diameter*.85),H*(hero?.87:.69)/Math.max(h,diameter*.67))*v.zoom*dolly,v.yaw,elevation+v.pitch);
       ctx.clearRect(0,0,X,Y);ctx.drawImage(surface,0,0);
-      v.tags.forEach((tag,j)=>{
-        const q=(points?.[j]||new T.Vector3()).clone();
-        if(v.i===0&&j===2)q.applyMatrix4(model.userData.targets[j].matrix);
+      const pins=v.tags.map((tag,j)=>{
+        const {pin,target}=model.userData.callouts[j];
+        const q=pin.clone().applyMatrix4(target.matrix);
         q.project(camera);
         const x=W/2*(1+q.x),y=H/2*(1-q.y);
-        if(v.i===0&&j===2)v.remote={x,y};
+        if(v.i===0&&j===1)v.remote={x,y};
+        return {tag,j,x,y};
+      });
+      if(pins.length>2){
+        // Assign each half of the projected model to the closest pair of label corners.
+        const ordered=pins.slice().sort((a,b)=>a.x-b.x);
+        for(const [side,items] of [ordered.slice(0,2),ordered.slice(2)].entries()){
+          items.sort((a,b)=>a.y-b.y).forEach(({tag},row)=>{
+            const slot=side+row*2;
+            if(tag.dataset.slot!==String(slot))tag.dataset.slot=slot;
+          });
+        }
+      }
+      for(const {tag,j,x,y} of pins){
         const a=tag.offsetLeft+tag.offsetWidth*.5,b=tag.offsetTop+(tag.offsetTop<H/2?tag.offsetHeight:0);
         const hide=v.demo?.mode!=='normal'||v.demo?.amount>.01||x<5||y<5||x>W-5||y>H-5;
         for(const node of [tag,v.lines[j],v.dots[j]])node.style.visibility=hide?'hidden':'';
@@ -217,7 +238,7 @@
         const len=Math.max(1,Math.hypot(x-a,y-bend));
         v.lines[j].setAttribute('points',[a,b,a,bend,x-7*(x-a)/len,y-7*(y-bend)/len].join(' '));
         v.dots[j].setAttribute('cx',x);v.dots[j].setAttribute('cy',y);
-      });
+      }
     }
     dirty=false;
     if(moving)frame=requestAnimationFrame(render);
@@ -232,7 +253,7 @@
   comparison.querySelector('button').onclick=()=>comparison.close();
   function clearCompare(){
     for(const stage of grid.querySelectorAll('.stage')){
-      observer.unobserve(stage);views.delete(stage);active.delete(stage);
+      observer.unobserve(stage);layoutObserver.unobserve(stage);views.delete(stage);active.delete(stage);
     }
     grid.replaceChildren();
   }
@@ -293,7 +314,7 @@
     article.append(note);
   }
   function filter(){
-    for(const [el,v] of views)if(!v.hero){active.delete(el);observer.unobserve(el);views.delete(el)}
+    for(const [el,v] of views)if(!v.hero){active.delete(el);observer.unobserve(el);layoutObserver.unobserve(el);views.delete(el)}
     const list=$('#results');list.replaceChildren();
     const q=clean(search.value),key=+select.value;
     const ids=single>=0?[single]:items.map((_,i)=>i).filter(i=>{
@@ -311,11 +332,11 @@
         '<div class="comparison"><div><h3>'+t(['Ürün fotoğrafı','Product photo','Фотография изделия'])+'</h3><div class="photograph '+([0,5].includes(i)?'hd':i>=48&&i<=50?'transparent-part':i>=16&&i<42?'context':'')+'"><img loading="lazy" src="'+([0,5].includes(i)?smsSurfaces[i===0?0:1]:item.image)+'" alt="'+name+'"></div></div>'+
         '<div class="studio"><h3>'+t(['Etkileşimli 3D model','Interactive 3D model','Интерактивная 3D-модель'])+'</h3><div class="stage"></div>'+
         '<div class="tools"><button>−</button><button>+</button><button>↺</button><button></button></div></div></div>'+
-        '<div class="info"><details open><summary>'+t(['Teknik bilgiler','Specifications','Характеристики'])+'</summary><dl>'+
-        s.rows.map(([a,b])=>'<div><dt>'+a+'</dt><dd>'+b+'</dd></div>').join('')+
-        '</dl></details><div class="links">'+doc+'<a target="_blank" rel="noopener" href="https://wa.me/905332351487?text='+encodeURIComponent(name+(lang>=5?' — ':' ')+label('message'))+'">'+label('quote')+' ↗</a></div></div>';
+        '<div class="info'+(s.rows.length>8?' expanded-specs':'')+'"><details open><summary>'+t(['Teknik bilgiler','Specifications','Характеристики'])+'</summary><dl>'+
+        s.rows.map(([a,b])=>'<div><dt>'+a+'</dt><dd>'+b.replaceAll('<','&lt;')+'</dd></div>').join('')+
+        '</dl><p class="spec-source">'+(item.sheet?'<a href="'+item.sheet+'" target="_blank" rel="noopener">'+s.source+' ↗</a>':s.source)+'</p></details><div class="links">'+doc+'<a target="_blank" rel="noopener" href="https://wa.me/905332351487?text='+encodeURIComponent(name+(lang>=5?' — ':' ')+label('message'))+'">'+label('quote')+' ↗</a></div></div>';
       actions(article,i);list.appendChild(article);
-      attach(article.querySelector('.stage'),i,s.labels);
+      attach(article.querySelector('.stage'),i,smsOverview(i,lang));
     });
   }
   if(group>=0)attach($('#featured'),first,[],true);

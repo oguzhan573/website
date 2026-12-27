@@ -13,8 +13,10 @@
 }
 * {box-sizing:border-box}
 html,body {height:100%; margin:0; background:var(--night)}
-html {scrollbar-width:none; overscroll-behavior:none}
-html::-webkit-scrollbar {display:none}
+html {scrollbar-width:auto; scrollbar-color:#70cce6 #06152c; overscroll-behavior:none}
+html::-webkit-scrollbar {width:14px}
+html::-webkit-scrollbar-track {background:#06152c}
+html::-webkit-scrollbar-thumb {background:#70cce6;border:3px solid #06152c;border-radius:10px}
 body {color:var(--ice); font: 450 16px/1.65 Manrope, sans-serif; -webkit-font-smoothing:antialiased}
 :lang(ru) {--display: Manrope, sans-serif}
 [hidden] {display:none!important}

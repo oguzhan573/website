@@ -41,9 +41,14 @@ window.smsInstrument=function(i){
       b('thread',...at(s*(length*.5-.3),14,0),3,3,width-32,1,a);
     }
     if(i===13)part('deck');
+    const backPad=i<4&&x<-260;
+    const headPad=backPad&&(i===3?y<-550:x<-900);
+    if(backPad)part(headPad?'headPlateBack':'plateBack');
     b(M,...at(0,47,0),length-12,28,width-14,6,a);
     if(i===13)part('rails');
+    if(backPad)part(headPad?'headRailBack':'railBack');
     for(const s of S){
+      if(i===1&&z*s<0)continue;
       b(C,...at(0,52,s*(width/2+13)),length-44,26,11,2,a);
       for(const t of S){
         const q=at(t*(length*.5-55),52,s*width/2);
@@ -52,12 +57,13 @@ window.smsInstrument=function(i){
         d(C,...at(t*(length*.5-55),52,s*(width/2+22)),4,3);
       }
     }
+    if(backPad)part('back');
   }
   function table(){
     const gyn=i===13,ortho=i===2,up=i===3;
     const frame=gyn?'cream':ortho?'brushed':P;
     heading=gyn?.82:ortho?-.43:up?-.31:-.38;
-    elevation=gyn?.32:up?.12:.21;
+    elevation=gyn?.32:up?.12:i===1?.41:.21;
     if(gyn){
       // Flared pedestal and concave edges of the four-footed plinth.
       const contour=new T.CatmullRomCurve3([[-475,327],[-437,273],[-405,0],[-437,-273],[-475,-327],[-410,-341],[-325,-283],[0,-224],[325,-283],[410,-341],[475,-327],[437,-273],[405,0],[437,273],[475,327],[410,341],[325,283],[0,224],[-325,283],[-410,341]].map(([x,z])=>new T.Vector3(x,700,z)),true);
@@ -131,22 +137,30 @@ window.smsInstrument=function(i){
         bolt(290,55,z+side*145,side,9);
       }
     }else if(!ortho){
-      part('foot');pad(652,0,800,565);
+      // Two 255 × 710 mm leaves, each with its own support and pivot.
       for(const s of S){
-        rail(M,[165,69,215*s],[985,69,215*s],22,32);
-        d(M,249,57,s*270,29,45);
-        d(C,249,57,s*295,18,11);
+        part(s>0?'footRight':'footLeft');
+        const z=s*147;
+        pad(612,0,710,255,0,z);
+        rail(M,[149,75,z],[249,55,z],35,52);
+        rail(M,[249,69,z],[897,69,z],22,32);
+        d(M,249,55,z,29,257);
+        d(C,249,55,z+s*134,18,11);
+        bolt(249,55,z+s*141,s,8);
+        r(K,[249,96,z],[552,85,z],13);
+        r(C,[552,85,z],[800,72,z],7);
       }
     }
     part('back');
     if(up){
       pad(-404,-292,625,565,1.135);
-      pad(-606,-660,241,509,.41);
+      part('headBack');pad(-606,-660,241,509,.41);
       rail(M,[-260,56,0],[-568,-530,0],42,116);
       rail(C,[-560,-528,0],[-640,-585,0],28,120);
     }else{
-      pad(-563,0,590,565);pad(-967,0,200,490)
-      b(M,-578,68,0,878,28,390,6);
+      if(i===1){pad(-577,0,625,530);part('headBack');pad(-1012,0,225,355)}
+      else {pad(-563,0,590,565);part('headBack');pad(-967,0,200,490)}
+      b(M,i===1?-616:-578,68,0,i===1?954:878,28,i===1?310:390,6);
     }
     for(const s of S){
       d(M,-255,63,s*273,31,56);d(G,-255,63,s*303,12,6);
@@ -176,9 +190,9 @@ window.smsInstrument=function(i){
       for(const x of [-155,155])b('trim',x,466,167*s,3,251,2,1);
       if(up)continue;
       if(!ortho){
-        part('foot');r(C,[900,57,230*s],[900,132,230*s],5);
+        part(s>0?'footRight':'footLeft');r(C,[900,57,230*s],[900,132,230*s],5);
         r(K,[900,114,230*s],[900,175,230*s],11,7);
-        rail(C,[43,85,138*s],[687,84,138*s],17,24);
+
       }else{
         r(C,[1062,-56,s*245],[1361,-56,s*245],11);
         for(const x of [1260,1300,1340])d(M,x,-56,s*245,17,26);
@@ -252,7 +266,7 @@ window.smsInstrument=function(i){
     }
     const targets=[];
     for(const s of mobile?[i===9?-1:1]:S){
-      part(s>0?'lampR':'lampL');
+      part(s>0?'armR':'armL');
       const R=mobile?202:s===1?166:203,x=(mobile?498:497)*s,y=mobile?245:515;
       const arm=[s*245,mobile?33:202,-79],tip=[x,mobile?-14:48,0];
       rail(W,[0,43+s*27,0],arm,32,46);rail(P,arm,tip,33,43);
@@ -260,7 +274,7 @@ window.smsInstrument=function(i){
       const rx=mobile?-1.1:-.22,ry=mobile?0:-s*.8;
       const joint=[x+s*(R+41)*Math.cos(ry),y,-s*(R+41)*Math.sin(ry)];
       p(P,[tip,[x,tip[1]+57,0],[joint[0],y*.53,joint[2]],joint],10);
-      pivot(x,y,0,rx,ry,()=>{
+      part(s>0?'lampR':'lampL');pivot(x,y,0,rx,ry,()=>{
       p(P,[[x+s*(R+41),y,0],[x+s*R,y+125,0],[x,y+R,0]],9);
       d(P,x,y,-23,R,46);ring(i===9?'blue':W,x,y,2,R-5,10);
       d(led?'bezel':C,x,y,0,R-16,9);
@@ -274,7 +288,7 @@ window.smsInstrument=function(i){
       }
       d('trim',x,y,-41-R*.27,39,15);d(P,x,y,-51-R*.27,31,9);
       ring('grey',x,y,6,R-15,3);
-      if(led){
+      part(s>0?'lensR':'lensL');if(led){
         for(let j=1;j<=3;j++)for(let n=0;n<j*8;n++){
           const a=n*Math.PI/(4*j),X=x+R*j*.254*Math.cos(a),Y=y+R*j*.254*Math.sin(a);
           d(M,X,Y,6,R*.092,5);ring(C,X,Y,9,R*.075,1.6);ball('bulb',X,Y,10,R*.061,R*.061,3);
@@ -284,7 +298,7 @@ window.smsInstrument=function(i){
         for(let j=0;j<36;j++)r('pewter',[x,y,6],[x+Math.cos(j*.17453)*R*.887,y+Math.sin(j*.17453)*R*.887,6],.8);
         ball('clear',x,y,5,R*.89,R*.89,14);
       }
-      for(const a of [34,42,82,96])ring(M,x,y,a,14,2);
+      part(s>0?'handleR':'handleL');for(const a of [34,42,82,96])ring(M,x,y,a,14,2);
       d(P,x,y,24,31,56);d(W,x,y,74,13,54);
       b(P,x+s*(R+43),y,0,69,63,38,6);b('blue',x+s*(R+43),y,22,52,34,8,3);
       for(let n=-1;n<2;n++)d(W,x+s*(R+43)+n*14,y,28,5,3);
@@ -297,13 +311,13 @@ window.smsInstrument=function(i){
     heading=-.31;elevation=.17;
     if(i===7){
       b(P,0,38,0,422,203,283,18);
-      b('bezel',-62,39,145,256,156,9,5);
+      part('screen');b('bezel',-62,39,145,256,156,9,5);
       const screen=skin('glass',1,(x,y)=>[44+(x+184)*141/244,273+(y+33)*79/144]);
       rect(screen,-184,-33,60,111,151);
       b('white',141,26,142,109,128,11,6);
       rect(skin(W,1,(x,y)=>[199+(x-89)*.64,276+(y+36)*.56]),89,-36,193,88,148);
       dial(157,99,148,23,'teal');
-      for(const s of S)for(const z of S)r(K,[s*164,136,z*112],[s*164,152,z*112],12);
+      part('base');for(const s of S)for(const z of S)r(K,[s*164,136,z*112],[s*164,152,z*112],12);
       r('bezel',[0,-64,0],[0,-99,0],136,129);
       r(M,[0,-101,0],[0,-111,0],120);
       part('bellows');for(let k=0;k<8;k++){
@@ -325,22 +339,22 @@ window.smsInstrument=function(i){
       b(P,0,32,-97,433,822,69,8);
       b(W,0,-382,0,481,26,299,9);
       for(const s of S)b(P,s*206,31,0,43,811,238,8);
-      b('bezel',0,289,25,335,360,185,9);
+      part('drawers');b('bezel',0,289,25,335,360,185,9);
       for(let j=0;j<3;j++){
         b('sand',0,184+111*j,42,314,105,232,9);
         b(M,0,154+111*j,167,243,13,22,4);
       }
-      b(P,0,478,0,510,39,368,8);
+      part('base');b(P,0,478,0,510,39,368,8);
       b(K,-129,-97,-5,93,343,179,9);
-      r(M,[-175,155,5],[-225,155,5],18);
+      part('absorber');r(M,[-175,155,5],[-225,155,5],18);
       r('glass',[-262,144,5],[-262,310,5],54);
       r(K,[-262,139,5],[-262,168,5],64);
     }else{
       r(M,[0,83,0],[0,478,0],23);
       b(M,0,475,0,334,29,46,8);
-      for(let j=-5;j<=5;j++)p(M,[[j*24,244,116],[j*24,362,116],[j*24,362,-10]],3);
+      part('basket');for(let j=-5;j<=5;j++)p(M,[[j*24,244,116],[j*24,362,116],[j*24,362,-10]],3);
       b(M,0,359,0,280,7,215,3);
-      r(M,[-131,0,0],[-131,-289,0],15);r(C,[-131,-144,0],[-243,-144,0],12);
+      part('mount');r(M,[-131,0,0],[-131,-289,0],15);r(C,[-131,-144,0],[-243,-144,0],12);
       r(G,[-243,-190,0],[-243,-112,0],28);
     }
     for(const s of S){
@@ -356,14 +370,14 @@ window.smsInstrument=function(i){
     b(P,-32,-155,0,117,311,102,7);
     part('vapor');r(P,[100,-2,0],[100,-298,0],63);
     d(G,100,-207,61,54,36);d('amber',100,-207,84,24,23);
-    for(const x of [-106,-26,89]){
+    part('gauges');for(const x of [-106,-26,89]){
       d(M,x,49,122,36,9);d(W,x,49,128,29,5);
       if(x===89)d('red',x,49,137,18,14);
       else b(K,x,43,132,3,32,4,0,-.77);
     }
-    r('clear',[-29,-304,63],[-29,-1,63],10);
+    part('flow');r('clear',[-29,-304,63],[-29,-1,63],10);
     for(let j=0;j<19;j++)b(G,-29,-282+j*14,74,j%4?7:16,2,3);
-    for(const x of [-106,-26]){
+    part('gauges');for(const x of [-106,-26]){
       ring(C,x,49,131,32,2);
       for(let k=0;k<=20;k++){
         const a=k*.2356-.7854;
@@ -371,23 +385,23 @@ window.smsInstrument=function(i){
       }
       d(G,x,49,134,4,4);
     }
-    dial(-29,0,80,12,'teal');dial(100,-207,85,31,'pewter');ring(C,100,-207,117,27,3);d('purple',100,-207,119,9,4);
+    part('flow');dial(-29,0,80,12,'teal');part('vapor');dial(100,-207,85,31,'pewter');ring(C,100,-207,117,27,3);d('purple',100,-207,119,9,4);
     for(let j=0;j<8;j++)b(G,0,21+j*7,-123,116,3,2);
     r(C,[100,-295,0],[100,-305,0],65);
     r(M,[100,-306,0],[100,-327,0],32);
     for(const s of S){
-      bolt(s*162,83,121,1,5);
+      part('tray');bolt(s*162,83,121,1,5);
       if(!compact)for(let k=0;k<3;k++){
-        const y=154+k*111;
+        part('drawers');const y=154+k*111;
         r(M,[s*108,y,145],[s*108,y,178],7);
         bolt(s*108,y,178,1,5);
       }
     }
     if(compact){
-      for(let k=0;k<6;k++)b(M,0,242+k*23,116,246,4,5,2);
-      r(M,[-243,-146,0],[-307,-146,0],12);dial(-243,-168,24,22);
+      part('basket');for(let k=0;k<6;k++)b(M,0,242+k*23,116,246,4,5,2);
+      part('mount');r(M,[-243,-146,0],[-307,-146,0],12);dial(-243,-168,24,22);
     }else{
-      r(M,[-262,291,5],[-262,303,5],58);r(K,[-262,304,5],[-262,314,5],54,49);
+      part('absorber');r(M,[-262,291,5],[-262,303,5],58);r(K,[-262,304,5],[-262,314,5],54,49);
       for(const s of S)r(C,[-262+48*s,161,33],[-262+48*s,299,33],4);
     }
     pins=[[-55,-155,80],[100,-207,97]];
@@ -397,7 +411,7 @@ window.smsInstrument=function(i){
     if(i===28)elevation=.65;
     if(i===16){
       p(C,[[0,422,0],[0,28,0],[20,1,0],[413,0,0],[439,-47,0]],8);
-      b(M,0,333,0,44,53,44,5);dial(0,331,24,19);
+      part('lock');b(M,0,333,0,44,53,44,5);dial(0,331,24,19);
       b(C,0,349,-31,54,8,28,2);bolt(0,351,24);
     }
     else if(i===18||i===35){
@@ -405,43 +419,43 @@ window.smsInstrument=function(i){
       const R=i===18?52:68;
       const H=R*.47;
       turn(i===18?'graphite':'leather',0,0,0,[[.54,-.6],[.56,-.92],[.65,-1],[1.19,-1],[1.29,-.91],[1.38,-.3],[1.38,.4],[1.34,.58],[1.33,.94],[1.22,1],[.6,1],[.54,.86],[.54,-.6]].map(([r,h])=>[r*R,h*H]));
-      turn('thread',0,0,0,[[R*1.357,.35*H],[1.389*R,.4*H],[1.354*R,.46*H]]);
+      part('trim');turn('thread',0,0,0,[[R*1.357,.35*H],[1.389*R,.4*H],[1.354*R,.46*H]]);
     }else if(i===32||i===34){
       const w=i===32?107:194;
       const loop=t=>[w*Math.cos(t),47-127*Math.sin(t),0];
       grid(B,96,6,(u,v)=>[...loop(Math.PI*u).slice(0,2),v*43-21.5]);
       for(const z of S)p(K,Array.from({length:49},(_,j)=>[...loop(Math.PI*j/48).slice(0,2),22*z]),2.1,80);
-      b(K,0,48,0,w*2,8,44,4);b(M,w-21,44,0,42,16,50,5);
+      b(K,0,48,0,w*2,8,44,4);part('buckle');b(M,w-21,44,0,42,16,50,5);
       b(B,w-22,34,0,34,6,43,2);bolt(w-10,44,26,1,4);
     }else if(i===26){
       b(P,0,0,0,366,217,59,28);b('blue',0,0,27,327,187,10,5);b(W,0,0,32,311,171,6,3);
-      for(let k=-2;k<=2;k++)for(const s of S){
+      part('keys');for(let k=-2;k<=2;k++)for(const s of S){
         const x=k*54,y=s*44;
         b('blue',x,y,36,34,53,8,4);
         rect(skin(W,1,(u,v)=>[u+240+k*1.2,v+216-k*3.1]),x-15,y-24,x+15,y+24,40.1);
       }
-      r(P,[181,0,0],[220,0,0],19,13);
+      part('cord');r(P,[181,0,0],[220,0,0],19,13);
       for(let j=0;j<6;j++)r('trim',[190+j*5,0,0],[192+j*5,0,0],17-j*.6);
       p(P,[[218,0,0],[236,0,-20],[219,15,-73],[134,35,-66]],10);
       for(const s of S)for(const q of S)bolt(146*s,76*q,-30,-1);
     }else if(i===19){
       for(const s of S){
-        const arc=u=>u*2.92+.11;
+        part('pad');const arc=u=>u*2.92+.11;
         grid(B,64,18,(u,v)=>[(86+25*Math.cos(2*Math.PI*v))*Math.cos(arc(u)),s*(16+(86+25*Math.cos(2*Math.PI*v))*Math.sin(arc(u))),35*Math.sin(2*Math.PI*v)]);
         for(const q of S)b(B,86*q,27*s,0,49,27,69,10);
-        r(C,[0,116*s,0],[0,229*s,0],8);
+        part('mount');r(C,[0,116*s,0],[0,229*s,0],8);
         r(M,[0,180*s,0],[149,180*s,0],10);
         b(M,0,180*s,0,29,51,37,7);dial(0,s*180,22,11);
         b(M,149,180*s,0,46,47,55,7);dial(149,180*s,25,17);
       }
-      r(C,[149,-298,0],[149,331,0],10);
+      part('base');r(C,[149,-298,0],[149,331,0],10);
     }else if(i===47){
       r(C,[0,0,0],[0,455,0],9);
       r(C,[0,0,0],[-245,140,0],8);
       for(const [x,y] of [[0,0],[-245,140],[0,353]]){
-        b(M,x,y,0,52,36,54,5);dial(x,y,29,18);
+        part('lock');b(M,x,y,0,52,36,54,5);dial(x,y,29,18);
         if(y===353)continue;
-        for(const s of S)for(const q of S)p(C,[[x,y,0],[x+31*s,y+15,30*q],[x+35*s,y+72,34*q],[x+57*s,y+81,32*q],[x+64*s,y+54,31*q]],3.4);
+        part('hooks');for(const s of S)for(const q of S)p(C,[[x,y,0],[x+31*s,y+15,30*q],[x+35*s,y+72,34*q],[x+57*s,y+81,32*q],[x+64*s,y+54,31*q]],3.4);
       }
     }else{
       r(C,[0,0,0],[0,244,0],10);
@@ -449,13 +463,13 @@ window.smsInstrument=function(i){
       r(M,[-52,0,0],[92,0,0],10);
       dial(0,198,47,20);
       for(const s of S)bolt(22*s,215,32,1,4);
-      if(i===17){
+      part('cushion');if(i===17){
         ball(B,0,-43,0,111,47,82);
         ball(B,-62,-77,0,67,38,82);
-        r(C,[0,78,0],[95,78,0],12);d(K,90,78,18,20,19);
+        part('base');r(C,[0,78,0],[95,78,0],12);d(K,90,78,18,20,19);
       }else if(i===29){
         for(let k=0;k<3;k++)b(B,k*100-100,0,0,91,59,146,26);
-        r(C,[0,0,0],[0,-119,0],9);b(B,0,-122,0,321,51,88,25);
+        part('base');r(C,[0,0,0],[0,-119,0],9);b(B,0,-122,0,321,51,88,25);
       }else {b(B,-67,0,0,61,146,179,17);b(M,-35,0,0,5,93,126,2);}
     }
   }

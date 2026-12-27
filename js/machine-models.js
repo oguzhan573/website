@@ -1,7 +1,7 @@
 // Original illustrative models based on Haas layout drawings. All lengths in mm.
 // Local origin at the front of the bed, floor level. Doors slide along X.
 window.smsMachine=function(id,code){
-  const T=THREE, pi=Math.PI, lathe=id<2, vf=id===2, umc=id===3;
+  const T=THREE, pi=Math.PI, lathe=id<2, vf=id===2, rotaryMill=id===3;
   const W=[2100,3000,2250,2300][id], D=[1250,1560,1690,2470][id];
   const H=[1680,1920,1742,2560][id], L=-W/2, R=W/2, deck=[590,625,480,795][id];
   const root=new T.Group(),fixed=new T.Group(),slides=[];
@@ -390,7 +390,7 @@ window.smsMachine=function(id,code){
     const peak=vf?2460:3060;
     box(coal,c,peak-542,-D*.48,416,1084,744,10);
     box(coal,c,H+152,-D*.59,W*.73,319,D*.61,8);
-    if(umc)box(coal,0,H+250,-D*.48,W-176,501,D*.82,7);
+    if(rotaryMill)box(coal,0,H+250,-D*.48,W-176,501,D*.82,7);
     else{
       box(coal,-591,H+213,-D*.46,669,419,694,12);
       for(let k=0;k<23;k++){
@@ -518,16 +518,27 @@ window.smsMachine=function(id,code){
       };
       group=fixed;
     }else{
-      for(const s of [-1,1]){
-        box(grey,c+s*393,tableY-205,z,168,428,472,16);
-        cyl(steel,c+s*346,tableY-102,z,214,158,'x');
+      // Fixed T-slot bed with a single rotary C axis about the spindle.
+      box(coal,c,tableY-304,z,874,214,736,12);
+      for(let j=-4;j<=4;j++)box(steel,c,tableY-177,z+j*77,880,44,69,3);
+      box(grey,c,tableY-139,z,692,32,632,6);
+      cyl(coal,c,tableY-84,z,289,80,'y',80);
+      cyl(steel,c,tableY-40,z,274,14,'y',80);
+      for(const s of [-1,1])for(const t of [-1,1]){
+        cyl(chrome,c+s*308,tableY-116,z+t*258,19,16,'y',6);
       }
-      cyl(coal,c,tableY-134,z,303,218);
+      box(coal,c-307,tableY-80,z,113,88,237,8);
+      box(steel,c-329,tableY-80,z+123,54,49,11,3);
       const platter=group=frame(c,tableY,z);
-      cyl(al,0,-15,0,260,36,'y',80);
-      for(let j=-3;j<=3;j++)box(rubber,0,4,j*65,2*Math.sqrt(250**2-(j*65)**2),4,11);
-      cyl(grey,0,27,0,198,47,'y',64);
-      for(let j=0;j<6;j++)cyl(chrome,218*Math.cos(j*pi/3),25,218*Math.sin(j*pi/3),17,42,'y',6);
+      // Square slotted pallet turns with the workpiece on the C axis.
+      box(coal,0,-20,0,540,26,540,4);
+      for(let j=-4;j<=4;j++)box(steel,0,-1,j*60,540,14,52,2);
+      box(grey,0,27,0,374,42,374,5);
+      for(const s of [-1,1])for(const t of [-1,1]){
+        box(steel,s*192,18,t*120,72,23,43,2);
+        cyl(chrome,s*211,34,t*120,13,13,'y',6);
+        cyl(coal,s*240,5,t*240,9,4,'y',16);
+      }
       work=group=frame(0,0,0,platter);
       cyl(stock,0,96,0,167,96,'y',96);
       cyl(cut,0,144,0,167,2,'y',96);
@@ -573,9 +584,9 @@ window.smsMachine=function(id,code){
       const r=resetMove(t);
       mill(passEnd+8.35-7.35*r,vf?-258:117,vf?-248:55,vf?-31:0,vf?63:0,vf?13:12);
     };
-    consoleUnit(R-178,umc?1462:1412,219);
+    consoleUnit(R-178,rotaryMill?1462:1412,219);
     warning(c-a-94,low+539,8,71);
-    if(umc)conveyor(-1);
+    if(rotaryMill)conveyor(-1);
     else{
       box(grey,L-150,621,-517,868,174,162,6).rotation.z=-.95;
       box(coal,L-402,945,-517,241,221,201,6);

@@ -270,81 +270,35 @@
     });
     warm(0);
   }
-  const callouts=document.createElement('div');
-  callouts.className='partNames';callouts.hidden=true;
-  callouts.innerHTML='<svg><defs><marker id="tip" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path fill="#9bdfed" d="M0 0L6 3L0 6Z"/></marker></defs>'+Array.from({length:4},()=>'<polyline marker-end="url(#tip)"/><circle r="3"/>').join('')+'</svg>'+'<span></span>'.repeat(4);
-  document.body.append(callouts);
+  const callouts=smsDiagram(document.body);
+  const fullDiagram=smsDiagram(document.querySelector('#viewer .stage'));
+  const topBar=document.querySelector('#viewer .viewer-top'),bottomBar=document.querySelector('#viewer .viewer-bottom');
   let hover=-1,amount=0,target=0,prior=-1;
-  const names=callouts.querySelectorAll('span'),dots=callouts.querySelectorAll('circle'),wires=callouts.querySelectorAll('polyline');
-  const toggles=[...document.querySelectorAll('.split-toggle')];
   const touch=matchMedia('(hover:none) and (pointer:coarse) and (max-width:600px), (hover:none) and (pointer:coarse) and (max-height:550px)');
-  function split(i){
-    hover=i;target=Number(i>=0);
-    toggles.forEach((b,k)=>{
-      const on=k===i;
-      b.setAttribute('aria-pressed',String(on));
-      b.dataset.i=on?'join':'split';
-      b.textContent=smsLocale.pick(copy[b.dataset.i]);
-    });
-    schedule();
-  }
-  const leave=()=>{if(hover>=0)split(-1);else schedule()};
-  function updateInput(){
-    document.body.classList.toggle('phone-controls',touch.matches);
-    leave();
-  }
-  touch.addEventListener('change',updateInput);
-  document.body.classList.toggle('phone-controls',touch.matches);
-  toggles.forEach((b,i)=>b.onclick=()=>{
-    if(!touch.matches)return;
-    if(Math.abs(smsJourney.position()-i-2)>.13)figures[i].closest('.chapter').scrollIntoView({behavior:'instant'});
-    split(hover===i?-1:i);
-  });
+  const leave=()=>{hover=-1;target=0;schedule()};
+  const updateInput=()=>document.body.classList.toggle('phone-controls',touch.matches);
+  touch.addEventListener('change',()=>{updateInput();leave()});
+  updateInput();
+  // Scrolling a model under a stationary pointer can fire pointerenter.
+  let lastScroll=-Infinity;
   figures.forEach((figure,i)=>{
     const button=figure.querySelector('button');
-    const over=e=>{
-      if(touch.matches||e.pointerType==='touch'||view.index!==-1||e.buttons||Math.abs(smsJourney.position()-i-2)>.17)return;
-      if(hover!==i){hover=i;target=1;schedule()}
-    };
-    button.addEventListener('pointerenter',over);button.addEventListener('pointermove',over);
-    button.addEventListener('pointerleave',()=>{if(!touch.matches)leave()});
-    button.addEventListener('pointerdown',()=>{if(!touch.matches)leave()});
-    button.addEventListener('pointercancel',()=>{if(!touch.matches)leave()});
-    button.addEventListener('pointerup',over);
+    button.addEventListener('pointermove',e=>{
+      if(e.pointerType!=='mouse'||e.buttons||view.index!==-1||performance.now()-lastScroll<100)return;
+      if(hover!==i&&Math.abs(smsJourney.position()-i-2)<=.13){hover=i;target=1;schedule()}
+    });
+    for(const event of ['pointerleave','pointerdown','pointercancel'])button.addEventListener(event,leave);
   });
   addEventListener('blur',leave);
   function annotate(obj,cam){
     const id=obj.focus,meta=obj.userData;
-    if(id!==prior||view.index!==-1)return;
-    const box=figures[id].getBoundingClientRect(),lang=smsLocale.current();
-    callouts.hidden=false;
-    const margin=Math.max(2,box.width*.01);
-    const entries=smsParts[meta.index].map(([,p,title],j)=>({
-      title,point:meta.points[j].clone().add(meta.targets[j].position).project(cam)
-    }));
-    // Keep each pair in left-to-right order, even after rotating the model.
-    for(const j of [0,2])if(entries[j].point.x>entries[j+1].point.x)
-      [entries[j],entries[j+1]]=[entries[j+1],entries[j]];
-    const hint=figures[id].querySelector('.board-note');
-    if(hint)hint.hidden=!meta.board?.visible||meta.explode<.4;
-    names.forEach((label,j)=>{
-      const entry=entries[j];
-      for(const el of [label,wires[j],dots[j]])el.style.display=entry?'':'none';
-      if(!entry)return;
-      const q=entry.point,x=(1+q.x)*width/2,y=(1-q.y)*height/2;
-      const str=smsLocale.pick(entry.title.split('|'),lang);
-      if(label.textContent!==str)label.textContent=str;
-      const right=j%2;
-      const lx=right?box.right-label.offsetWidth-margin:box.left+margin;
-      const ly=j>=2?box.bottom-label.offsetHeight-(width<=710?18:6):box.top+3;
-      label.style.transform='translate('+lx+'px,'+ly+'px)';
-      const detour=meta.explode>.43&&j===3&&id===0;
-      const a=detour?lx+label.offsetWidth-3:lx+label.offsetWidth/2;
-      const b=ly+(j>=2?0:label.offsetHeight),k=b+(detour?.88:.32)*(y-b);
-      const length=Math.max(1,Math.hypot(x-a,y-k));
-      wires[j].setAttribute('points',[a,b,a,k,x-6*(x-a)/length,y-6*(y-k)/length].join(' '));
-      dots[j].setAttribute('cx',x);dots[j].setAttribute('cy',y);
-    });
+    if(view.index===id){
+      const top=topBar.getBoundingClientRect().bottom;
+      fullDiagram.draw(meta,cam,width,height,smsLocale.current(),{left:0,top,width,height:Math.max(1,bottomBar.getBoundingClientRect().top-top)});
+    }else if(id===prior&&view.index===-1){
+      if(target||amount>.001)callouts.hide();
+      else callouts.draw(meta,cam,width,height,smsLocale.current(),figures[id].getBoundingClientRect());
+    }
   }
   let drawProduct=smsStudio(renderer),mill;
   const machine=document.querySelector('#mill');
@@ -352,10 +306,6 @@
     for(const obj of productModels.values()){
       if(obj.visible&&obj.scale.x>.1&&(obj.position.z<0)===rear){
         const cam=drawProduct(obj.asset,width,height,obj.scale.x,obj.rotation.y,obj.rotation.x,obj.position.x,obj.position.y,obj.userData.brightness);
-        if(view.index===0&&obj.focus===0){
-          const remote=obj.userData.points[2].clone().applyMatrix4(obj.userData.targets[2].matrix).project(cam);
-          view.remote={x:(1+remote.x)*width/2,y:(1-remote.y)*height/2};
-        }
         annotate(obj,cam);
       }
     }
@@ -368,7 +318,8 @@
     if(hover>=0&&(prior!==hover||inspecting))leave()
     if(inspecting||prior<0)amount=0;
     if(Math.abs(target-amount)>.001){amount+=(target-amount)*.17;schedule()}else amount=target;
-    if(prior<0||prior>=figures.length)callouts.hidden=true;
+    if(prior<0||prior>=figures.length)callouts.hide();
+    if(!inspecting)fullDiagram.hide();
     const mobile=width<=710 && !(width>height && height<=550);
     const single=mobile||touch.matches;
     const presence=smooth((Math.min(orbit-1,figures.length+2-orbit)-.08)/.83);
@@ -398,15 +349,15 @@
       const {w,h,yaw,pitch,elevation}=obj.userData;
       obj.visible=true;
       const arrival=inspecting||document.body.classList.contains('paused')?0:smooth((dist-.14)/.39)*(1-smooth((dist-.57)/.28));
-      obj.userData.demo=inspecting?view.demo:null;
+      obj.userData.demo=null;
       obj.userData.sweep=arrival;
-      obj.userData.explode=inspecting?(view.demo?.amount||0):Math.max(prior===focus?amount:0,arrival*.46);
+      obj.userData.explode=!inspecting&&prior===focus?amount:0;
       obj.userData.brightness=1;
       if(inspecting){
         obj.position.set(view.x,-view.y+Math.min(height*.046,44),0);
         const available=height-2*Math.min(116,height*.129);
         obj.rotation.set(elevation+a.pitch,a.yaw,0);
-        obj.scale.setScalar(view.zoom*(1-.35*obj.userData.explode)*Math.min(width*.9,available*.92)/obj.userData.diameter);
+        obj.scale.setScalar(view.zoom*(1-.43*obj.userData.explode)*Math.min(width*.9,available*.92)/obj.userData.diameter);
         continue;
       }
       // Sort orbiting products on the near and far sides of the helix.
@@ -428,13 +379,13 @@
         a.yaw+yaw*drift*(.52*Math.sin(t*.62)+cursor.x*1.18)+rel*1.05,0);
       const maxWidth=box.width*.97,maxHeight=box.height*(mobile ? .8 : .94);
       const scale=Math.min(maxWidth/w,maxHeight/h);
-      obj.scale.setScalar(scale*size*(.88-[.29,.27,.32,.22,.23,.36][focus]*obj.userData.explode));
+      obj.scale.setScalar(scale*size*(.88-[.44,.36,.35,.33,.34,.36][focus]*obj.userData.explode));
     }
   }
   let width=innerWidth, height=innerHeight, frame=0, last=0, t=0, dirty=true;
   const paused=()=>document.body.classList.contains('paused') || !!document.querySelector('dialog[open]');
   function resize(){
-    width=innerWidth; height=innerHeight;
+    width=canvas.clientWidth||innerWidth; height=canvas.clientHeight||innerHeight;
     const dpr=Math.min(devicePixelRatio,smsBudget.ratio,Math.sqrt(3100000/(width*height)));
     renderer.setPixelRatio(dpr);
     renderer.setSize(width,height,false);
@@ -453,7 +404,6 @@
     const stopped=paused();
     if(!stopped&&smsBudget.sample(stamp-last))dirty=true;
     const delta=Math.min((stamp-last)/1000,.05);
-    if(view.demo?.tick(delta,document.body.classList.contains('paused')))schedule();
     last=stamp;
     if (!stopped){
       t+=delta;
@@ -503,7 +453,7 @@
   function renderFrame(time){
     try{draw(time)}catch(error){
       document.body.classList.remove('ready');
-      callouts.hidden=true;
+      callouts.hide();
       console.error(error);
     }
   }
@@ -515,8 +465,10 @@
     const x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5;
     if(Number.isFinite(x)&&Number.isFinite(y))aim.set(x,y);
   });
-  addEventListener('resize',()=>{dirty=true;schedule()});
-  addEventListener('scroll',schedule,{passive:true});
+  const invalidateSize=()=>{dirty=true;schedule()};
+  addEventListener('resize',invalidateSize);
+  new ResizeObserver(invalidateSize).observe(canvas);
+  addEventListener('scroll',()=>{lastScroll=performance.now();amount=0;leave()},{passive:true});
   addEventListener('motionchange',schedule);
   document.fonts.ready.then(schedule);
   function resume(){
@@ -526,7 +478,7 @@
   }
   addEventListener('pagehide',()=>{
     cancelAnimationFrame(frame);frame=0;
-    document.body.classList.remove('ready');callouts.hidden=true;
+    document.body.classList.remove('ready');callouts.hide();
   });
   addEventListener('pageshow',e=>{
     if(e.persisted&&!gl.isContextLost()){
@@ -539,7 +491,7 @@
   });
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)resume()});
   canvas.addEventListener('webglcontextlost',e=>{
-    e.preventDefault();document.body.classList.remove('ready');callouts.hidden=true;
+    e.preventDefault();document.body.classList.remove('ready');callouts.hide();
   });
   canvas.addEventListener('webglcontextrestored',()=>{
     renderer.autoClear=false;drawProduct=smsStudio(renderer);

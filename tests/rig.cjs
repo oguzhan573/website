@@ -1,20 +1,104 @@
 const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
 const context={console};context.window=context;vm.createContext(context);
-for(const file of ['assets/lib/three.min','js/studio','js/precision','js/model-kit','js/models','js/accessories','js/instruments','js/rig']){
+for(const file of ['assets/lib/three.min','js/studio','js/parts','js/precision','js/model-kit','js/models','js/accessories','js/instruments','js/rig']){
  vm.runInContext(fs.readFileSync(file+'.js','utf8'),context,{filename:file});
 }
 for(let i=0;i<60;i++){
  const root=context.smsInstrument(i),meta=root.userData,key={shadow:{}};
  assert.ok(meta.diameter>0&&meta.w>0&&meta.h>0,i);
- const states=['normal','parts','xray',...(i<14?['run']:[]),'normal'];
+ const states=['normal','parts',...(i<14?['run']:[]),'normal'];
  for(const mode of states){
    meta.demo={mode,time:1.25,axis:'all'};
    context.document={createElement:()=>({getContext:()=>({fillRect(){},beginPath(){},lineTo(){},stroke(){}})})};
    meta.rig(mode==='parts'?1:0,key);delete context.document;
    root.updateMatrixWorld(true);
    root.traverse(m=>assert.ok(m.matrixWorld.elements.every(Number.isFinite),i+' '+mode));
+   if(mode==='parts'){
+     assert.ok(meta.callouts.length>=2&&meta.callouts.length<=4);
+     for(const {name,pin,target} of meta.callouts){
+       assert.ok(target.visible&&pin.toArray().every(Number.isFinite),i+' '+name);
+     }
+   }
+   if(mode==='run'&&i>=4&&i<=7){
+     const extra=root.children.find(m=>m.isGroup);
+     assert.ok(!extra.children.some(m=>m.geometry.type==='TubeGeometry'||m.material.color.getHex()===0x89fff6));
+   }
+   if(mode==='run'&&i===0){
+     const get=p=>root.children.find(m=>m.userData.piece===p);
+     for(const p of ['hingeBack','nearBack','farBack','standBack','padHeadBack','frameBack','railsHeadBack','deckHeadBack','remote','pole']){
+       assert.ok(get(p).matrix.equals(get('padBack').matrix),p);
+     }
+     assert.ok(!get('near').matrix.equals(get('padBack').matrix));
+   }
+   if(mode==='run'&&i===1){
+     const foot=side=>root.children.find(m=>m.userData.piece==='foot'+side);
+     assert.ok(foot('Right').quaternion.y*foot('Left').quaternion.y<0);
+   }
    if(mode==='normal')for(const m of root.children.filter(x=>x.isMesh)){
       assert.equal(m.position.length(),0);assert.equal(m.quaternion.w,1);assert.equal(m.material,m.userData.shell);
+   }
+ }
+ const component=name=>root.children.find(m=>m.userData.piece===name);
+ if(i<4){
+   for(const direction of [1,-1]){
+     meta.demo={mode:'run',axis:'slide',time:direction===1?1.4:4.2};
+     meta.rig(0,key);
+     const top=component(i===0?'pad':'seat');
+     assert.ok(top.position.x*direction>0);
+     assert.equal(component(i===0?'padBack':'back').position.x,top.position.x);
+     if(i===0)assert.equal(component('carriage').position.x,top.position.x);
+     for(const p of ['base','column',i===0?'frame':'lift'])assert.equal(component(p).position.length(),0);
+     meta.demo.axis='lateral';meta.rig(0,key);
+     assert.ok(top.quaternion.x*direction>.1);
+     assert.equal(top.quaternion.z,0);
+     assert.ok(component(i===0?'padBack':'back').quaternion.equals(top.quaternion));
+     for(const p of ['base','column'])assert.equal(component(p).quaternion.w,1);
+     meta.demo.axis='trend';meta.rig(0,key);
+     assert.ok(top.quaternion.z>0);
+     assert.equal(top.quaternion.x,0);
+   }
+ }
+ if(i<4){
+   const controls=context.smsTableOptions(root);
+   assert.equal(controls.options.size,i===0?6:4);
+   const pose={lift:.6,back:.55,legs:.35,lateral:.35,slide:.65,trend:-.4};
+   meta.demo={mode:'run',pose};
+   for(const [name,option] of controls.options){
+     const before=option.enabled;
+     controls.toggle(name);
+     assert.ok(option.meshes.length&&option.meshes.every(m=>m.visible!==before));
+     controls.toggle(name);
+     assert.ok(option.meshes.every(m=>m.visible===before));
+   }
+   controls.toggle('grips');
+   assert.equal(controls.options.get('arms').enabled,false);
+   const grip=controls.options.get('grips').meshes[0];
+   for(const sign of [-1,1]){
+     pose.slide=sign;pose.lateral=sign;
+     meta.rig(0,key);controls.sync();root.updateMatrixWorld(true);
+     const seat=component(i?'seat':'pad');
+     assert.ok(grip.matrix.equals(seat.matrix)&&grip.visible);
+     assert.ok(seat.quaternion.x*sign>.08);
+     root.traverse(m=>assert.ok(m.matrixWorld.elements.every(Number.isFinite)));
+   }
+   controls.toggle('arms');assert.equal(grip.visible,false);
+ }
+ if(i===21){
+   const grip=component('grip'),clamp=component('clamp');
+   for(const amount of [.25,.5,1]){
+     meta.rig(amount,key);
+     for(const m of [grip,clamp])assert.ok(m.position.x===0&&m.position.z===0);
+   }
+   assert.ok(grip.geometry.boundingBox.min.y+grip.position.y>clamp.geometry.boundingBox.max.y+clamp.position.y);
+ }
+ if(i===5){
+   const bellows=component('monitorBellows');
+   const bottom=Math.min(...root.children.filter(m=>m.userData.piece==='monitorBellows').map(m=>m.geometry.boundingBox.min.y));
+   for(const time of [1.9,3.8]){
+     meta.demo={mode:'run',axis:'all',time};meta.rig(0,key);
+     assert.ok(time<2?bellows.scale.y<.4:bellows.scale.y>.99);
+     assert.ok(Math.abs(bellows.position.y+bottom*bellows.scale.y-bottom)<1e-6);
+     assert.equal(component('screen').scale.y,1);
    }
  }
  context.smsReleaseModel(root);

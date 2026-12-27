@@ -12,7 +12,7 @@ const links=['index.html','urunler.html','cnc.html'];
 fs.mkdirSync('urun',{recursive:true});
 for(const [i,item] of items.entries()){
  const path='urun/'+item.id+'.html',url=origin+'/'+path;
- const group=groups[Math.min(5,item.section)],name=item.name[0],specs=w.smsSpecs(i,0).rows;
+ const group=groups[Math.min(5,item.section)],name=item.name[0],{rows:specs,source}=w.smsSpecs(i,0);
  const description=name+' · '+specs.slice(0,3).map(pair=>pair.join(' ')).join(' · ')+'. '+group.name[0]+' / SMSMED Medikal';
  const schema={'@context':'https://schema.org','@type':'Product',name,url,description,image:origin+'/'+item.image,
    brand:{'@type':'Brand',name:'SMSMED'},category:group.name[0],
@@ -25,7 +25,7 @@ for(const [i,item] of items.entries()){
    '<script type="application/ld+json">'+JSON.stringify(schema)+'</script>'
  ].join('\n  ');
  const fallback='<noscript><h1>'+safe(name)+'</h1><img width="320" alt="'+safe(name)+'" src="'+item.image+'"><dl>'+
-   specs.map(([a,b])=>'<div><dt>'+safe(a)+'</dt><dd>'+safe(b)+'</dd></div>').join('')+'</dl><a href="urunler.html">Tüm ürünler</a></noscript>';
+   specs.map(([a,b])=>'<div><dt>'+safe(a)+'</dt><dd>'+safe(b)+'</dd></div>').join('')+'</dl><p>'+safe(source)+'</p><a href="urunler.html">Tüm ürünler</a></noscript>';
  fs.writeFileSync(path,html.replace('<head>','<head>\n  <base href="../">').replace(/<title>.*<\/title>/,tags)
    .replace('<body>','<body data-product="'+item.id+'">\n  '+fallback));
  links.push(path);

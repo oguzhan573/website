@@ -1,7 +1,7 @@
 /* Product demonstrations use the site's existing colour and type system. */
-.lab-slot{width:min(100%,780px);pointer-events:auto}
 .lab{position:relative;display:grid;gap:8px;justify-items:center;margin:13px auto 0;max-width:100%;font:600 13px/1.35 Manrope,Arial,sans-serif}
 .lab :is(.lab-modes,.lab-motion),.sync{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px}
+.lab .lab-motion:has([data-mode="lateral"]){max-width:min(100%,400px);min-width:0}
 .lab [hidden],.print-note{display:none!important}
 .lab button,.sync button,.links button,.compare-head button,.work-button{
  appearance:none;color:#d1e7f9;background:#071632cf;border:1px solid #92bee347;border-radius:22px;padding:9px 15px;min-height:40px;cursor:pointer;font:inherit;transition:background .2s,color .2s}
@@ -10,12 +10,6 @@
 .lab small:before{display:none!important}.lab small{letter-spacing:normal;text-transform:none;color:#b7cce2;font-size:11px;text-align:center}
 .lab label{display:flex;align-items:center;gap:14px}
 .lab input{accent-color:#a7eaff;width:126px;cursor:pointer;padding:0}
-#viewer .lab{margin:0}
-#viewer .lab-modes{background:#030d23bf;border-radius:24px;padding:4px}
-#viewer .lab button{font:inherit}
-.is-scan .stage:after{content:"";position:absolute;pointer-events:none;z-index:1;left:8%;width:84%;top:12%;height:12%;background:linear-gradient(transparent,#65e9ff22);border-bottom:1px solid #71e7feaa;mask-image:linear-gradient(90deg,transparent,#000 30% 70%,transparent)}
-@media(prefers-reduced-motion:no-preference){body:not(.paused) .is-scan .stage:after{animation:scan-line 3.1s ease-in-out infinite alternate}}
-@keyframes scan-line{to{top:73%}}
 .links button{padding:13px 21px;border-color:var(--line);background:none}
 #compare,.work-dialog{color:#eff8ff;background:#051127;border:1px solid #93d5fb4d;width:min(1040px,96vw);max-width:96vw;max-height:92dvh;border-radius:22px;padding:0 clamp(14px,3vw,38px) 26px;overscroll-behavior:contain;margin:auto;overflow:auto}
 #compare::backdrop,.work-dialog::backdrop{background:#01081ccd;backdrop-filter:blur(10px)}
@@ -41,8 +35,7 @@
 }
 @media(max-height:500px) and (orientation:landscape){
  #viewer .viewer-bottom{display:flex;justify-content:space-between;align-items:end}
- #viewer .lab-slot{width:auto;flex:1}.lab small{font-size:10px}
- #viewer .lab button{min-height:32px;padding:6px 9px}
+ .lab small{font-size:10px}
 }
 @media print{
  @page{margin:13mm}
@@ -58,6 +51,22 @@
 }
 
 #world{touch-action:pan-y;cursor:grab}#world:active{cursor:grabbing}
+.info :is(dt,dd){min-width:0;overflow-wrap:anywhere;hyphens:auto}
+.info dd{unicode-bidi:plaintext;max-width:60%}
+.info .spec-source{margin:12px 0 0;color:#a4bddc;font-size:13px}
+.spec-source a{color:inherit;text-underline-offset:4px}
+.info details dl{margin-bottom:0}
+@media screen and (min-width:821px){
+ .info.expanded-specs{display:block}
+ .expanded-specs dl{columns:2;column-gap:4vw}
+ .expanded-specs dl div{break-inside:avoid;padding:11px 0}
+ .expanded-specs .links{margin-top:20px}
+}
+@media print{
+ body:has(.printing) #results article.printing{break-inside:auto}
+ .printing .info dl div{break-inside:avoid;padding:4px 0;font-size:12px}
+ .printing .spec-source{color:#173054}
+}
 .route-info img{vertical-align:middle;margin-inline-end:5px;border-radius:3px}.route-info{color:#b5eaff;min-height:1.5em;margin:7px 0;font:600 14px Manrope,sans-serif}
 .work-actions,.documents{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
 .work-button{font-size:14px}
@@ -103,3 +112,16 @@ body:has(.work-dialog[open],#compare[open]){overflow:hidden}
 }
 @media(max-height:490px) and (orientation:landscape){.track.follow #station{display:grid;grid-template-columns:28% 1fr;gap:12px}.track.follow .station-head{grid-column:1/-1}}
 @media print{.printing .comparison .studio{display:none!important}.printing .comparison{display:block}.printing .photograph{width:100%}}
+
+/* Normal view callouts share the model's viewport and ignore gestures. */
+.piece-map{position:absolute;left:0;top:0;pointer-events:none;z-index:3;direction:ltr}
+body>.piece-map{position:fixed}
+.stage:not(.visible):not(#viewer .stage)>.piece-map,.piece-map[hidden],.piece-map span[hidden],body:has(dialog[open])>.piece-map,body:not(.ready)>.piece-map{display:none!important}
+.piece-map svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.piece-map path{stroke:#95e1fa;stroke-width:1.2;stroke-linejoin:round;stroke-linecap:round;fill:none;filter:drop-shadow(0 1px 1px #0009)}
+.piece-map span{position:absolute;box-sizing:border-box;transform:translateY(-50%);max-width:var(--piece-width);background:#061934eb;border-bottom:1px solid #7ad9f8;padding:3px 5px;color:#ebfaff;letter-spacing:0;text-align:center;overflow-wrap:anywhere;hyphens:auto;font:600 var(--piece-size)/1.14 Manrope,Arial,sans-serif}
+.piece-map span[data-side=l]{left:3px}
+.piece-map span[data-side=r]{right:3px}
+:lang(ar) .piece-map span{direction:rtl}
+@media(max-width:600px){.piece-map span{padding:2px 3px}.piece-map path{stroke-width:1}}
+@media print{.piece-map{display:none}}

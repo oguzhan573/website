@@ -1,0 +1,278 @@
+(()=>{
+ const strings=`room|Sanal ameliyathane|Virtual operating room|Виртуальная операционная|虚拟手术室|غرفة العمليات الافتراضية|Bloc opératoire virtuel|Virtueller OP|Quirófano virtual
+remote|İnteraktif kumanda|Interactive remote|Интерактивный пульт|交互遥控器|جهاز تحكم تفاعلي|Télécommande interactive|Interaktive Fernbedienung|Mando interactivo
+config|Ürün konfigüratörü|Product configurator|Конфигуратор|产品配置器|تخصيص المنتج|Configurateur|Produktkonfigurator|Configurador
+home|Genel görünüm|Overview|Общий вид|全景|نظرة عامة|Vue générale|Übersicht|Vista general
+table|Masa|Table|Стол|手术台|الطاولة|Table|Tisch|Mesa
+gas|Anestezi cihazı|Anaesthesia machine|Наркозный аппарат|麻醉机|جهاز التخدير|Appareil d’anesthésie|Narkosegerät|Máquina de anestesia
+light|Lamba|Light|Лампа|手术灯|المصباح|Éclairage|Leuchte|Lámpara
+reset|Sıfırla|Reset|Сброс|复位|إعادة ضبط|Réinitialiser|Zurücksetzen|Restablecer
+arms|Kol destekleri|Arm supports|Подлокотники|手臂支架|مساند الذراعين|Appuis-bras|Armstützen|Apoyabrazos
+iv|Serum askısı|IV pole|Инфузионная стойка|输液架|حامل المحاليل|Porte-sérum|Infusionsständer|Portasueros
+arch|Anestezi paravanı|Anaesthesia screen frame|Анестезиологическая ширма|麻醉屏架|إطار ستارة التخدير|Arceau d’anesthésie|Narkosebügel|Arco de anestesia
+grips|El tutacakları|Hand grips|Рукоятки|把手|مقابض اليد|Poignées|Handgriffe|Asideros
+knees|Diz destekleri|Knee supports|Опоры для коленей|膝托|مساند الركبتين|Appuis-genoux|Kniestützen|Apoyos de rodilla
+side|Yan destekler|Side supports|Боковые опоры|侧支架|دعامات جانبية|Appuis latéraux|Seitenstützen|Soportes laterales
+move|Döndürmek için sürükleyin|Drag to rotate|Перетащите для поворота|拖动旋转|اسحب للتدوير|Faites glisser pour pivoter|Zum Drehen ziehen|Arrastra para girar
+hold|Dokunun veya basılı tutun|Tap or press and hold|Нажмите или удерживайте|点击或长按|اضغط أو اضغط مطولاً|Touchez ou maintenez|Tippen oder gedrückt halten|Toca o mantén pulsado
+note|Temsili yerleşim · Uyumluluğu teyit edin|Illustrative layout · Confirm compatibility|Пример размещения · Уточните совместимость|示例布局 · 请确认兼容性|توزيع توضيحي · تحقق من التوافق|Exemple · Compatibilité à vérifier|Beispiel · Kompatibilität prüfen|Ejemplo · Confirma la compatibilidad
+closer|Yakınlaştır|Zoom in|Приблизить|放大|تكبير|Zoom avant|Vergrößern|Acercar
+farther|Uzaklaştır|Zoom out|Отдалить|缩小|تصغير|Zoom arrière|Verkleinern|Alejar
+unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|Требуется WebGL 2.|需要 WebGL 2。|يلزم WebGL 2.|WebGL 2 est requis.|WebGL 2 erforderlich.|Se requiere WebGL 2.`;
+ const words=Object.fromEntries(strings.split('\n').map(row=>{const [name,...a]=row.split('|');return [name,a]}));
+ const t=k=>words[k]?smsLocale.pick(words[k]):smsText(k);
+ const paths={
+   room:'M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10',
+   config:'M3 6h4m5 0h9M3 18h10m5 0h3M7 4h5v4H7zM13 16h5v4h-5z',
+   remote:'M6 3h12v18H6zM10 7h4m-4 4h.1m3.9 0h.1M10 15h.1m3.9 0h.1',
+   reset:'M3 5v6h6M3 11a9 9 0 1 1 2 7',
+   lift:'M2 10h20M12 6V2M9 5l3-3 3 3m-3 9v8m-3-3 3 3 3-3',
+   back:'M2 4l7 12h13M3 16h2m-2-4h1',
+   legs:'M2 9h12l7 10M19 9h3',
+   trend:'M2 7l20 9M8 19l4-7 4 7Z',
+   slide:'M2 7h20M6 12l-4 4 4 4M2 16h20m-4-4 4 4-4 4',
+   lateral:'M3 9l16-5 2 5-16 5ZM6 18q6 5 12-1m-4-1 4 1-1 4'
+ };
+ const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[k]+'"/></svg>';
+ const modes=['room','remote','config'];
+ const modeButton=(key,i)=>'<button type="button" data-or-mode="'+key+'" data-model="'+i+'">'+icon(key)+'<span>'+t(key)+'</span></button>';
+ function links(host,i){
+   const entry=document.createElement('div');entry.className='or-links';
+   entry.innerHTML=modes.map(k=>modeButton(k,i)).join('');host.append(entry);
+ }
+ const clip=(x,a,b)=>Math.max(a,Math.min(x,b));
+ const neutral=()=>({lift:0,back:0,legs:0,trend:0,slide:0,lateral:0});
+ function open(i,mode){
+   if(document.querySelector('#theatre'))return;
+   const dlg=document.createElement('dialog'),name=smsLocale.pick(items[i].name);
+   dlg.id='theatre';dlg.setAttribute('aria-label',t('room')+' · '+name);
+   const axes=Object.keys(neutral()).filter(k=>i!==2||k!=='legs');
+   const control=(k,d)=>'<button type="button" data-axis="'+k+'" data-dir="'+d+'" aria-label="'+t(k)+(d>0?' +':' −')+'">'+(k==='slide'?(d<0?'←':'→'):d<0?'−':'+')+'</button>';
+   const close=smsText('close');
+   dlg.innerHTML='<div class="or-top"><strong>SMSMED</strong><span>'+name+'</span><button type="button" class="or-close" aria-label="'+close+'">×</button></div>'+
+     '<div class="or-view"><canvas tabindex="0" aria-label="'+t('move')+'"></canvas><div class="or-zoom"><button aria-label="'+t('closer')+'">+</button><button aria-label="'+t('farther')+'">−</button><button aria-label="'+t('reset')+'">'+icon('reset')+'</button></div><div class="or-loading"><span>SMSMED</span></div></div>'+
+     '<nav class="or-tabs">'+modes.map(k=>modeButton(k,i)).join('')+'</nav>'+
+     '<div class="or-panel"><div data-page="room"><p>'+t('move')+'</p><div class="or-tours">'+['home','table','gas','light'].map(k=>'<button data-focus="'+k+'">'+t(k)+'</button>').join('')+'</div></div>'+
+     '<div data-page="remote"><p>'+t('hold')+'</p><div class="or-handset" dir="ltr">'+axes.map(k=>'<div class="or-key">'+control(k,-1)+'<span>'+icon(k)+t(k)+'<i></i></span>'+control(k,1)+'</div>').join('')+'<button class="or-zero">'+icon('reset')+t('reset')+'</button></div></div>'+
+     '<div data-page="config"><p>'+t('note')+'</p><div class="or-options"></div><button class="or-restore">'+icon('reset')+t('reset')+'</button></div></div>';
+   document.body.append(dlg);
+   const $=s=>dlg.querySelector(s),all=s=>[...dlg.querySelectorAll(s)];
+   const canvas=$('canvas'),load=$('.or-loading'),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+   let alive=true,frame=0,render,dispose=()=>{},pressed,clock=0,prev=0,dragTime=0,active='home';
+   const stop=()=>{pressed=null;for(const el of all('.or-key .down'))el.classList.remove('down')};
+   const dirty=()=>{if(alive&&render&&!frame&&!document.hidden)frame=requestAnimationFrame(tick)};
+   function visibility(){stop();prev=0;dirty()}
+   function clean(){
+     if(!alive)return;
+     alive=false;cancelAnimationFrame(frame);stop();resize.disconnect();
+     removeEventListener('blur',stop);removeEventListener('pagehide',exit);removeEventListener('motionchange',dirty);
+     document.removeEventListener('visibilitychange',visibility);
+     dispose();dlg.remove();dispatchEvent(new Event('motionchange'));
+   }
+   function exit(){dlg.close();clean()}
+   const resize=new ResizeObserver(dirty);
+   dlg.onclose=clean;$('.or-close').onclick=exit;
+   addEventListener('blur',stop);addEventListener('pagehide',exit);addEventListener('motionchange',dirty);
+   document.addEventListener('visibilitychange',visibility);
+   resize.observe(canvas);
+   let pose=neutral(),destination=neutral(),view,target,hardware;
+   const focus=key=>{
+     active=key;
+     target={
+       home:[0,1.43,0,.19,.12,4.57],
+       table:[0,.7,0,.52,.3,2.96],
+       gas:[-1.65,.81,-.69,.32,.11,2.88],
+       light:[.05,2.55,.02,-.32,-.33,2.85]
+     }[key];
+     if(key==='table'&&i===3)target[1]=.79;
+     if(!view||reduced)view=target.slice();
+     all('[data-focus]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.focus===key));
+     dirty();
+   };
+   function page(key){
+     mode=key;stop();dlg.dataset.mode=key;
+     all('[data-page]').forEach(p=>p.hidden=p.dataset.page!==key);
+     all('[data-or-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.orMode===key));
+     focus(key==='room'?'home':'table');
+   }
+   page(mode);dlg.showModal();
+   all('[data-or-mode]').forEach(b=>b.onclick=()=>page(b.dataset.orMode));
+   all('[data-focus]').forEach(b=>b.onclick=()=>focus(b.dataset.focus));
+   function move(button,step){
+     const {axis,dir}=button.dataset;
+     destination[axis]=clip(destination[axis]+step*Number(dir),(axis==='lift'||axis==='legs'&&i===3)?0:-1,1);
+     dirty();
+   }
+   for(const b of all('[data-axis]')){
+     b.onpointerdown=e=>{
+       if(!e.isPrimary||e.button!==0)return;
+       stop();b.setPointerCapture(e.pointerId);pressed=b;b.classList.add('down');move(b,.12);
+     };
+     b.onlostpointercapture=b.onpointerup=b.onpointercancel=stop;
+     b.onkeydown=e=>{
+       if(!['Enter',' '].includes(e.key))return;
+       e.preventDefault();if(!e.repeat){pressed=b;b.classList.add('down');move(b,.12)}
+     };
+     b.onkeyup=b.onblur=stop;
+     b.onclick=e=>{if(!e.detail)move(b,.12)};
+     b.oncontextmenu=e=>e.preventDefault();
+   }
+   $('.or-zero').onclick=()=>{stop();destination=neutral();dirty()};
+   const sync=()=>{
+     all('[data-kit]').forEach(b=>b.setAttribute('aria-pressed',hardware.options.get(b.dataset.kit).enabled));dirty();
+   };
+   const pointers=new Map();
+   function zoom(f){
+     target[5]=clip(target[5]*f,1.05,5.3);dirty();
+   }
+   const [add,subtract,home]=all('.or-zoom button');
+   add.onclick=()=>zoom(.82);subtract.onclick=()=>zoom(1.22);home.onclick=()=>focus(active);
+   canvas.onwheel=e=>{e.preventDefault();zoom(Math.exp(clip(e.deltaY*.0015,-.25,.25)))};
+   canvas.onkeydown=e=>{
+     if(['a','d','w','s'].includes(e.key.toLowerCase())){
+       const key=e.key.toLowerCase(),az=target[3];
+       const along=Number(key==='s')-Number(key==='w'),across=Number(key==='d')-Number(key==='a');
+       target[0]=clip(target[0]+.15*(Math.sin(az)*along+Math.cos(az)*across),-3,3);
+       target[2]=clip(target[2]+.15*(Math.cos(az)*along-Math.sin(az)*across),-3,3);
+       e.preventDefault();dirty();return;
+     }
+     if(e.key==='+'||e.key==='=')zoom(.82);
+     else if(e.key==='-')zoom(1.22);
+     else if(e.key==='Home')focus(active);
+     else if(e.key.startsWith('Arrow')){
+       target[3]+=.17*((e.key==='ArrowLeft')-(e.key==='ArrowRight'));
+       target[4]=clip(target[4]+.12*((e.key==='ArrowDown')-(e.key==='ArrowUp')),-.75,1.24);
+     }else return;
+     e.preventDefault();dirty();
+   };
+   canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,e)};
+   canvas.onlostpointercapture=e=>pointers.delete(e.pointerId);
+   canvas.onpointermove=e=>{
+     const p=pointers.get(e.pointerId);if(!p)return;
+     pointers.set(e.pointerId,e);
+     if(pointers.size===2){
+       const other=[...pointers.values()].find(v=>v!==e);
+       const distance=a=>Math.max(4,Math.hypot(a.clientX-other.clientX,a.clientY-other.clientY));
+       zoom(distance(p)/distance(e));
+     }else{
+       target[3]-=(e.clientX-p.clientX)*.008;
+       target[4]=clip(target[4]+(e.clientY-p.clientY)*.006,-.75,1.24);
+     }
+     dragTime=performance.now();dirty();
+   };
+   function tick(now){
+     frame=0;if(!alive||document.hidden)return;
+     const dt=Math.min(.06,(now-(prev||now-17))/1000);prev=now;
+     if(pressed)move(pressed,dt*.86);
+     let moving=false;
+     function approach(a,b,rate){
+       if(reduced||Math.abs(b-a)<.0004)return b;
+       moving=true;return a+(b-a)*(1-Math.exp(-dt*rate));
+     }
+     for(const k of axes)pose[k]=approach(pose[k],destination[k],16);
+     view=view.map((x,j)=>approach(x,target[j],now-dragTime<120?36:8));
+     all('.or-key').forEach((el,j)=>{
+       const val=pose[axes[j]],bar=el.querySelector('i');
+       bar.style.setProperty('--meter',(((axes[j]==='lift'||axes[j]==='legs'&&i===3)?val:(val+1)/2)*100).toFixed(2)+'%');
+     });
+     const running=mode==='room'&&!reduced&&!document.body.classList.contains('paused');
+     if(running)clock+=dt;
+     render();
+     if(moving||pressed||running)dirty();
+   }
+   function init(){
+     if(!alive)return;
+     const T=window.THREE;
+     const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false});
+     const scene=new T.Scene(),camera=new T.PerspectiveCamera(41,1,.025,32);
+     scene.background=new T.Color(0x92b4c1);
+     renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.98;
+     const env=smsEnvironment(renderer,scene);scene.environmentIntensity=.66;
+     const models=[];
+     smsRoom(scene);
+     const roomObjects=scene.children.filter(m=>m.isMesh);
+     dispose=()=>{
+       for(const model of models)smsReleaseModel(model);
+       for(const mesh of roomObjects){mesh.geometry.dispose();mesh.material.map?.dispose();mesh.material.dispose()}
+       key.shadow.dispose();env.dispose();renderer.dispose();renderer.forceContextLoss();
+     };
+     const key=new T.DirectionalLight(0xfff9ea,2.03);
+     key.position.set(-1.3,5,1.75);key.castShadow=true;
+     key.shadow.mapSize.setScalar(smsBudget.small?768:1536);
+     Object.assign(key.shadow.camera,{left:-3.15,right:3.15,bottom:-3.15,top:3.15,near:.5,far:12});
+     key.shadow.camera.updateProjectionMatrix();key.shadow.bias=-.00025;key.shadow.normalBias=.0028;
+     key.shadow.autoUpdate=false;key.shadow.needsUpdate=true;
+     scene.add(key);renderer.shadowMap.enabled=true;
+     const fill=new T.DirectionalLight(0xc6eeff,.84);fill.position.set(2,1,4);scene.add(fill);
+     const addModel=(index,x,z,size)=>{
+       const model=smsInstrument(index),scale=size||.001/model.userData.scale;
+       model.scale.setScalar(scale);
+       model.position.set(x,-model.userData.floor*scale,z);scene.add(model);models.push(model);
+       return model;
+     };
+     const table=addModel(i,0,0);
+     hardware=smsTableOptions(table);
+     const defaults=new Map([...hardware.options].map(([k,v])=>[k,v.enabled]));
+     const list=$('.or-options');
+     for(const [key] of hardware.options){
+       const b=document.createElement('button');b.dataset.kit=key;
+       const product={arms:24,iv:31,arch:16,grips:21,knees:23,side:33}[key];
+       b.innerHTML='<img alt="" src="'+items[product].image+'"><span>'+t(key)+'</span><i></i>';
+       b.onclick=()=>{hardware.toggle(key);sync()};list.append(b);
+     }
+     $('.or-restore').onclick=()=>{
+       for(const [k,v] of defaults)if(v!==hardware.options.get(k).enabled)hardware.toggle(k);
+       sync();
+     };
+     sync();
+     const gas=addModel(5,-1.65,-.69,.805);gas.rotation.y=.37;
+     const light=addModel(8,0,-.05,1.22);light.position.y=3.20+light.userData.floor*1.22;
+     // The surgical light has its own ceiling mount and stays fixed while the camera orbits.
+     for(const m of light.children)if(m.isMesh)m.castShadow=false;
+     table.userData.demo={mode:'run',pose};
+     gas.userData.demo={mode:'run',time:0};
+     const bulb=smsFinishMaterials.bulb.clone();bulb.emissiveIntensity=2.2;bulb.userData.local=true;
+     for(const m of light.children)if(m.material===smsFinishMaterials.bulb){m.material=bulb;m.userData.shell=bulb}
+     let width=0,height=0,shadowState='';
+     render=()=>{
+       const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
+       if(w!==width||h!==height){
+         width=w;height=h;
+         renderer.setPixelRatio(Math.min(devicePixelRatio,smsBudget.small?1.35:1.8,Math.sqrt(2400000/(w*h))));
+         renderer.setSize(w,h,false);camera.aspect=w/h;
+         camera.fov=Math.atan(Math.tan(.382)*Math.max(1,1.33/camera.aspect))*360/Math.PI;
+         camera.updateProjectionMatrix();
+       }
+       const [x,y,z,az,el,dist]=view;
+       const horizontal=dist*Math.cos(el);
+       camera.position.set(clip(x+horizontal*Math.sin(az),-4.3,4.3),clip(y+dist*Math.sin(el),.18,3.1),clip(z+horizontal*Math.cos(az),-4.12,4.4));
+       camera.lookAt(x,y,z);
+       if(active==='table')light.visible=camera.position.y<1.83;
+       else light.visible=true;
+       gas.userData.demo.time=clock;
+       gas.userData.rig(0,key);
+       table.userData.rig(0,key);hardware.sync();
+       const revision=[...Object.values(pose),...[...hardware.options.values()].map(v=>v.enabled)].join('/');
+       key.shadow.needsUpdate=shadowState!==revision;shadowState=revision;
+       renderer.render(scene,camera);load.hidden=true;
+     };
+     dirty();
+   }
+   canvas.addEventListener('webglcontextlost',()=>{if(alive)exit()});
+   requestAnimationFrame(()=>requestAnimationFrame(()=>{
+     try{init()}catch(err){console.error(err);load.textContent=t('unavailable')}
+   }));
+ }
+ window.smsTheatre={links,open};
+ document.addEventListener('click',e=>{
+   const b=e.target.closest('[data-or-mode]');if(!b||b.closest('#theatre'))return;
+   open(+b.dataset.model,b.dataset.orMode);
+ });
+ const copyHost=document.querySelector('.product .product-copy');
+ if(copyHost&&window.THREE){
+   const entry=document.createElement('div');entry.className='or-entry';
+   const translate=()=>entry.innerHTML=modeButton('room',0);
+   translate();copyHost.append(entry);
+   new MutationObserver(translate).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+ }
+})();

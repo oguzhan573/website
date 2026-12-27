@@ -30,7 +30,7 @@
   function reset(){
     Object.assign(angles[view.index],{yaw:0,pitch:0,manual:true});
     Object.assign(view,{zoom:1,x:0,y:0});
-    view.demo?.reset();pan(false);
+    pan(false);
     update();
   }
   function rotate(index,x,y,element){
@@ -61,13 +61,11 @@
     pan(false);
     document.body.classList.add('inspecting');
     dialog.showModal();
-    const slot=document.createElement('div');slot.className='lab-slot';$('.viewer-bottom').prepend(slot);
-    view.demo=smsControls(slot,[0,5,8,13,15,22][index],refresh);
     update();
   }
   $('#exit-view').onclick=()=>dialog.close();
   dialog.addEventListener('close',()=>{
-    pointers.clear();dialog.querySelector('.lab-slot')?.remove();dialog.classList.remove('is-scan');view.demo=null;
+    pointers.clear();
     Object.assign(angles[view.index],{yaw:0,pitch:0,manual:false});
     Object.assign(view,{index:-1,zoom:1,x:0,y:0});
     document.body.classList.remove('inspecting');
@@ -78,7 +76,6 @@
   move.onclick=()=>pan(!stage.classList.contains('moving'));
   $('#reset-view').onclick=reset;
   dialog.addEventListener('wheel',e=>{
-    if(e.target.closest('.lab'))return;
     e.preventDefault();
     zoom(Math.exp(clamp(-e.deltaY*(e.deltaMode ? .04 : .0016),-.45,.45)),e.clientX,e.clientY);
   },{passive:false});
@@ -98,15 +95,9 @@
   });
   const point=e=>({x:e.clientX,y:e.clientY});
   stage.oncontextmenu=e=>e.preventDefault();
-  let press;
   stage.onpointerdown=e=>{
-    press=e.isPrimary?point(e):null;
     stage.setPointerCapture(e.pointerId);
     pointers.set(e.pointerId,point(e));
-  };
-  stage.onpointerup=e=>{
-    if(press&&view.index===0&&view.remote&&Math.hypot(e.clientX-press.x,e.clientY-press.y)<5&&Math.hypot(e.clientX-view.remote.x,e.clientY-view.remote.y)<Math.max(18,22*view.zoom))view.demo.handset();
-    press=null;
   };
   stage.onlostpointercapture=e=>pointers.delete(e.pointerId);
   stage.onpointermove=e=>{

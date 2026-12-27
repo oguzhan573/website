@@ -7,10 +7,14 @@ const read=file=>fs.readFileSync(path.join(__dirname,'..',file),'utf8');
 const page={document:{getElementById:()=>null,documentElement:{}},THREE:{}};
 page.window=page;
 vm.createContext(page);
-for(const file of ['catalog','locale','studio','specs']){
+for(const file of ['catalog','locale','studio','parts','specs']){
   vm.runInContext(read('js/'+file+'.js'),page,{filename:file});
 }
 const {codes,apply,pick,content}=page.smsLocale;
+for(const [id,terms] of Object.entries(vm.runInContext('smsTerms',page))){
+  assert.equal(terms.length,codes.length,id);
+  assert.ok(terms.every(s=>s.trim()),id);
+}
 const {items,groups,sections,copy}=vm.runInContext('({items,groups,sections,copy})',page);
 assert.equal(codes.join(','),'tr,en,ru,zh,ar,fr,de,es');
 const phrases=new Set();
@@ -41,7 +45,14 @@ for(const [index,code] of codes.entries()){
     if(pick([term,'__fallback__'])==='__fallback__')missing.push(code+' '+term);
   }
   for(const [i,item] of items.entries()){
-    const {rows,labels}=page.smsSpecs(i,index);
+    const {rows,labels,source}=page.smsSpecs(i,index);
+    const names=page.smsPartNames(i,index),overview=page.smsOverview(i,index);
+    assert.ok(names.length>=2 && names.length<=4 && overview.length===names.length);
+    for(const label of [...names,...overview])assert.ok(label?.trim()&&!/Minderle|undefined|\d+ mm|\d+ lx|\|/.test(label),code+' '+i+' '+label);
+    assert.equal(new Set(rows.map(row=>row[0])).size,rows.length,code+' '+item.id);
+    assert.ok(source&&!source.includes('@'),item.id);
+    if(i===5||i===7)assert.equal(rows.some(row=>row[1].includes('PSV')),i===5);
+    if(i===0||i===1||i===3)assert.ok(rows.some(row=>row[1]===(i===0?'400 mm':'250 mm')));
     assert.ok(rows.length&&labels.length,item.id);
     for(const text of [pick(item.name),...rows.flat(),...labels]){
       assert.ok(text?.trim()&&!/undefined|\|/.test(text),code+' '+item.id+' '+text);

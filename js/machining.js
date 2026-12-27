@@ -11,8 +11,6 @@
     contact:'İletişim ↗|Contact ↗|Контакты ↗',
     intro:'Hassas CNC Talaşlı İmalat makinelerimizle, projenizde öngördüğünüz toleranslar içinde hassas imalatlar gerçekleştiriyoruz.|Our precision CNC machines produce parts within the tolerances specified for your project.|Наши прецизионные станки с ЧПУ изготавливают детали в пределах допусков вашего проекта.|我们使用精密数控机床，按照项目规定的公差加工零件。|نصنّع القطع بآلات التحكم الرقمي الدقيقة وفق حدود التفاوت المحددة لمشروعكم.',
     model:'Etkileşimli 3D model|Interactive 3D model|Интерактивная 3D-модель',
-    playFilm:'Videoyu oynat|Play video|Воспроизвести видео',
-    pauseFilm:'Videoyu duraklat|Pause video|Приостановить видео',
     focusCut:'İşlem detayı|Close-up|Крупный план',
     wide:'Genel görünüm|Full view|Общий вид',
     unload:'İşlenen parça alınıyor|Unloading part|Снятие детали|取出工件|إخراج القطعة',
@@ -22,6 +20,7 @@
     defence:'Savunma|Defence|Оборона|国防|الدفاع',
     aviation:'Havacılık|Aviation|Авиация|航空|الطيران',
     medical:'Medikal|Medical|Медицина|医疗|القطاع الطبي',
+    automotive:'Otomotiv|Automotive|Автомобилестроение|汽车工业|صناعة السيارات|Automobile|Automobilindustrie|Automoción',
     research:'Ar-Ge|R&D|НИОКР|研发|البحث والتطوير',
     turn:'T01 · Kaba tornalama|T01 · Rough turning|T01 · Черновое точение',
     index:'T01 → T02 · Taret dönüşü|T01 → T02 · Indexing|T01 → T02 · Поворот револьвера',
@@ -35,8 +34,6 @@
     withdraw:'Takım geri çekiliyor|Retracting tool|Отвод инструмента',
     gesture:'Sürükleyerek döndürün. Yakınlaştırmak için + tuşunu kullanın.|Drag to rotate. Use + to zoom in.|Перетащите для вращения. Нажмите + для увеличения.',
     fallback:'3D görünüm için WebGL 2 gerekir.|WebGL 2 required.|Требуется WebGL 2.',
-    materialsLink:'Malzemeler|Materials|Материалы',
-    materials:'İşlediğimiz Malzemeler|Materials we machine|Обрабатываемые материалы',
     process:'Talepten teslimata|From enquiry to delivery|От заявки до поставки',
     previous:'Önceki aşama|Previous step|Предыдущий этап',
     next:'Sonraki aşama|Next step|Следующий этап',
@@ -50,22 +47,13 @@
   const label=k=>t(words[k]);
   document.querySelectorAll('[data-t]').forEach(el=>el.textContent=label(el.dataset.t));
   document.title=label('title')+' | SMSMED Medikal';
-  const film=$('#cut-film'),toggle=$('#film-toggle');
-  let wantsFilm=!still,inView=false;
-  const syncFilm=()=>{
-    const action=label(film.paused?'playFilm':'pauseFilm');
-    toggle.title=action;toggle.setAttribute('aria-label',action);
-    toggle.dataset.playing=String(!film.paused);
-  };
+  const film=$('#cut-film');
+  let inView=false;
   const updateFilm=()=>{
-    if(wantsFilm&&inView&&!document.hidden)film.play().catch(syncFilm);
+    if(!still&&inView&&!document.hidden)film.play().catch(()=>{});
     else film.pause();
   };
   film.muted=true;
-  for(const event of ['play','pause'])film.addEventListener(event,syncFilm);
-  film.addEventListener('error',()=>{toggle.hidden=true});
-  toggle.onclick=()=>{wantsFilm=film.paused;updateFilm()};
-  syncFilm();toggle.hidden=!!film.error;
   new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;updateFilm()}).observe(film);
   document.addEventListener('visibilitychange',updateFilm);
   const operations=[
@@ -167,22 +155,23 @@
   document.addEventListener('visibilitychange',schedule);
   new IntersectionObserver(([e])=>{visible=e.isIntersecting;schedule()},{threshold:.22}).observe(station);
   const T=window.THREE;
-  const codes=['ST-10','ST-30Y','VF-2','UMC-750'];
-  const types=['Yatay torna|Horizontal lathe|Горизонтальный станок','Y eksenli torna|Y-axis lathe|Токарный станок с осью Y','Dik işleme merkezi|Vertical machining centre|Вертикальный центр','5 eksenli işleme merkezi|5-axis machining centre|5-осевой обрабатывающий центр'];
+  const codes=['ST-10','ST-30Y','VF-2','4X'];
+  const types=['Yatay torna|Horizontal lathe|Горизонтальный станок','Y eksenli torna|Y-axis lathe|Токарный станок с осью Y','Dik işleme merkezi|Vertical machining centre|Вертикальный центр','4 eksenli işleme merkezi|4-axis machining centre|4-осевой обрабатывающий центр'];
   const rows=[
     ['X / Z','Ø 305 × 406 mm','6000','12'],
     ['X / Y / Z / C','Ø 349 × 826 mm','3400','12'],
     ['X / Y / Z','762 × 406 × 508 mm','8100','20'],
-    ['X / Y / Z / B / C','762 × 508 × 508 mm','8100','30 + 1']
+    ['X / Y / Z / C','X / Y / Z','C · 360°']
   ];
   rows.forEach((values,id)=>{
     const row=$('#lathe').content.firstElementChild.cloneNode(true);
     $('#machines').append(row);
     const q=s=>row.querySelector(s);
     row.querySelectorAll('[data-t]').forEach(el=>el.textContent=label(el.dataset.t));
-    const name=t(id<2?'CNC Torna|CNC Lathe|Токарный станок':'CNC Freze|CNC Mill|Фрезерный станок')+' · '+codes[id];
+    const name=t(id<2?'CNC Torna|CNC Lathe|Токарный станок':'CNC Freze|CNC Mill|Фрезерный станок')+' · '+(id===3?t(types[id]):codes[id]);
     const labels=['Eksenler|Axes|Оси',id<2?'Azami çap × boy|Max. diameter × length|Макс. диаметр × длина':'X / Y / Z hareketi|X / Y / Z travel|Ход X / Y / Z','İş mili devri|Spindle speed|Обороты шпинделя','Takım kapasitesi|Tool capacity|Число инструментов'];
-    q('.machine-info').innerHTML='<span class="caption">0'+(id+1)+' / 04 &nbsp; · &nbsp; '+t(types[id])+'</span><h2>'+name+'</h2><dl>'+values.map((v,k)=>'<div><dt>'+t(labels[k])+'</dt><dd>'+v+(k===2?' '+t('dev/dk|rpm|об/мин'):'')+'</dd></div>').join('')+'</dl>';
+    if(id===3)labels.splice(1,3,'Doğrusal eksenler|Linear axes|Линейные оси','Döner tabla|Rotary table|Поворотный стол');
+    q('.machine-info').innerHTML='<span class="caption">0'+(id+1)+' / 04 &nbsp; · &nbsp; '+t(types[id===3?2:id])+'</span><h2>'+name+'</h2><dl>'+values.map((v,k)=>'<div><dt>'+t(labels[k])+'</dt><dd>'+v+(k===2&&id!==3?' '+t('dev/dk|rpm|об/мин'):'')+'</dd></div>').join('')+'</dl>';
     const canvas=q('.area canvas'),zone=q('.area');
     const gl=T&&canvas.getContext('webgl2',{antialias:true,alpha:true});
     const initialYaw=[-.21,.23,-.32,-.44][id],initialPitch=[.085,.105,.13,.1][id];
@@ -307,27 +296,4 @@
     canvas.setAttribute('aria-label',name+' · '+label('gesture'));
     play(false);
   });
-  const metals=[
-    ['Demir|Iron|Железо',0x777f88,.54,.8,
-      'Bağlantı plakaları ve taşıyıcı parçalar için malzeme sınıfını yük ve kullanım ortamına göre belirliyoruz. Nemli ortamlarda yüzey korumasını da değerlendiriyoruz.|For brackets and support parts, we select a grade based on load and service conditions. We also consider a protective finish for damp environments.|Для опор и креплений подбираем марку по нагрузке и условиям работы. Во влажной среде учитываем защиту поверхности.'],
-    ['Paslanmaz çelik|Stainless steel|Нержавеющая сталь',0xc1c9d1,.235,.91,
-      'Temizlik ve korozyon direncinin önemli olduğu parçalarda alaşım ve yüzey kalitesini birlikte ele alıyoruz. Flanş ve millerde geçme yüzeylerini teknik resme göre kontrol ediyoruz.|When corrosion resistance and cleaning matter, we consider alloy grade and surface finish together. We check mating surfaces on flanges and shafts against the drawing.|Для деталей, требующих стойкости к коррозии и частой очистки, учитываем марку сплава и качество поверхности. Посадки фланцев и валов сверяем с чертежом.'],
-    ['Pirinç|Brass|Латунь',0xf2bd54,.29,.87,
-      'Dişli bağlantılarda ve küçük torna parçalarında pirincin işlenebilirliğinden yararlanıyoruz. Diş ölçüsünü, iç çapı ve sızdırmazlık yüzeyini projeye göre belirliyoruz.|We use brass for threaded fittings and small turned components. Thread dimensions, bores and sealing faces depend on the project.|Используем латунь для резьбовых соединений и малых точёных деталей. Размер резьбы, отверстия и уплотнительные поверхности зависят от проекта.'],
-    ['Alüminyum|Aluminium|Алюминий',0xc6d7e2,.36,.84,
-      'Hafif gövdelerde, bağlantı plakalarında ve prototiplerde frezeleme ile cepler, kanallar ve delikler açıyoruz. İnce cidarlı bölgelerde bağlama noktalarını parçanın şekline göre seçiyoruz.|We mill pockets, slots and holes in lightweight housings, mounting plates and prototypes. We adapt the clamping points to the shape of thin walls.|Фрезеруем карманы, пазы и отверстия в лёгких корпусах, плитах и прототипах. Точки крепления выбираем с учётом тонких стенок.'],
-    ['Bronz|Bronze|Бронза',0xce8746,.31,.84,
-      'Kılavuz burçlarda ve kaymalı yataklarda iç çap ile mil arasındaki boşluğu dikkate alıyoruz. Bronz alaşımını seçerken yük, hareket ve yağlama koşullarını inceliyoruz.|For guide bushes and plain bearings, we check shaft clearance. Load, motion and lubrication conditions guide the choice of bronze alloy.|Для втулок и подшипников скольжения учитываем зазор между валом и отверстием. Выбор бронзы зависит от нагрузки, движения и смазки.']
-  ];
-  const buttons=metals.map(([name,,,,note],i)=>{
-    const b=document.createElement('button');
-    b.innerHTML='<i aria-hidden="true"></i><span>'+t(name)+'</span>';
-    b.onclick=()=>{
-      buttons.forEach((el,n)=>el.setAttribute('aria-pressed',String(i===n)));
-      $('#metal-note').textContent=t(note);
-    };
-    $('#metals').append(b);
-    return b;
-  });
-  buttons[0].click();
 })();
