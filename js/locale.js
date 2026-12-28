@@ -48,7 +48,7 @@ Türkiye’de ve ülke dışında*|我们为土耳其和海外客户提供保养
 7/24 Teknik Destek|全天候技术支持|دعم فني على مدار الساعة|Assistance technique 24 h/24 et 7 j/7|Technischer Support rund um die Uhr|Asistencia técnica 24/7
 CNC Çözümlerimiz|数控加工方案|حلول التصنيع الرقمي|Solutions CNC|CNC-Lösungen|Soluciones CNC
 Hassas İşleme|精密加工|التشغيل الدقيق|Usinage de précision|Präzisionsbearbeitung|Mecanizado de precisión
-CNC frezelemede dönen*|数控铣削通过旋转刀具加工平面、沟槽和型腔。车削通过旋转工件加工圆柱面。|في التفريز تدور الأداة لتشكيل السطوح والقنوات، وفي الخراطة تدور القطعة لتشكيل الأسطح الأسطوانية.|En fraisage CNC, l’outil rotatif suit une trajectoire programmée à la surface du métal. L’animation montre comment il usine une rainure circulaire dans une plaque de liaison.|Beim CNC-Fräsen folgt das rotierende Werkzeug einer programmierten Bahn auf der Metalloberfläche. Die Animation zeigt, wie es eine Ringnut in eine Verbindungsplatte fräst.|En el fresado CNC, la herramienta giratoria sigue una trayectoria programada sobre el metal. La animación muestra cómo mecaniza una ranura circular en una placa de unión.
+Dört eksenli Frontier VMC 65*|探索四轴 Frontier VMC 65 的加工过程，360° 查看两台数控车床和两台立式加工中心。|استكشف طريقة العمل على ماكينة Frontier VMC 65 رباعية المحاور وشاهد مخرطتين ومركزي تشغيل رأسيين بزاوية 360 درجة.|Découvrez l’usinage sur le Frontier VMC 65 à quatre axes. Explorez nos deux tours CNC et nos deux centres verticaux à 360°.|Entdecken Sie die Bearbeitung mit der vierachsigen Frontier VMC 65. Betrachten Sie unsere zwei CNC-Drehmaschinen und zwei vertikalen Bearbeitungszentren in 360°.|Descubra el mecanizado en el Frontier VMC 65 de cuatro ejes. Explore en 360° los dos tornos CNC y los dos centros de mecanizado verticales.
 Servis talebi oluştur|申请维修|طلب خدمة|Demander une intervention|Service anfordern|Solicitar servicio
 Bize ulaşın|联系方式|اتصل بنا|Nous contacter|Kontakt aufnehmen|Contáctenos
 Bize yazın|留言|راسلنا|Écrivez-nous|Schreiben Sie uns|Escríbanos
@@ -112,7 +112,7 @@ Veteriner Masaları|兽医手术台|الطاولات البيطرية|Tables vé
 Yedek Parçalar|备件|قطع الغيار|Pièces détachées|Ersatzteile|Repuestos
 Ameliyat masası yedek parçaları|手术台备件|قطع غيار طاولات العمليات|Pièces pour tables d’opération|Ersatzteile für OP-Tische|Repuestos para mesas de operaciones
 Anestezi cihazı yedek parçaları|麻醉机备件|قطع غيار أجهزة التخدير|Pièces pour appareils d’anesthésie|Ersatzteile für Anästhesiegeräte|Repuestos para equipos de anestesia
-EH-5F, EM-4F*|比较 EH-5F、EM-4F、通用和骨科手术台。|قارن بين طاولات EH-5F وEM-4F والطاولات العامة وطاولات العظام.|Comparez les tables d’opération EH-5F, EM-4F, universelles et orthopédiques.|Vergleichen Sie die Modelle EH-5F und EM-4F sowie Universal- und Orthopädie-OP-Tische.|Compare las mesas de operaciones EH-5F, EM-4F, universales y ortopédicas.
+EH-5F, EM-4F*|查看 EH-5F、EM-4F、通用及骨科手术台。|استكشف طاولات العمليات EH-5F وEM-4F والطاولات العامة وطاولات العظام.|Découvrez les tables EH-5F, EM-4F, universelles et orthopédiques.|Entdecken Sie EH-5F, EM-4F, Universal- und Orthopädie-OP-Tische.|Descubra las mesas EH-5F, EM-4F, universales y ortopédicas.
 Manuel, otomatik*|查看手动、自动、便携式麻醉机与 CWH-1020 呼吸机。|استعرض أجهزة التخدير اليدوية والآلية والمحمولة وجهاز التنفس CWH-1020.|Découvrez nos appareils d’anesthésie manuels, automatiques et portables ainsi que le respirateur CWH-1020.|Entdecken Sie manuelle, automatische und tragbare Anästhesiegeräte sowie das Beatmungsgerät CWH-1020.|Conozca los equipos de anestesia manuales, automáticos y portátiles y el ventilador CWH-1020.
 Tavana monte*|探索吊顶式与移动式 LED 和卤素照明设备。|اكتشف مصابيح LED والهالوجين السقفية والمتحركة.|Découvrez les éclairages LED et halogènes sur pied ou au plafond.|Entdecken Sie mobile und deckenmontierte LED- und Halogenleuchten.|Descubra los sistemas de iluminación LED y halógena de techo y móviles.
 Üç fonksiyonlu*|查看三功能妇科检查床的设计和技术参数。|تعرّف على مواصفات طاولة الفحص النسائي ثلاثية الوظائف.|Découvrez la conception et les caractéristiques de la table de gynécologie à trois fonctions.|Erfahren Sie mehr über Aufbau und technische Daten des gynäkologischen Tisches mit drei Funktionen.|Conozca el diseño y las características de la mesa ginecológica de tres funciones.
@@ -122,7 +122,6 @@ Ameliyat masaları için*|手术台支架与控制器、麻醉回路及配件。
 Etkileşimli 3D model|交互式三维模型|نموذج تفاعلي ثلاثي الأبعاد|Modèle 3D interactif|Interaktives 3D-Modell|Modelo 3D interactivo
 Teknik bilgiler|技术参数|المواصفات الفنية|Caractéristiques techniques|Technische Daten|Datos técnicos
 Sürükleyerek döndür|拖动旋转|اسحب للتدوير|Faire glisser pour tourner|Zum Drehen ziehen|Arrastre para girar
-360° Döndür|旋转 360°|تدوير 360°|Rotation à 360°|360°-Drehung|Girar 360°
 Döndürmek için sürükleyin*|拖动旋转，双指缩放|اسحب للتدوير وقرّب بإصبعين|Glissez pour tourner, pincez pour zoomer|Zum Drehen ziehen, mit zwei Fingern zoomen|Arrastre para girar y use dos dedos para ampliar
 Sürükleyerek döndürün ·*|拖动旋转，滚轮缩放，右键拖动平移|اسحب للتدوير واستخدم العجلة للتكبير والزر الأيمن للتحريك|Glisser pour tourner · Molette pour zoomer · Clic droit pour déplacer|Ziehen zum Drehen · Mausrad zum Zoomen · Rechte Maustaste zum Verschieben|Arrastre para girar · Rueda para ampliar · Botón derecho para desplazar
 Taşı|平移|تحريك|Déplacer|Verschieben|Mover
@@ -403,6 +402,19 @@ Montaj ve son kontrol|装配与终检|التجميع والفحص النهائي
 Montaj gereken projelerde parçaları bir *|检查装配、孔位和间隙，并核对图纸及数量。|نفحص التجميع ومحاذاة الثقوب والخلوص ونقارن الأبعاد والكميات بالطلب.|Si le projet nécessite un montage, nous assemblons les pièces et vérifions l’alignement des trous et les jeux de fonctionnement. Le contrôle final porte sur les surfaces et les quantités par rapport à la commande.|Bei Montageprojekten fügen wir die Teile zusammen und prüfen Bohrungsflucht und Bewegungsspiel. Abschließend gleichen wir Oberflächen und Stückzahl mit der Bestellung ab.|En proyectos con montaje, ensamblamos las piezas y comprobamos la alineación de los orificios y las holguras de movimiento. En el control final verificamos las superficies y la cantidad respecto al pedido.
 Paketleme ve teslimat|包装与交付|التعبئة والتسليم|Emballage et livraison|Verpackung und Lieferung|Embalaje y entrega
 İşlenmiş yüzeyleri taşıma sırasında koru*|保护加工表面，按订单包装并随检验文件发货。|نحمي الأسطح ونعبئ القطع وفق الطلب ونشحنها مع وثائق الفحص.|L’emballage protège les surfaces usinées pendant le transport. Nous expédions les pièces à l’adresse convenue avec les documents de contrôle prévus dans la commande.|Wir verpacken die Teile so, dass die bearbeiteten Flächen beim Transport geschützt sind. Wir liefern sie mit den vereinbarten Prüfunterlagen an die gewünschte Adresse.|Embalamos las piezas para proteger las superficies mecanizadas durante el transporte. Las enviamos a la dirección acordada junto con los documentos de control especificados en el pedido.
+Makine tipi|机床类型|نوع الماكينة|Type de machine|Maschinentyp|Tipo de máquina
+4 eksenli dik işleme merkezi|四轴立式加工中心|مركز تشغيل رأسي رباعي المحاور|Centre vertical 4 axes|4-Achs-Vertikalzentrum|Centro vertical de 4 ejes
+Kabin|防护罩|المقصورة|Cabine|Einhausung|Cabina
+Tek sürgülü kapı|单扇滑门|باب منزلق واحد|Porte coulissante|Einzelschiebetür|Puerta corredera simple
+Çift sürgülü kapı|双扇滑门|بابان منزلقان|Deux portes coulissantes|Doppelschiebetür|Puertas correderas dobles
+Kumanda paneli|操作面板|لوحة التحكم|Pupitre|Bedienpult|Panel de control
+Sağ konsol|右侧控制台|وحدة يمنى|Console à droite|Rechte Konsole|Consola derecha
+Askılı konsol|悬挂式控制台|وحدة معلقة|Console suspendue|Hängepult|Consola suspendida
+Gövdeye gömülü|嵌入式|مدمجة|Intégré|Integriert|Integrado
+Ayrı ekran ve eğimli tuş paneli|显示器和倾斜键盘|شاشة ولوحة مفاتيح مائلة|Écran et clavier incliné|Display und geneigtes Tastenfeld|Pantalla y teclado inclinado
+Gözlem alanı|观察窗|نوافذ المراقبة|Hublots|Sichtfenster|Ventanillas
+Ön pencere|前部|أمامية|Avant|Vorn|Frontal
+Ön ve yan pencereler|前部和侧面|أمامية وجانبية|Avant et latéral|Vorn und seitlich|Frontales y laterales
 Yatay torna|卧式车床|مخرطة أفقية|Tour horizontal|Horizontaldrehmaschine|Torno horizontal
 Y eksenli torna|Y 轴车床|مخرطة بمحور Y|Tour à axe Y|Drehmaschine mit Y-Achse|Torno con eje Y
 Dik işleme merkezi|立式加工中心|مركز تشغيل رأسي|Centre d’usinage vertical|Vertikalbearbeitungszentrum|Centro de mecanizado vertical

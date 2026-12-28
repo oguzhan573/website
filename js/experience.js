@@ -13,8 +13,6 @@ slide|Sliding|Sliding|Продольный сдвиг|纵向平移|انزلاق 
 lateral|Lateral|Lateral tilt|Боковой наклон|侧倾|إمالة جانبية|Inclinaison latérale|Seitneigung|Inclinación lateral
 power|Işık şiddeti|Brightness|Яркость|亮度|السطوع|Intensité|Helligkeit|Intensidad
 demo|Temsili gösterim · Teknik çizim değildir|Illustration only · Not an engineering drawing|Иллюстрация, не технический чертёж|示意图，非工程图|عرض توضيحي وليس رسماً هندسياً|Illustration sans valeur de plan technique|Schematische Darstellung, keine technische Zeichnung|Ilustración orientativa, sin valor de plano técnico
-compare|Karşılaştır|Compare|Сравнить|对比|مقارنة|Comparer|Vergleichen|Comparar
-linked|Eş zamanlı döndürme|Linked rotation|Синхронное вращение|同步旋转|دوران متزامن|Rotation synchronisée|Synchron drehen|Giro sincronizado
 print|Teknik föy · PDF|Data sheet · PDF|Спецификация · PDF|参数表 · PDF|المواصفات · PDF|Fiche technique · PDF|Datenblatt · PDF|Ficha técnica · PDF
 details|Ürün sayfası|Product page|Страница изделия|产品页面|صفحة المنتج|Fiche produit|Produktseite|Página de producto
 catalog|Kataloğa dön|Back to catalogue|К каталогу|返回目录|العودة إلى الكتالوج|Retour au catalogue|Zum Katalog|Volver al catálogo
@@ -64,7 +62,7 @@ window.smsControls=(host,index,refresh)=>{
    const k=e.target.dataset.mode;if(!k)return;
    if(['normal','parts','run'].includes(k)){state.mode=k;state.axis='all'}
    else state.axis=k;
-   state.time=0;update();
+   state.suspended=false;state.time=0;update();
    const stage=host.querySelector('.stage');
    if(stage){
      const top=stage.getBoundingClientRect().top,margin=(document.getElementById('liste')?.offsetHeight||0)+8;
@@ -75,11 +73,13 @@ window.smsControls=(host,index,refresh)=>{
  panel.oninput=e=>{state.power=e.target.value/100;refresh()};
  state.reset=()=>{state.time=0;state.mode='normal';state.axis='all';state.amount=0;update()};
  state.tick=(dt,stop)=>{
+   // Reduced motion applies to automatic transitions. "Run" is a direct user action.
    const end=Number(state.mode==='parts'),still=stop||reduce.matches;
    if(Math.abs(end-state.amount)>.001&&!still)state.amount+=(end-state.amount)*(1-Math.exp(-dt*7));
    else state.amount=end;
-   if(state.mode==='run')state.time=still?2:state.time+dt;
-   return state.amount!==end||(!still&&state.mode==='run');
+   const running=state.mode==='run'&&!state.suspended;
+   if(running)state.time+=dt;
+   return state.amount!==end||running;
  };
  state.reset();
  return state;

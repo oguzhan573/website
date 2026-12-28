@@ -26,12 +26,6 @@
   let selected=-1,redraw=()=>{},language=0;
   let pointAt=()=>{},select=()=>{};
   const ankara=[39.93,32.86];
-  function distanceToPin(i){
-    const rad=Math.PI/180,[lat,lon]=destinations[i].slice(3);
-    const h=Math.sin((lat-ankara[0])*rad/2)**2+
-      Math.cos(lat*rad)*Math.cos(ankara[0]*rad)*Math.sin((lon-ankara[1])*rad/2)**2;
-    return Math.round(12742*Math.asin(Math.sqrt(h)));
-  }
   const flags='iq az ly cy dz sa sy ge kz af qa ng za ke'.split(' ');
   function gallery(where,language){
     const entries=smsRecords.projects.filter(p=>p.image&&p.title&&p.summary);
@@ -116,10 +110,7 @@
       if(i>=0){
         const icon=new Image(26,20);icon.alt='';icon.src='assets/flags/'+flags[i]+'.svg';
         const country=smsLocale.pick(destinations[i],l);
-        const detail=document.createElement('span');
-        const distance=distanceToPin(i).toLocaleString(smsLocale.codes[l]);
-        detail.textContent=smsDesk.t('distance')+' ≈ '+distance+' km';
-        info.replaceChildren(icon,' '+smsDesk.t('market')+' · Ankara → '+country,detail);
+        info.replaceChildren(icon,' '+smsDesk.t('market')+' · Ankara → '+country);
       }
       buttons.forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)));redraw();
     }

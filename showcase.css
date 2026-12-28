@@ -8,52 +8,19 @@
 .doc-tools{display:grid;grid-template-columns:1fr 1fr;gap:10px;position:sticky;top:68px;background:#081b32;padding-block:12px}
 .doc-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #7fc7ff25}
 .doc-row a:first-of-type{flex:1;color:white;overflow-wrap:anywhere}
-.doc-row a,.ar-sheet p a{font-size:14px;color:#aceaff;padding:10px 4px}
-.ar-sheet p a{margin:0 10px}
+.doc-row a{font-size:14px;color:#aceaff;padding:10px 4px}
 .doc-row a:last-child{font-size:20px;min-width:40px;text-align:center}
-.doc-row a:hover,.ar-sheet p a:hover{text-decoration:underline}
-.doc-row img,.ar-sheet a img{width:50px;height:50px;object-fit:contain;border-radius:8px;background:white}
-.compare-actions{flex:1 0 100%;margin-top:8px}
-#compare .compare-actions button{font-size:13px;border-radius:20px;padding:7px 14px}
-.compare-grid.diff>div:first-child .stage{box-shadow:inset 0 -2px #40daff}
-.compare-grid.diff>div:last-child .stage{box-shadow:inset 0 -2px #ffad56}
-html:has(.tour-open),body.tour-open{overflow:hidden}
-.product-tour{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 46%,#345678 0%,#142e4a 42%,#051326 79%,#030917);width:100%;height:100dvh;max-width:none;max-height:none;margin:0;border:0;overflow:hidden;padding:0;color:#edf7ff;font:500 15px/1.4 Manrope,Arial,sans-serif}
-.product-tour[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
-.product-tour::backdrop{background:#031123}
-.tour-frame{position:relative;min-height:0;overflow:hidden}
-.tour-frame canvas{display:block;width:100%;height:100%;mask-image:linear-gradient(transparent,#000 7%,#000 93%,transparent)}
-.tour-frame i{position:absolute;width:24px;height:24px;border:1px solid #d9f6ff;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 16px #96deff80,inset 0 0 10px #abe5ffaa}
-.tour-head,.tour-bar{display:flex;align-items:center;gap:22px;margin-inline:clamp(20px,5vw,100px)}
-.tour-head{padding-block:max(env(safe-area-inset-top),18px) 14px;border-bottom:1px solid #b4e3ff29}
-.tour-head strong{letter-spacing:.1em;font-size:20px}
-.tour-head span{color:#c1d6eb;text-overflow:ellipsis;min-width:0;white-space:nowrap;overflow:hidden}
-.product-tour button{width:46px;height:46px;flex:none;background:#0b233f8c;border:1px solid #a5d6ff61;border-radius:50%;font-size:25px}
-.product-tour button:hover{background:#174265}
-.tour-head button{margin-inline-start:auto}
-.tour-bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 20px;padding-bottom:max(24px,env(safe-area-inset-bottom))}
-.tour-bar strong{display:block;overflow-wrap:anywhere;font-size:clamp(22px,2.7vw,46px);letter-spacing:-.035em}
-.tour-bar nav{display:flex;gap:8px;direction:ltr}
-.tour-bar nav button:nth-child(2){background:#a8e7ff;color:#062139;font-size:16px}
-.tour-bar input{accent-color:#a6e6ff;padding:0;cursor:pointer;width:100%;height:34px;grid-column:1/-1;border:0;background:transparent}
+.doc-row a:hover{text-decoration:underline}
+.doc-row img{width:50px;height:50px;object-fit:contain;border-radius:8px;background:white}
 @media(max-width:710px),(max-height:540px){
- .tour-head,.tour-bar{gap:4px 10px;margin-inline:14px}
- .tour-head{padding-block:max(env(safe-area-inset-top),7px) 6px}
- .tour-head strong{font-size:14px}
- .tour-head span,.guide-links button{font-size:12px}
- .tour-bar{padding-bottom:max(7px,env(safe-area-inset-bottom))}
- .tour-bar strong{font-size:18px}
- .tour-bar small{font-size:10px;letter-spacing:.06em}
- .tour-bar small::before{display:none}
- .tour-bar nav{gap:3px}
- .product-tour button{width:40px;height:40px}
+ .guide-links button{font-size:12px}
  .doc-row{gap:4px}
  .doc-row img{width:35px;height:36px}
  .doc-row a{font-size:12px}
  .doc-tools{gap:6px}
  .copy .guide-links{margin-top:2px}
 }
-@media print{.guide-links,.product-tour{display:none!important}}
+@media print{.guide-links{display:none!important}}
 
 .doc-kinds{display:flex;gap:5px;grid-column:1/-1}
 .doc-kinds button{flex:1;font-size:12px;padding:6px 10px}
@@ -73,8 +40,3 @@ html:has(.tour-open),body.tour-open{overflow:hidden}
  .doc-preview :is(dt,dd){font-size:9pt;padding:3px;border-bottom:1px solid #ddd}
  .doc-preview p{color:black}
 }
-
-.compare-grid .compare-parts{display:none;letter-spacing:normal;text-transform:none;font-weight:500}
-.compare-grid .compare-parts::before{content:none}
-.compare-grid.diff .compare-parts{display:block;padding:8px 3px 0;font-size:12px;line-height:1.45;overflow-wrap:anywhere;color:#89e8ff}
-.compare-grid.diff>div:last-child .compare-parts{color:#ffd399}

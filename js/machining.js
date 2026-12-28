@@ -155,26 +155,43 @@
   document.addEventListener('visibilitychange',schedule);
   new IntersectionObserver(([e])=>{visible=e.isIntersecting;schedule()},{threshold:.22}).observe(station);
   const T=window.THREE;
-  const codes=['ST-10','ST-30Y','VF-2','4X'];
-  const types=['Yatay torna|Horizontal lathe|Горизонтальный станок','Y eksenli torna|Y-axis lathe|Токарный станок с осью Y','Dik işleme merkezi|Vertical machining centre|Вертикальный центр','4 eksenli işleme merkezi|4-axis machining centre|4-осевой обрабатывающий центр'];
+  // Model identifiers are from the machines in SMSMED's photos. Do not infer
+  // travel, spindle limits or tool counts from a different manufacturer's parts.
+  const codes=['DOOSAN Lynx 220LM','VIPER','Power Center HV45 PRO-1000','Frontier VMC 65'];
+  const specification={
+    build:'Makine tipi|Machine type|Тип станка',
+    turning:'Yatay torna|Horizontal lathe|Горизонтальный станок',
+    vertical:'Dik işleme merkezi|Vertical machining centre|Вертикальный центр',
+    four:'4 eksenli dik işleme merkezi|4-axis vertical machining centre|Вертикальный центр, 4 оси',
+    guard:'Kabin|Enclosure|Ограждение',
+    single:'Tek sürgülü kapı|Single sliding door|Одна сдвижная дверь',
+    twin:'Çift sürgülü kapı|Twin sliding doors|Две сдвижные двери',
+    panel:'Kumanda paneli|Control panel|Панель управления',
+    right:'Sağ konsol|Right console|Правая консоль',
+    pendant:'Askılı konsol|Suspended console|Подвесная консоль',
+    built:'Gövdeye gömülü|Integrated|Встроенная',
+    split:'Ayrı ekran ve eğimli tuş paneli|Display and angled keypad|Экран и наклонная клавиатура',
+    view:'Gözlem alanı|Viewing windows|Смотровые окна',
+    front:'Ön pencere|Front|Спереди',
+    sides:'Ön ve yan pencereler|Front and side|Спереди и сбоку'
+  };
   const rows=[
-    ['X / Z','Ø 305 × 406 mm','6000','12'],
-    ['X / Y / Z / C','Ø 349 × 826 mm','3400','12'],
-    ['X / Y / Z','762 × 406 × 508 mm','8100','20'],
-    ['X / Y / Z / C','X / Y / Z','C · 360°']
+    ['turning','single','right','front'],
+    ['turning','single','pendant','front'],
+    ['vertical','single','built','sides'],
+    ['four','twin','split','sides']
   ];
   rows.forEach((values,id)=>{
     const row=$('#lathe').content.firstElementChild.cloneNode(true);
     $('#machines').append(row);
     const q=s=>row.querySelector(s);
     row.querySelectorAll('[data-t]').forEach(el=>el.textContent=label(el.dataset.t));
-    const name=t(id<2?'CNC Torna|CNC Lathe|Токарный станок':'CNC Freze|CNC Mill|Фрезерный станок')+' · '+(id===3?t(types[id]):codes[id]);
-    const labels=['Eksenler|Axes|Оси',id<2?'Azami çap × boy|Max. diameter × length|Макс. диаметр × длина':'X / Y / Z hareketi|X / Y / Z travel|Ход X / Y / Z','İş mili devri|Spindle speed|Обороты шпинделя','Takım kapasitesi|Tool capacity|Число инструментов'];
-    if(id===3)labels.splice(1,3,'Doğrusal eksenler|Linear axes|Линейные оси','Döner tabla|Rotary table|Поворотный стол');
-    q('.machine-info').innerHTML='<span class="caption">0'+(id+1)+' / 04 &nbsp; · &nbsp; '+t(types[id===3?2:id])+'</span><h2>'+name+'</h2><dl>'+values.map((v,k)=>'<div><dt>'+t(labels[k])+'</dt><dd>'+v+(k===2&&id!==3?' '+t('dev/dk|rpm|об/мин'):'')+'</dd></div>').join('')+'</dl>';
+    const type=t(id<2?'CNC Torna|CNC Lathe|Токарный станок':'CNC Freze|CNC Mill|Фрезерный станок');
+    const name=codes[id],labels=['build','guard','panel','view'];
+    q('.machine-info').innerHTML='<span class="caption">0'+(id+1)+' / 04 &nbsp; · &nbsp; '+type+'</span><h2 dir="ltr">'+name+'</h2><dl>'+values.map((v,k)=>'<div><dt>'+t(specification[labels[k]])+'</dt><dd>'+t(specification[v])+'</dd></div>').join('')+'</dl>';
     const canvas=q('.area canvas'),zone=q('.area');
     const gl=T&&canvas.getContext('webgl2',{antialias:true,alpha:true});
-    const initialYaw=[-.21,.23,-.32,-.44][id],initialPitch=[.085,.105,.13,.1][id];
+    const initialYaw=[.465,.412,.43,.49][id],initialPitch=[.17,.16,.145,.152][id];
     let renderer,draw,model,spin=false,yaw=initialYaw,pitch=initialPitch,zoom=1,frame,last=0,drag;
     let opening=0,doorTarget=0;
     let elapsed=0,detail=false,blend=0,fromYaw,fromPitch,fromZoom;
@@ -213,6 +230,13 @@
       if(bounds.bottom<=0||bounds.top>=innerHeight){last=0;return}
       const W=zone.clientWidth,H=zone.clientHeight;
       if(!W||!H)return;
+      if(last&&smsBudget.small&&now-last<31&&!drag){refresh();return}
+      // Build just the visible cabinet. Each machine has its own moving components,
+      // control textures and shadow map.
+      if(!model){
+        model=smsMachine(id);
+        model.userData.openDoor(opening);
+      }
       const dt=last?Math.max(0,Math.min(.16,(now-last)*.001)):1/60;
       elapsed+=dt;
       model.userData.machineAt(elapsed);
@@ -239,9 +263,9 @@
       if(canvas.width!==Math.floor(W*ratio)||canvas.height!==Math.floor(H*ratio)){
         renderer.setPixelRatio(ratio);renderer.setSize(W,H,false);
       }
-      const fit=[.51,.54,.375,.365][id];
+      const fit=[.495,.495,.487,.375][id];
       const fitY=fit-(fit-.32)*Math.min(1,Math.max(0,(Math.abs(pitch)-.14)*1.65));
-      const wide=Math.min(W*.36,H*fitY);
+      const wide=Math.min(W*.356,H*fitY,H*(.315+.15*Math.abs(Math.cos(yaw))));
       const close=Math.min(W/[540,724,845,729][id],H/[372,436,486,504][id])/model.scale.x;
       const mix=model.userData.inspectionMix||0;
       draw(model,W,H,(wide+(close-wide)*mix)*zoom,yaw,pitch);
@@ -256,15 +280,14 @@
     function rotate(dx,dy){yaw+=dx;pitch=Math.max(-1.56,Math.min(1.56,pitch+dy));play(false)}
     if(gl){
       renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true,alpha:true});
-      draw=smsStudio(renderer);model=smsMachine(id,codes[id]);
-      updatePhase();
+      draw=smsStudio(renderer);
       new ResizeObserver(refresh).observe(zone);
       new IntersectionObserver(refresh).observe(zone);
       addEventListener('scroll',refresh,{passive:true});
       function resume(){cancelAnimationFrame(frame);frame=0;refresh()}
       document.addEventListener('visibilitychange',resume);addEventListener('pageshow',resume);
       canvas.onwebglcontextlost=e=>{e.preventDefault();fallback(true)};
-      canvas.onwebglcontextrestored=()=>{draw=smsStudio(renderer);delete model.userData.light;fallback(false);resume()};
+      canvas.onwebglcontextrestored=()=>{draw=smsStudio(renderer);if(model)delete model.userData.light;fallback(false);resume()};
       canvas.onpointerdown=e=>{
         if(e.button!==0||!e.isPrimary)return;
         drag={x:e.clientX,y:e.clientY,moved:false,was:spin};
@@ -292,6 +315,7 @@
     q('.door').onclick=()=>{play(false);if(detail)inspect(false);else setDoor(!doorTarget)};
     q('.detail').onclick=()=>inspect(!detail);
     inspect(false);
+    if(id===0||id===3){opening=1;setDoor(true)}
     q('.minus').onclick=()=>magnify(.83);q('.plus').onclick=()=>magnify(1.2);
     canvas.setAttribute('aria-label',name+' · '+label('gesture'));
     play(false);

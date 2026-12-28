@@ -2,7 +2,7 @@
   const $=selector=>document.querySelector(selector);
   const dialog=$('#viewer'), stage=$('.stage'), move=$('#move-view');
   const clamp=(n,min,max)=>Math.max(min,Math.min(n,max));
-  const angles=groups.map(()=>({yaw:0,pitch:0,manual:false}));
+  const angles=groups.map(()=>({yaw:0,pitch:0}));
   const view=window.smsView={index:-1,angles,zoom:1,x:0,y:0};
   const pointers=new Map();
   const refresh=()=>dispatchEvent(new Event('motionchange'));
@@ -28,7 +28,7 @@
     move.setAttribute('aria-pressed',String(on));
   }
   function reset(){
-    Object.assign(angles[view.index],{yaw:0,pitch:0,manual:true});
+    Object.assign(angles[view.index],{yaw:0,pitch:0});
     Object.assign(view,{zoom:1,x:0,y:0});
     pan(false);
     update();
@@ -36,7 +36,6 @@
   function rotate(index,x,y,element){
     const a=angles[index];
     const unit=Math.PI*2/Math.max(300,Math.min(740,element.clientWidth));
-    a.manual=true;
     a.yaw+=x*unit;
     a.pitch+=y*unit;
     refresh();
@@ -66,7 +65,7 @@
   $('#exit-view').onclick=()=>dialog.close();
   dialog.addEventListener('close',()=>{
     pointers.clear();
-    Object.assign(angles[view.index],{yaw:0,pitch:0,manual:false});
+    Object.assign(angles[view.index],{yaw:0,pitch:0});
     Object.assign(view,{index:-1,zoom:1,x:0,y:0});
     document.body.classList.remove('inspecting');
     refresh();
@@ -114,53 +113,14 @@
       view.x+=dx; view.y+=dy; update();
     }else rotate(view.index,dx,dy,stage);
   };
+  // The preview is passive. Only the explicit inspection button opens the model.
   for(const button of document.querySelectorAll('[data-inspect]')){
-    const index=+button.dataset.inspect;
-    let last,dragged=false,release;
-    button.onpointerdown=e=>{
-      if(e.button!==0||!e.isPrimary||!document.body.classList.contains('ready'))return;
-      cancelAnimationFrame(release);
-      button.setPointerCapture(e.pointerId);
-      last=point(e);dragged=false;
-    };
-    button.onpointermove=e=>{
-      if(!last||!button.hasPointerCapture(e.pointerId))return;
-      const x=e.clientX-last.x,y=e.clientY-last.y;
-      if(e.pointerType==='touch'&&!dragged&&Math.abs(y)>Math.abs(x))return;
-      if(!dragged&&Math.hypot(x,y)<4)return;
-      dragged=true;
-      rotate(index,x,y,button);
-      last=point(e);
-    };
-    button.onlostpointercapture=()=>{
-      last=null;
-      if(!dragged)return;
-      const a=angles[index],start=performance.now(),initial=[a.yaw,a.pitch].map(x=>Math.atan2(Math.sin(x),Math.cos(x)));
-      function settle(now){
-        if(dialog.open||!a.manual||last)return;
-        const t=clamp((now-start-1350)/540,0,1),f=1-t*t*(3-2*t);
-        a.yaw=initial[0]*f;a.pitch=initial[1]*f;
-        if(t===1)a.manual=false;
-        if(t>0)refresh();
-        if(t<1)release=requestAnimationFrame(settle);
-      }
-      release=requestAnimationFrame(settle);
-    };
     button.onclick=e=>{
       if(!document.body.classList.contains('ready'))return;
       e.stopPropagation();
-      if(!dragged||!e.detail)open(index);
+      open(Number(button.dataset.inspect));
     };
   }
-  function restore(){
-    if(dialog.open)return;
-    const current=window.smsJourney.position();
-    angles.forEach((a,i)=>{
-      if(Math.abs(current-i-2)>.3)Object.assign(a,{yaw:0,pitch:0,manual:false});
-    });
-  }
-  addEventListener('scroll',restore,{passive:true});
-  addEventListener('pagehide',()=>angles.forEach(a=>Object.assign(a,{yaw:0,pitch:0,manual:false})));
   addEventListener('resize',()=>{if(dialog.open)update()});
   $('#universe').addEventListener('webglcontextlost',()=>{if(dialog.open)dialog.close()});
 })();

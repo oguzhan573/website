@@ -26,19 +26,12 @@ html:has(#theatre[open]),body:has(#theatre[open]){overflow:hidden}
 #theatre button[aria-pressed=true]{background:var(--cyan);color:#07182b}
 .or-panel{grid-area:panel;display:grid;align-items:safe center;overflow:auto;overscroll-behavior:contain;padding:20px clamp(14px,1.6vw,32px);background:linear-gradient(160deg,#112e48,#07162b 67%);scrollbar-width:thin}
 .or-panel p{margin:0 0 18px;text-align:center;color:#cce3ed;font-size:13px;line-height:1.45}
-.or-tours,.or-options{display:grid;gap:8px}
+.or-tours{display:grid;gap:8px}
 #theatre .or-tours button[aria-pressed=true]{background:var(--cyan);color:#07182b}
 #theatre .or-tours button{background:#102c44;border:1px solid var(--edge);justify-content:start;min-height:54px}
 .or-tours{counter-reset:position}
 .or-tours button::before{counter-increment:position;content:'0' counter(position);opacity:.68;font-variant-numeric:tabular-nums;margin-inline-end:8px}
 #theatre .or-restore{width:100%;margin:9px auto 0;font-size:12px;border-radius:16px}
-#theatre .or-options button{background:#102a42;border:1px solid var(--edge);padding:9px 12px 9px 9px;justify-content:start;text-align:start;border-radius:15px;gap:12px}
-#theatre .or-options button[aria-pressed=true]{background:#1a445f;border-color:#6bbbd7;color:white}
-.or-options img{width:49px;height:46px;object-fit:contain;border-radius:8px;background:#f4f6f6}
-.or-options i{flex:none;margin-inline-start:auto;width:23px;height:23px;border-radius:50%;border:1px solid #b8e9ff8f;text-align:center;line-height:21px;font-style:normal}
-.or-options i::after{content:'+'}
-.or-options [aria-pressed=true] i{background:var(--cyan);color:#032336}
-.or-options [aria-pressed=true] i::after{content:'✓'}
 .or-loading{position:absolute;inset:0;display:grid;place-items:center;background:#07192f;color:var(--cyan)}
 .or-loading span{animation:or-pulse 1.3s ease infinite alternate}
 @keyframes or-pulse{from{opacity:.4}to{opacity:1}}
@@ -59,14 +52,12 @@ html:has(#theatre[open]),body:has(#theatre[open]){overflow:hidden}
  .or-top span{font-size:11px}
  .or-zoom{top:8px;inset-inline-end:8px;padding:2px}
  #theatre .or-zoom button{width:34px;min-height:36px}
- .or-tabs{grid-area:tabs;width:100%;max-width:none;margin:0;border-radius:0;border-inline:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .or-tabs{grid-area:tabs;width:100%;max-width:none;margin:0;border-radius:0;border-inline:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
  #theatre .or-tabs button{font-size:11px;padding:5px 3px;border-radius:10px;overflow-wrap:anywhere}
  .or-panel{padding:9px 10px max(11px,env(safe-area-inset-bottom));max-height:39dvh}
  .or-panel p{font-size:11px;margin-bottom:7px}
- .or-tours,.or-options{grid-template-columns:1fr 1fr;gap:4px}
- #theatre .or-tours button,#theatre .or-options button{font-size:11px;gap:5px;padding:5px 7px;min-height:41px;border-radius:11px}
- .or-options img{width:32px;height:32px}
- .or-options i{width:18px;height:18px;line-height:16px}
+ .or-tours{grid-template-columns:1fr 1fr;gap:4px}
+ #theatre .or-tours button{font-size:11px;gap:5px;padding:5px 7px;min-height:41px;border-radius:11px}
  #theatre .or-restore{grid-column:1/-1;min-height:34px;margin:0;padding:3px}
 }
 @media(max-height:560px) and (orientation:landscape){
@@ -164,7 +155,6 @@ html:has(#theatre[open]),body:has(#theatre[open]){overflow:hidden}
 #theatre[data-mode="remote"]:not([data-device="table"]) .or-panel{padding:18px;overflow:auto;z-index:auto}
 #theatre :is([data-for="gas"],[data-for="light"]){display:grid;justify-items:stretch;gap:12px;min-width:0}
 #theatre :is([data-for="gas"],[data-for="light"]) :is(p,.or-send,.or-restore){margin:0}
-#theatre [data-for] .or-options button span{overflow-wrap:anywhere;min-width:0}
 #theatre [data-pick][aria-pressed=false] i::after{content:""}
 #theatre .or-adjust{display:grid;gap:8px;padding:12px 14px;border:1px solid var(--edge);border-radius:19px;background:#05182b88}
 #theatre .or-switch{justify-content:start;border-radius:12px;padding:8px 12px;text-align:start;background:#13324c}
@@ -195,8 +185,13 @@ html:has(#theatre[open]),body:has(#theatre[open]){overflow:hidden}
  #theatre .or-inspect button{flex:1 0 auto;max-width:100%;padding:4px 6px;min-height:38px;hyphens:auto}
 }
 
-#theatre .or-layout{display:block;box-sizing:border-box;width:100%;min-width:0;margin:0 0 9px;border-radius:14px;border:1px solid var(--edge);background:#102c44;color:#daf4ff;min-height:44px;cursor:pointer;font:600 13px/1.3 Manrope,Arial,sans-serif;appearance:auto;padding:6px 10px;text-overflow:ellipsis;color-scheme:dark}
 #theatre [data-page="room"]{min-width:0}
+#theatre .or-guide{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);min-height:42px;padding:10px 17px;border-radius:24px;background:#b4edff;color:#09213c;max-width:94%;width:max-content;font:700 13px/1.35 Manrope,Arial,sans-serif;box-shadow:0 4px 20px #06142942;text-align:center;white-space:normal}
+#theatre .or-guide:not(:disabled)::after{content:" ↗";margin-inline-start:5px;font-size:16px}
+#theatre .or-guide:disabled{background:#08203de0;color:white;border:1px solid #c6eaff53;pointer-events:none;opacity:1}
+#theatre .or-view:has(.or-loading:not([hidden])) .or-guide{display:none}
+#theatre .or-panel p.or-tip{display:block;font-size:13px;line-height:1.4;text-align:start;color:#a4e6ff}
 @media(max-width:760px),(max-height:560px){
- #theatre .or-layout{font-size:12px;min-height:38px;margin-bottom:4px}
+ #theatre .or-guide{font-size:11px;bottom:6px;min-height:34px;padding:5px 12px}
+ #theatre .or-panel p.or-tip{font-size:12px}
 }

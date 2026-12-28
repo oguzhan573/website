@@ -21,7 +21,7 @@ for(let i=0;i<60;i++){
  const states=['normal','parts',...(i<14?['run']:[]),'normal'];
  for(const mode of states){
    meta.demo={mode,time:1.25,axis:'all'};
-   context.document={createElement:()=>({getContext:()=>({fillRect(){},beginPath(){},lineTo(){},stroke(){}})})};
+   context.document={createElement:()=>({getContext:()=>({fillRect(){},fillText(){},beginPath(){},lineTo(){},stroke(){}})})};
    meta.rig(mode==='parts'?1:0,key);delete context.document;
    root.updateMatrixWorld(true);
    root.traverse(m=>assert.ok(m.matrixWorld.elements.every(Number.isFinite),i+' '+mode));

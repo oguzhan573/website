@@ -32,3 +32,16 @@ for(const [i,item] of items.entries()){
 }
 fs.writeFileSync('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+links.map(p=>'  <url><loc>'+origin+'/'+p+'</loc></url>').join('\n')+'\n</urlset>\n');
 console.log(items.length+' product pages and sitemap ready');
+
+// Static hosting caches scripts independently of HTML. Refresh the URL of
+// each changed script and stylesheet across both homepage and product pages.
+const {createHash}=require('node:crypto');
+const versions=new Map();
+for(const file of [...links,'arka-plan-taslak.html','kaynaklar.html']){
+ const before=src(file);
+ const updated=before.replace(/((?:href|src)=")((?:js\/[\w-]+\.js)|[\w-]+\.css)(?:\?v=[a-z0-9]+)?"/g,(_,prefix,path)=>{
+   if(!versions.has(path))versions.set(path,createHash('sha256').update(src(path)).digest('hex').slice(0,10));
+   return prefix+path+'?v='+versions.get(path)+'"';
+ });
+ if(updated!==before)fs.writeFileSync(file,updated);
+}

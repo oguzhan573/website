@@ -4,22 +4,41 @@
  if(!window.THREE)return;
  const T=THREE,V=(...a)=>new T.Vector3(...a),X=V(1,0,0),Y=V(0,1,0),Z=V(0,0,1);
  function display(){
-   const c=document.createElement('canvas');c.width=384;c.height=176;
+   // A simulated monitor, with a delayed optical pulse below the ECG.
+   const c=document.createElement('canvas');c.width=768;c.height=352;
    const pen=c.getContext('2d'),map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;
-   map.generateMipmaps=false;map.minFilter=1006;
+   map.generateMipmaps=false;map.minFilter=T.LinearFilter;
    const mat=new T.MeshBasicMaterial({map,toneMapped:false,transparent:true,depthWrite:false});
+   const emerald='#52f7b0',cyan='#50ceff',period=60/72;
+   const bump=(u,p,w)=>Math.exp(-.5*((u-p)/w)**2);
+   const ecg=u=>.122*bump(u,.145,.028)-.138*bump(u,.284,.011)+
+     1.03*bump(u,.316,.011)-.26*bump(u,.35,.014)+.26*bump(u,.59,.066);
+   const pulse=u=>.81*bump(u,.55,u<.55?.053:.105)+.23*bump(u,.747,.045)+.08*bump(u,.87,.056);
+   const traces=[ecg,pulse].map(fn=>Float32Array.from({length:1024},(_,n)=>fn(n/1024)));
    let last=-1;
    return {mat,plot(t){
-     const frame=Math.floor(t*21);if(last===frame)return;last=frame;
-     pen.fillStyle='#061c28';pen.fillRect(0,0,384,176);
-     pen.fillStyle='#163849';for(let x=0;x<384;x+=12)for(let y=0;y<176;y+=12)pen.fillRect(x,y,2,2);
+     const frame=Math.floor(t*30);if(last===frame)return;last=frame;
+     pen.fillStyle='#031019';pen.fillRect(0,0,768,352);
+     for(let x=10;x<636;x+=12)for(let y=10;y<350;y+=12){
+       pen.fillStyle=x%60===10||y%60===10?'#184050':'#0b2938';pen.fillRect(x,y,2,2);
+     }
+     pen.fillStyle='#123542';pen.fillRect(642,0,2,352);pen.fillRect(0,180,768,1);
+     pen.lineCap=pen.lineJoin='round';
      for(let j=0;j<2;j++){
-       pen.beginPath();pen.strokeStyle=j?'#5dd6ff':'#52fac4';pen.lineWidth=4;
-       for(let x=0;x<385;x++){
-         const u=((x/185-t*.43)%1+1)%1;
-         const amp=j?Math.sin(u*6.283)*Math.exp(-u*1.35):Math.min(1,u*8)*Math.exp(-Math.max(0,u-.36)*9);
-         pen.lineTo(x,72+j*62-amp*53);
-       }pen.stroke();
+       const color=j?cyan:emerald;
+       pen.fillStyle=color;pen.font='600 18px monospace';pen.fillText(j?'PLETH':'II',14,j?207:26);
+       pen.fillText(j?'SpO2 %':'HR bpm',662,j?226:51);
+       pen.font='bold 70px monospace';pen.fillText(j?'98':'72',658,j?302:128);
+       pen.beginPath();pen.strokeStyle=color;pen.lineWidth=4;
+       for(let x=0;x<=622;x++){
+         const s=t+(x-622)*3.1/622,phase=s/period;
+         const u=phase-Math.floor(phase);
+         const y=(j?318:125)-traces[j][Math.floor(1024*u)]*(j?113:96)
+           +2.2*Math.sin(s*1.56)+.34*Math.sin(s*112);
+         pen.lineTo(10+x,y);
+       }
+       pen.stroke();
+       pen.globalAlpha=.1;pen.lineWidth=9;pen.stroke();pen.globalAlpha=1;
      }
      map.needsUpdate=true;
    }};

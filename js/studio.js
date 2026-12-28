@@ -286,8 +286,7 @@ window.smsStudio=function(renderer){
    const changed=[];
    for(const m of model.children){
      if(!m.isMesh||!m.visible)continue;
-     const diff=meta.differences?.has(m.userData.piece);
-     const strength=diff ? .31 : meta.spot===m.userData.piece?meta.focusLight:0;
+     const strength=meta.spot===m.userData.piece?meta.focusLight:0;
      if(!strength)continue;
      const mat=m.material;
      const cache=meta.accents??=new Map();
@@ -297,11 +296,10 @@ window.smsStudio=function(renderer){
      }
      const copy=cache.get(mat);
      copy.color.copy(mat.color);
-     if(diff)copy.color.lerp(new T.Color(meta.tone),.39);
-     else copy.color.multiplyScalar(1+.17*strength);
+     copy.color.multiplyScalar(1+.17*strength);
      if(copy.emissive){
-       copy.emissive.setHex(diff?meta.tone:0xbbe7ff);
-       copy.emissiveIntensity=strength*(diff ? .42 : .029);
+       copy.emissive.setHex(0xbbe7ff);
+       copy.emissiveIntensity=strength*.029;
      }
      changed.push([m,mat]);m.material=copy;
    }
@@ -354,7 +352,7 @@ key.shadow.normalBias=.0012;key.shadow.bias=-.00013;key.shadow.radius=window.sms
    }
    scene.add(model,key);
    if(!renderer.autoClear)renderer.clearDepth();
-   const changed=meta.spot||meta.differences?accents(model,meta):[];
+   const changed=meta.spot?accents(model,meta):[];
    try{renderer.render(scene,camera)}
    finally{for(const [mesh,material] of changed)mesh.material=material}
    scene.remove(model,key,floor);

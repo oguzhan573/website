@@ -4,7 +4,6 @@ powerOff|Kapalı|Off|Выкл.|关闭|إيقاف|Arrêt|Aus|Apagado
 room|Sanal ameliyathane|Virtual operating room|Виртуальная операционная|虚拟手术室|غرفة العمليات الافتراضية|Bloc opératoire virtuel|Virtueller OP|Quirófano virtual
 tryRoom|Sanal ameliyathanede dene|Try in the virtual OR|Попробовать в виртуальной операционной|在虚拟手术室中体验|جرّب في غرفة العمليات الافتراضية|Essayer au bloc virtuel|Im virtuellen OP testen|Probar en el quirófano virtual
 remote|Kontroller|Controls|Управление|控制|عناصر التحكم|Commandes|Steuerung|Controles
-config|Ürün konfigüratörü|Product configurator|Конфигуратор|产品配置器|تخصيص المنتج|Configurateur|Produktkonfigurator|Configurador
 home|Genel görünüm|Overview|Общий вид|全景|نظرة عامة|Vue générale|Übersicht|Vista general
 table|Masa|Table|Стол|手术台|الطاولة|Table|Tisch|Mesa
 gas|Anestezi cihazı|Anaesthesia machine|Наркозный аппарат|麻醉机|جهاز التخدير|Appareil d’anesthésie|Narkosegerät|Máquina de anestesia
@@ -18,7 +17,6 @@ knees|Diz destekleri|Knee supports|Опоры для коленей|膝托|مس�
 side|Yan destekler|Side supports|Боковые опоры|侧支架|دعامات جانبية|Appuis latéraux|Seitenstützen|Soportes laterales
 move|Döndürmek için sürükleyin|Drag to rotate|Перетащите для поворота|拖动旋转|اسحب للتدوير|Faites glisser pour pivoter|Zum Drehen ziehen|Arrastra para girar
 hold|Hareket için tuşu basılı tutun|Hold a key to move|Удерживайте кнопку для движения|按住按键移动|اضغط باستمرار للتحريك|Maintenez une touche pour déplacer|Zum Bewegen Taste gedrückt halten|Mantén pulsado para mover
-note|Temsili yerleşim · Uyumluluğu teyit edin|Illustrative layout · Confirm compatibility|Пример размещения · Уточните совместимость|示例布局 · 请确认兼容性|توزيع توضيحي · تحقق من التوافق|Exemple · Compatibilité à vérifier|Beispiel · Kompatibilität prüfen|Ejemplo · Confirma la compatibilidad
 closer|Yakınlaştır|Zoom in|Приблизить|放大|تكبير|Zoom avant|Vergrößern|Acercar
 farther|Uzaklaştır|Zoom out|Отдалить|缩小|تصغير|Zoom arrière|Verkleinern|Alejar
 playback|Animasyon hızı|Playback speed|Скорость анимации|演示速度|سرعة العرض|Vitesse d’animation|Abspieltempo|Velocidad de animación
@@ -29,7 +27,6 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
  const paths={
    switch:'M12 2v10M6.4 5.6a9 9 0 1 0 11.2 0',
    room:'M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10',
-   config:'M3 6h4m5 0h9M3 18h10m5 0h3M7 4h5v4H7zM13 16h5v4h-5z',
    remote:'M6 3h12v18H6zM10 7h4m-4 4h.1m3.9 0h.1M10 15h.1m3.9 0h.1',
    reset:'M3 5v6h6M3 11a9 9 0 1 1 2 7',
    lift:'M2 10h20M12 6V2M9 5l3-3 3 3m-3 9v8m-3-3 3 3 3-3',
@@ -39,11 +36,11 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
    lateral:'M3 9l16-5 2 5-16 5ZM6 18q6 5 12-1m-4-1 4 1-1 4'
  };
  const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[k]+'"/></svg>';
- const modes=['room','remote','config'];
+ const modes=['room','remote'];
  const modeButton=(key,i,label=key,symbol=key)=>'<button type="button" data-or-mode="'+key+'" data-model="'+i+'">'+icon(symbol)+'<span>'+t(label)+'</span></button>';
  function links(host,i){
    const entry=document.createElement('div');entry.className='or-links';
-   entry.innerHTML=modeButton('remote',i,'tryRoom','room')+modeButton('config',i);
+   entry.innerHTML=modeButton('remote',i,'tryRoom','room');
    host.append(entry);
  }
  const clip=(x,a,b)=>Math.max(a,Math.min(x,b));
@@ -60,17 +57,11 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
    return {table,gas,light,kit,power,level,axes,speed,arm:angle===99?null:angle};
  }
  function open(i,mode,setup=null){
-   if(document.querySelector('#theatre'))return;
+   if(!modes.includes(mode)||document.querySelector('#theatre'))return;
    const dlg=document.createElement('dialog');
    let device=i<4?'table':i<8?'gas':'light';
    const selected={table:setup?.table??0,gas:setup?.gas??5,light:setup?.light??8,[device]:i};
-   const original={...selected};
-   const plans={
-     standard:{gas:[-1.65,-.69,.37],lamp:[1.05,-1.14],home:[0,1.43,0,.19,.12,4.57]},
-     mirror:{gas:[1.67,-.68,-.41],lamp:[-1.05,-1.24],home:[0,1.41,0,-.27,.14,4.6]},
-     compact:{gas:[-1.37,-1.21,.56],lamp:[.82,-.98],home:[0,1.12,-.32,.43,.23,4.05]}
-   };
-   let layout=setup?.layout||'standard';
+   const plan={gas:[-1.65,-.69,.37],lamp:[1.05,-1.14],home:[0,1.43,0,.19,.12,4.57]};
    i=selected.table;
    const modelName=id=>smsLocale.pick(items[id].name);
    let name=modelName(i);
@@ -93,32 +84,26 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
      '<div class="or-panel"><div data-page="room"><p>'+t('move')+'</p><div class="or-tours">'+tours+'</div><div class="or-devices"><button type="button" class="or-gas" aria-pressed="true"><i></i>'+t('gas')+'<span>'+t('powerOn')+'</span></button><label>'+t('power')+'<output>88%</output><input dir="ltr" aria-label="'+t('power')+'" type="range" min="0" max="100" value="88"></label></div></div>'+
      '<div data-page="remote" data-for="table"><p>'+t('hold')+'</p><div class="or-holder" style="--len:'+boxH+'"><div class="or-handset" dir="ltr"><canvas aria-hidden="true"></canvas>'+keys+
      '<div class="or-key or-foot" style="top:'+(height-80)*100/boxH+'%"><button class="or-zero" aria-label="'+t('reset')+'" title="'+t('reset')+'">'+icon('reset')+'</button></div><img alt="" src="assets/brand.svg" style="top:'+(height-37)*100/boxH+'%"></div></div><output class="or-readout" aria-live="polite">'+name+'</output></div>'+
-     '<div data-page="config" data-for="table"><p>'+t('note')+'</p><div class="or-options"></div><button class="or-restore">'+icon('reset')+t('reset')+'</button></div></div>';
+     '</div>';
    const desk=smsDesk;
    // Each panel uses the same device state as the complete operating room.
    const range=(key,label,min,max,unit)=>'<label class="or-range"><span>'+t(label)+'</span><output></output><input dir="ltr" type="range" min="'+min+'" max="'+max+'" data-setting="'+key+'" data-unit="'+unit+'" aria-label="'+t(label)+'"></label>';
-   const layoutSelect=document.createElement('select');
-   layoutSelect.disabled=true;layoutSelect.className='or-layout';
-   layoutSelect.setAttribute('aria-label',desk.t('layout'));
-   for(const k of Object.keys(plans))layoutSelect.add(new Option(desk.t('layout')+' · '+desk.t(k),k));
-   layoutSelect.value=layout;
-   dlg.querySelector('.or-tours').before(layoutSelect);
+   const hint=document.createElement('button');
+   hint.type='button';hint.className='or-guide';hint.setAttribute('aria-live','polite');
+   hint.onclick=()=>{if(active!=='home')page('remote')};
+   dlg.querySelector('.or-view').append(hint);
    const devicePanel=(type,key)=>{
      const power='<button type="button" class="or-switch" data-power="'+type+'">'+icon('switch')+t(type)+'<span></span></button>';
      const settings=type==='gas'?range('speed','playback',0,150,'%'):range('level','power',0,100,'%')+range('arm','direction',-35,35,'°');
      const controls='<div class="or-adjust">'+power+settings+'</div>';
-     const models=choices[type].map(id=>'<button type="button" data-pick="'+id+'"><img alt="" src="'+items[id].image+'"><span>'+modelName(id)+'</span><i></i></button>').join('');
-     const body=key==='config'?'<p>'+t('note')+'</p><div class="or-options">'+models+'</div>'+controls:
-       controls+'<div class="or-inspect" aria-label="'+desk.t('closeUp')+'"></div>';
+     const body=
+       '<p class="or-tip">'+desk.t(type==='gas'?'adjustGas':'adjustLight')+'</p>'+controls+'<div class="or-inspect" aria-label="'+desk.t('closeUp')+'"></div>';
      return '<div data-page="'+key+'" data-for="'+type+'">'+body+'<button type="button" class="or-restore" data-default="'+type+'">'+icon('reset')+t('reset')+'</button></div>';
    };
    for(const type of ['gas','light']){
-     for(const key of ['remote','config'])dlg.querySelector('.or-panel').insertAdjacentHTML('beforeend',devicePanel(type,key));
+     dlg.querySelector('.or-panel').insertAdjacentHTML('beforeend',devicePanel(type,'remote'));
    }
-   for(const panel of dlg.querySelectorAll('[data-page="room"],[data-page="config"]')){
-     const single=['gas','light'].includes(panel.dataset.for);
-     panel.insertAdjacentHTML('beforeend','<div class="or-send"><a target="_blank" rel="noopener">'+desk.t(single?'request':'package')+' ↗</a><button disabled type="button">'+desk.t('share')+' · QR</button></div>');
-   }
+   dlg.querySelector('[data-page="room"]').insertAdjacentHTML('beforeend','<div class="or-send"><a target="_blank" rel="noopener">'+desk.t('package')+' ↗</a><button disabled type="button">'+desk.t('share')+'</button></div>');
    document.body.append(dlg);
    const $=s=>dlg.querySelector(s),all=s=>[...dlg.querySelectorAll(s)];
    const canvas=$('canvas'),load=$('.or-loading'),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -151,7 +136,10 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
    let inspect,detailIndex=-1;
    const focus=(key,part=-1)=>{
      active=key;detailIndex=part;
-     const plan=plans[layout],[gx,gz,turn]=plan.gas;
+     const [gx,gz,turn]=plan.gas;
+     hint.hidden=mode!=='room';
+     hint.disabled=key==='home';
+     hint.textContent=desk.t(({home:'chooseDevice',gas:'moveGas',light:'moveLight',table:'moveTable'})[key]);
      if(key!=='home')device=key;
      for(const b of all('[data-part]'))b.setAttribute('aria-pressed',+b.dataset.part===part);
      target={
@@ -161,7 +149,7 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
        light:[.08,2.54,-.76,-.32,-.33,2.66]
      }[key];
      if(key==='table'&&i===3)target[1]=.79;
-     if(key==='light'&&[9,11].includes(selected.light))target=[plan.lamp[0],1.08,plan.lamp[1],layout==='mirror'?-.15:.1,.08,2.88];
+     if(key==='light'&&[9,11].includes(selected.light))target=[plan.lamp[0],1.08,plan.lamp[1],.1,.08,2.88];
      if(key==='gas'&&selected.gas===7)target=[gx,1.19,gz,turn,.09,1.66];
      if(mode!=='room'&&key!=='table'&&inspect)target=inspect(key,part);
      if(!view||reduced)view=target.slice();
@@ -193,7 +181,6 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
          b.setAttribute('aria-pressed',on);
          b.querySelector('span').textContent=t(on?'powerOn':'powerOff');
        }
-       for(const b of all('[data-for="'+type+'"] [data-pick]'))b.setAttribute('aria-pressed',+b.dataset.pick===selected[type]);
      }
      for(const input of all('[data-setting],.or-devices input')){
        const k=input.dataset.setting;
@@ -240,10 +227,6 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
      const type=b.dataset.default;
      if(type==='gas'){speed=100;gasTime=0;gasOn=true}
      else {arm=null;lastLevel=intensity=.88}
-     const select=$('[data-device="'+type+'"]');
-     if(mode==='config'&&select.onchange){
-       select.value=original[type];select.onchange();
-     }
      focus(type);settings();
    };
    settings();
@@ -268,12 +251,10 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
      b.onpointerenter=b.onfocus=()=>$('.or-readout').textContent=b.getAttribute('aria-label');
    }
    $('.or-zero').onclick=()=>{stop();Object.assign(pose,neutral());quotation();$('.or-readout').textContent=t('reset');dirty()};
-   function configuration(type){
+   function configuration(){
      const kit=kitKeys.reduce((mask,k,n)=>hardware.options.get(k)?.enabled?mask|(1<<n):mask,0);
      const url=desk.url('index.html');
      url.searchParams.set('setup',['v2',selected.table,selected.gas,selected.light,kit,+gasOn,Math.round(intensity*100),...setupAxes.map(k=>Math.round(pose[k]*1000)),speed,arm??99].join('.'));
-     if(layout!=='standard')url.searchParams.set('layout',layout);
-     if(type==='gas'||type==='light')url.searchParams.set('focus',type);
      url.hash='ameliyathane';
      return url.href;
    }
@@ -282,20 +263,10 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
      const list=[...hardware.options].filter(([,v])=>v.enabled).map(([k])=>t(k));
      const href=desk.whatsapp([desk.t('quote'),...Object.values(selected).map(id=>'• '+modelName(id)),
        desk.t('accessories')+' — '+(list.join(', ')||desk.t('none')),configuration()]);
-     for(const a of all('.or-send a')){
-       const type=a.closest('[data-page]').dataset.for;
-       a.href=type==='gas'||type==='light'
-         ?desk.whatsapp([desk.t('quote'),'• '+modelName(selected[type]),configuration(type)]):href;
-     }
+     $('.or-send a').href=href;
    }
-   for(const b of all('.or-send button'))b.onclick=()=>{
-     const type=b.closest('[data-page]').dataset.for;
-     desk.share(type==='gas'||type==='light'?modelName(selected[type]):t('room'),configuration(type));
-   };
-   const sync=()=>{
-     quotation();
-     all('[data-kit]').forEach(b=>b.setAttribute('aria-pressed',hardware.options.get(b.dataset.kit).enabled));dirty();
-   };
+   $('.or-send button').onclick=()=>desk.share(t('room'),configuration());
+   const sync=()=>{quotation();dirty()};
    const pointers=new Map();
    function zoom(f){
      target[5]=clip(target[5]*f,mode!=='room'&&device!=='table'?.4:1.05,5.3);dirty();
@@ -415,18 +386,6 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
        }
        mount.add(panelHand);table.add(mount);
        hand=panelHand;
-       const defaults=new Map([...hardware.options].map(([k,v])=>[k,v.enabled]));
-       const list=$('[data-for="table"] .or-options');list.replaceChildren();
-       for(const [key] of hardware.options){
-         const b=document.createElement('button');b.dataset.kit=key;
-         const product={arms:24,iv:31,arch:16,grips:21,knees:23,side:33}[key];
-         b.innerHTML='<img alt="" src="'+items[product].image+'"><span>'+t(key)+'</span><i></i>';
-         b.onclick=()=>{hardware.toggle(key);sync()};list.append(b);
-       }
-       $('[data-for="table"] .or-restore').onclick=()=>{
-         for(const [k,v] of defaults)if(v!==hardware.options.get(k).enabled)hardware.toggle(k);
-         sync();
-       };
        sync();
        table.userData.demo={mode:'run',pose};
        // The hand control was rendered to the shared canvas. Restore its room resolution.
@@ -434,7 +393,7 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
      }
      function buildGas(){
        const id=selected.gas;
-       const [x,z,turn]=plans[layout].gas;
+       const [x,z,turn]=plan.gas;
        gas=addModel(id,x,z,({4:.74,5:.805,6:.68,7:.34})[id]);
        gas.rotation.y=turn;
        if(id===7){
@@ -450,7 +409,7 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
      function buildLight(){
        const id=selected.light,mobile=id===9||id===11;
        if(mobile){
-         light=addModel(id,...plans[layout].lamp,1.11);
+         light=addModel(id,...plan.lamp,1.11);
          light.rotation.y=id===9?-.23:.19;
        }else{
          light=addModel(id,0,-.78,1.22);
@@ -478,27 +437,41 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
        dirty();
      }
      buildTable();buildGas();buildLight();
-     layoutSelect.disabled=false;
-     layoutSelect.onchange=()=>{
-       stop();
-       const previous=layout;
-       layout=layoutSelect.value;
-       const plan=plans[layout];
-       const [x,z,angle]=plan.gas;
-       if(layout==='compact'){
-         replaceDevice('gas',6);
-         replaceDevice('light',9);
-       }else if(previous==='compact'){
-         replaceDevice('gas',original.gas);
-         replaceDevice('light',original.light);
+     // Separate taps from orbit and pinch gestures. Only hit visible model surfaces.
+     const finger=new T.Vector3();
+     let tap;
+     canvas.addEventListener('pointerdown',e=>{
+       tap=mode==='room'&&e.button===0&&pointers.size===1?e:null;
+     });
+     canvas.addEventListener('pointermove',e=>{
+       if(tap&&Math.hypot(e.clientX-tap.clientX,e.clientY-tap.clientY)>7)tap=null;
+     });
+     canvas.addEventListener('pointerup',e=>{
+       if(!tap||tap.pointerId!==e.pointerId||mode!=='room')return;
+       tap=null;
+       const rect=canvas.getBoundingClientRect();
+       const targets=new Map([[table,'table'],[gas,'gas'],[light,'light'],[mount,'table']]);
+       const hits=[];
+       let best=Infinity,choice;
+       // On touch screens allow a small margin around narrow handles and bezels.
+       const margin=e.pointerType==='mouse'?2:7;
+       for(const [dx,dy] of [[0,0],[0,margin],[0,-margin],[margin,0],[-margin,0]]){
+         finger.set((e.clientX+dx-rect.left)*2/rect.width-1,1-(e.clientY+dy-rect.top)*2/rect.height,.5);
+         const direction=finger.unproject(camera).sub(camera.position).normalize();
+         const probe={ray:{origin:camera.position,direction},near:camera.near,far:camera.far,camera};
+         for(const [root,key] of targets){
+           root.traverseVisible(m=>{
+             if(!m.isMesh||m.material?.isShaderMaterial||m.isInstancedMesh)return;
+             hits.length=0;m.raycast(probe,hits);
+             for(const h of hits)if(h.distance<best){best=h.distance;choice=key}
+           });
+         }
+         if(choice)break;
        }
-       gas.position.x=x;gas.position.z=z;gas.rotation.y=angle;
-       if([9,11].includes(selected.light)){
-         light.position.x=plan.lamp[0];light.position.z=plan.lamp[1];
+       if(choice){
+         if(active===choice)page('remote');else focus(choice);
        }
-       shadowState='';quotation();
-       focus(layout==='mirror'?'gas':layout==='compact'?'light':'home');
-     };
+     });
      // Aim at the selected assembly in world space. Portables and ceiling
      // fittings have different scales and heights in the shared room.
      inspect=(type,part)=>{
@@ -512,9 +485,6 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
        const distance=pin?Math.max(.52,size*1.34):size*Math.max(2.9,meta.h*1.52,meta.w*1.16);
        return [...point.toArray(),yaw,pitch,distance];
      };
-     for(const b of all('[data-pick]')){
-       b.onclick=()=>replaceDevice(b.closest('[data-for]').dataset.for,+b.dataset.pick);
-     }
      if(mode!=='room'&&device!=='table'){view=null;focus(device)}
      if(setup){
        for(const [k,v] of hardware.options){
@@ -599,10 +569,7 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
    new MutationObserver(translate).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
    if(location.hash==='#ameliyathane'){
      const params=new URLSearchParams(location.search),setup=parseSetup(params.get('setup'));
-     if(setup&&['mirror','compact'].includes(params.get('layout')))setup.layout=params.get('layout');
-     const device=params.get('focus');
-     if(setup&&['gas','light'].includes(device))open(setup[device],'config',setup);
-     else open(setup?.table??0,'room',setup);
+     open(setup?.table??0,'room',setup);
    }
  }
 })();

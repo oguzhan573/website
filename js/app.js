@@ -22,7 +22,7 @@
         <div class="product-wrap">
           <div class="figure">
             <img src="assets/products/${group.photo}.webp" alt="" loading="lazy">
-            <button aria-describedby="tip-${i}" data-inspect="${i}" data-catalog="${i}"><span class="inspect-badge"><svg class="icon" viewBox="0 0 24 24"><path d="M9 17c-5-.6-8-2.7-8-5s5-5 11-5 11 2.2 11 5-3.4 4.3-7 5m2-3-3 3 3 3"/></svg><span data-i="inspect"></span></span></button>
+            <button type="button" class="inspect-badge" data-inspect="${i}" data-catalog="${i}"><svg class="icon" viewBox="0 0 24 24"><path d="M9 17c-5-.6-8-2.7-8-5s5-5 11-5 11 2.2 11 5-3.4 4.3-7 5m2-3-3 3 3 3"/></svg><span data-i="inspect"></span></button>
             <div class="hint-parts" id="tip-${i}"><span data-i="hoverParts"></span></div>
           </div>
           <div class="product-copy">

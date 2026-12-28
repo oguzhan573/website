@@ -26,7 +26,6 @@ body:has(dialog[open]) .partNames{display:none}
 .mapbox span:after{content:' ↗';margin-left:15px}
 @media(max-width:940px){.contact-block{grid-template-columns:100%;gap:34px}.mapbox{height:300px;min-height:0}.contact-block .actions{flex-wrap:wrap}.repair{margin-top:16px}#teknik-servis .spread{gap:28px}}
 @media(max-width:710px),(pointer:coarse){.hint-parts{display:none}.partNames span{padding:2px 4px;font-size:10px}.partNames span:last-child{margin-top:-12px}.tagline{font-size:13px;letter-spacing:0}.contact-block h2,#teknik-servis h2{font-size:35px}}
-#results .tools button:nth-child(4){min-width:115px}
 #results .tools{min-height:40px}
 /* Keep the assembly tip above the page controls on short screens. */
 @media(min-width:711px) and (max-height:620px){.ready .figure .hint-parts{top:calc(100% + 32px);max-width:100%}}
@@ -36,7 +35,7 @@ body:has(dialog[open]) .partNames{display:none}
 #results .photograph.transparent-part img{mix-blend-mode:normal;filter:drop-shadow(0 7px 8px #152e4321);mask-image:none}
 #results details[open] summary{padding-bottom:5px}
 .contact-block .address{margin-left:0;max-width:100%;text-align:left}
-@media(max-width:896px){#results .tools{max-width:296px;margin-inline:auto;gap:6px}#results .tools button:nth-child(4){min-width:104px}}
+@media(max-width:896px){#results .tools{max-width:296px;margin-inline:auto;gap:6px}}
 @media(max-width:600px){.partNames span:last-child{right:auto;max-width:133px;white-space:nowrap}}
 #results article{display:block}
 .model-title{display:flex;align-items:baseline;gap:2vw;padding-bottom:16px;border-bottom:1px solid var(--line)}
@@ -50,8 +49,6 @@ body:has(dialog[open]) .partNames{display:none}
 .photograph img{max-width:100%;object-fit:contain;mix-blend-mode:multiply}
 .comparison .tools{gap:6px;flex-wrap:wrap}
 .comparison .tools button{height:38px;min-width:38px}
-.comparison .tools button:nth-child(n+4){font:600 13px Manrope;padding:0 12px}
-.comparison .tools button[aria-pressed=true]{color:var(--sky);border-color:var(--sky)}
 .info{border-top:1px solid var(--line);margin-top:28px;padding-top:20px;display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
 .info summary{cursor:pointer;font-weight:650}
 .info .links{justify-content:flex-end}

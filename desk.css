@@ -3,21 +3,18 @@ html:has(.sms-sheet[open]),body:has(.sms-sheet[open]){overflow:hidden}
 .sms-sheet{box-sizing:border-box;width:min(94vw,590px);max-width:94vw;max-height:88dvh;padding:0;margin:auto;border:1px solid #88d9ff45;border-radius:23px;background:#081b32;color:#edfaff;box-shadow:0 30px 100px #0006;font:500 15px/1.5 Manrope,Arial,sans-serif;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
 .sms-sheet::backdrop{background:#010917bf;backdrop-filter:blur(8px)}
 .sms-sheet *{box-sizing:border-box}
-.sheet-top,.title-actions,.or-send,.reach-market{display:flex;align-items:center;gap:9px}
+.sheet-top,.or-send,.reach-market{display:flex;align-items:center;gap:9px}
 .sheet-top{position:sticky;top:0;z-index:1;justify-content:space-between;padding:13px 22px;background:#0b253e;border-bottom:1px solid #98d9ff21}
 .sheet-top strong{font-size:19px;line-height:1.35;overflow-wrap:anywhere}
 .sheet-body{padding:20px 22px 26px}
 .sheet-body p{margin:14px 0;color:#bcd8ec;font:500 14px/1.6 Manrope,Arial,sans-serif}
 .sms-sheet :is(input,select){font:500 16px/1.45 Manrope,Arial,sans-serif;background:#04162c;color:white;color-scheme:dark;padding:10px 12px;min-height:45px;border:1px solid #8bc4dc59;border-radius:10px;width:100%;min-width:0;text-overflow:ellipsis}
-.sms-sheet button,.sms-sheet .sheet-primary,.title-actions button,#theatre .or-send :is(a,button),.markets .reach-market button{display:inline-flex;justify-content:center;align-items:center;gap:6px;border:1px solid #96d6fa4d;padding:10px 16px;min-height:42px;border-radius:24px;cursor:pointer;background:#0b2742;color:#caf1ff;text-decoration:none;text-align:center;font:650 13px/1.4 Manrope,Arial,sans-serif;letter-spacing:0}
-:is(.sms-sheet,.title-actions,.reach-market) button:hover,#theatre .or-send button:hover{border-color:#ace6ff;color:white}
+.sms-sheet button,.sms-sheet .sheet-primary,#theatre .or-send :is(a,button),.markets .reach-market button{display:inline-flex;justify-content:center;align-items:center;gap:6px;border:1px solid #96d6fa4d;padding:10px 16px;min-height:42px;border-radius:24px;cursor:pointer;background:#0b2742;color:#caf1ff;text-decoration:none;text-align:center;font:650 13px/1.4 Manrope,Arial,sans-serif;letter-spacing:0}
+:is(.sms-sheet,.reach-market) button:hover,#theatre .or-send button:hover{border-color:#ace6ff;color:white}
 .sms-sheet .sheet-primary,#theatre .or-send a[href]{background:#a4e6ff;color:#06152b}
 .sms-sheet .sheet-top button{flex:none;width:42px;padding:0;font-size:22px}
 .code-sheet{text-align:center;max-width:min(94vw,425px)}
-.qr-frame svg{display:block;background:white;border-radius:10px;max-width:100%;height:auto;margin:auto}
 .code-sheet .sheet-body button{margin:14px 4px 0}
-.title-actions{margin-inline-start:auto;order:3;align-self:center;flex-shrink:0}
-.title-actions button{padding:0;width:42px}
 #liste .filters{gap:10px}
 #liste select{flex:1;max-width:540px}
 #results .stage button.tag{pointer-events:auto;cursor:zoom-in;border:1px solid #8de7ff50;border-bottom-color:#8de7ff;border-radius:8px;min-height:34px;touch-action:manipulation}
@@ -31,8 +28,6 @@ html:has(.sms-sheet[open]),body:has(.sms-sheet[open]){overflow:hidden}
  #liste .filters select{max-width:100%;width:100%;grid-column:1/-1}
  #liste .filters input{width:100%}
  #results .model-title{align-items:center}
- .title-actions{gap:4px}
- .title-actions button{width:38px;min-height:39px}
  #results .stage button.tag{font-size:11px;padding:6px;min-height:37px}
 }
 @media(max-width:760px) and (orientation:portrait){
@@ -46,7 +41,6 @@ html:has(.sms-sheet[open]),body:has(.sms-sheet[open]){overflow:hidden}
  .sheet-body,.sheet-top{padding:14px}
  #results .model-title h2{font-size:clamp(20px,5.7vw,26px)}
 }
-@media print{.title-actions{display:none!important}}
 
 .markets .reach-market{flex-wrap:wrap;margin-top:18px}
 .markets .reach-market button{padding:9px 13px;font-size:12px}

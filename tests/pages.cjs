@@ -6,7 +6,14 @@ const sitemap=read('sitemap.xml');
 assert.equal(products.length,60);
 for(const f of ['index.html','cnc.html','arka-plan-taslak.html','urunler.html',...products]){
  const html=read(f);
- for(const m of html.matchAll(/(?:src|href)="((?:js|assets)\/[^"]+|[a-z]+\.css)"/g))assert.ok(fs.existsSync(m[1]),m[1]);
+ for(const m of html.matchAll(/(?:src|href)="((?:js|assets)\/[^"?]+|[a-z-]+\.css)(?:\?v=([a-f0-9]+))?"/g)){
+   const path=m[1];
+   assert.ok(fs.existsSync(path),path);
+   if(path.startsWith('js/')||path.endsWith('.css')){
+     const tag=require('node:crypto').createHash('sha256').update(read(path).replace(/\r\n/g,'\n')).digest('hex').slice(0,10);
+     assert.equal(m[2],tag,f+' has stale '+path);
+   }
+ }
  if(!f.startsWith('urun/'))continue;
  const schema=JSON.parse(html.match(/application\/ld\+json">(.*)<\/script>/)[1]);
  assert.ok(schema.url.endsWith(f)&&sitemap.includes(schema.url));
@@ -30,6 +37,6 @@ for(const row of tools){
 for(const f of ['index.html','arka-plan-taslak.html','urunler.html',...products]){
   if(f==='index.html'||f==='arka-plan-taslak.html')assert.ok(read(f).includes('id="company-toggle"'),f);
   else assert.ok(read(f).includes('js/showroom.js')&&read(f).includes('js/showcase.js')&&read(f).includes('showcase.css')&&!read(f).includes('js/collection.js'),f);
-  for(const file of ['js/records.js','js/room.js','js/theatre.js','theatre.css','desk.css','js/desk.js','assets/lib/qrcode.js'])assert.ok(read(f).includes(file),f+' missing '+file);
+  for(const file of ['js/records.js','js/room.js','js/theatre.js','theatre.css','desk.css','js/desk.js'])assert.ok(read(f).includes(file),f+' missing '+file);
 }
 console.log(products.length+' static pages, metadata and '+(labels.length+tools.length)+' multilingual controls OK');

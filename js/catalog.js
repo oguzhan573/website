@@ -24,7 +24,7 @@ const copy = {
   hotline:['7/24 Teknik Destek','24/7 Technical Support','Поддержка 24/7'],
   cncTitle:['CNC Çözümlerimiz','Our CNC Solutions','Наши решения ЧПУ'],
   machining:['Hassas İşleme','Precision Machining','Точная обработка'],
-  cncText:['CNC frezelemede dönen kesici, metal parçanın yüzeyinde programlanan yolu izler. Görselde kesicinin bir bağlantı plakasındaki dairesel kanalı nasıl işlediğini inceleyebilirsiniz.','In CNC milling, the rotating tool follows a programmed path across the metal surface. Watch the cutter machine a circular groove into a mounting plate.','При фрезеровании с ЧПУ вращающаяся фреза движется по заданной траектории. Здесь она обрабатывает круговую канавку в монтажной пластине.'],
+  cncText:['Dört eksenli Frontier VMC 65 ile işleme sürecini keşfedin. Üretim hattımızda iki CNC torna ve iki dik işleme merkezini 360° inceleyebilirsiniz.','Explore machining on the four-axis Frontier VMC 65. See both CNC lathes and both vertical machining centres in 360°.','Посмотрите, как работает четырёхосевой Frontier VMC 65. Изучите два токарных и два вертикальных обрабатывающих центра в 3D.'],
   cncContact:['Parçanızı konuşalım','Discuss your part','Обсудить деталь'],
   request:['Servis talebi oluştur','Request service','Заявка на обслуживание'],
   hello:['Bize ulaşın','Get in touch','Связаться с нами'],
@@ -64,9 +64,9 @@ const copy = {
 const groups = [
   {
     slug:'ameliyat-masalari', name:['Ameliyat Masaları','Operating Tables','Операционные столы'],
-    description:['EH-5F, EM-4F, üniversal ve ortopedik ameliyat masası modellerini karşılaştırın.',
+    description:['EH-5F, EM-4F, üniversal ve ortopedik ameliyat masası modellerini inceleyin.',
       'Explore the EH-5F and EM-4F alongside our universal and orthopaedic operating tables.',
-      'Сравните EH-5F и EM-4F с универсальными и ортопедическими моделями.'],
+      'Изучите EH-5F, EM-4F, универсальные и ортопедические модели.'],
     photo:'ameliyat_masasi-1'
   },
   {

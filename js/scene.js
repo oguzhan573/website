@@ -271,8 +271,6 @@
     warm(0);
   }
   const callouts=smsDiagram(document.body);
-  const fullDiagram=smsDiagram(document.querySelector('#viewer .stage'));
-  const topBar=document.querySelector('#viewer .viewer-top'),bottomBar=document.querySelector('#viewer .viewer-bottom');
   let hover=-1,amount=0,target=0,prior=-1;
   const touch=matchMedia('(hover:none) and (pointer:coarse) and (max-width:600px), (hover:none) and (pointer:coarse) and (max-height:550px)');
   let reveal,transitionStart=0,from=0;
@@ -290,27 +288,23 @@
   // Scrolling a model under a stationary pointer can fire pointerenter.
   let lastScroll=-Infinity;
   figures.forEach((figure,i)=>{
-    const button=figure.querySelector('button');
-    button.addEventListener('pointermove',e=>{
+    figure.addEventListener('pointermove',e=>{
       if(e.pointerType!=='mouse'||e.buttons||view.index!==-1||performance.now()-lastScroll<100)return;
       if(hover!==i&&Math.abs(smsJourney.position()-i-2)<=.13){
         leave();hover=i;
         reveal=setTimeout(()=>{
-          if(hover===i&&view.index===-1&&!document.hidden&&button.matches(':hover')&&Math.abs(smsJourney.position()-i-2)<=.13){
+          if(hover===i&&view.index===-1&&!document.hidden&&figure.matches(':hover')&&Math.abs(smsJourney.position()-i-2)<=.13){
             separate(1);
           }
         },500);
       }
     });
-    for(const event of ['pointerleave','pointerdown','pointercancel'])button.addEventListener(event,leave);
+    for(const event of ['pointerleave','pointerdown','pointercancel'])figure.addEventListener(event,leave);
   });
   addEventListener('blur',leave);
   function annotate(obj,cam){
     const id=obj.focus,meta=obj.userData;
-    if(view.index===id){
-      const top=topBar.getBoundingClientRect().bottom;
-      fullDiagram.draw(meta,cam,width,height,smsLocale.current(),{left:0,top,width,height:Math.max(1,bottomBar.getBoundingClientRect().top-top)});
-    }else if(id===prior&&view.index===-1){
+    if(id===prior&&view.index===-1){
       if(target||amount>.001)callouts.hide();
       else callouts.draw(meta,cam,width,height,smsLocale.current(),figures[id].getBoundingClientRect());
     }
@@ -347,7 +341,6 @@
       if(p<1)schedule();
     }
     if(prior<0||prior>=figures.length)callouts.hide();
-    if(!inspecting)fullDiagram.hide();
     const mobile=width<=710 && !(width>height && height<=550);
     const single=mobile||touch.matches;
     const presence=smooth((Math.min(orbit-1,figures.length+2-orbit)-.08)/.83);
@@ -374,7 +367,7 @@
       }
       loadProduct(focus);
       const obj=productModels.get(focus), a=view.angles[focus];
-      const {w,h,yaw,pitch,elevation}=obj.userData;
+      const {w,h,elevation}=obj.userData;
       obj.visible=true;
       const arrival=inspecting||document.body.classList.contains('paused')?0:smooth((dist-.14)/.39)*(1-smooth((dist-.57)/.28));
       obj.userData.demo=null;
@@ -402,9 +395,8 @@
       const z=Math.cos(angle)*Math.max(width,height)*.64;
       obj.position.set(Math.sin(angle)*radius,y,z);
       obj.userData.brightness=(1-rear*.64+.12*arrival)*fade*presence;
-      const drift=a.manual?0:1-obj.userData.explode;
-      obj.rotation.set(elevation+a.pitch+pitch*drift*(.48*Math.sin(t*.43)-cursor.y*1.16)+rear*.2,
-        a.yaw+yaw*drift*(.52*Math.sin(t*.62)+cursor.x*1.18)+rel*1.05,0);
+      // Scroll changes the product's position on the helix, never its viewing angle.
+      obj.rotation.set(elevation,0,0);
       const maxWidth=box.width*.97,maxHeight=box.height*(mobile ? .8 : .94);
       const scale=Math.min(maxWidth/w,maxHeight/h);
       obj.scale.setScalar(scale*size*(.88-[.44,.36,.35,.33,.34,.36][focus]*obj.userData.explode));
@@ -469,9 +461,12 @@
     if(machine&&view.index===-1){
       const r=machine.getBoundingClientRect();
       if(r.bottom>0&&r.top<height&&r.width>0){
-        mill??=smsMill();
-        mill.userData.feed(t);
-        drawProduct(mill,width,height,Math.min(r.width*.397,r.height*.42),.43+.075*Math.sin(t*.46),.38,
+        if(!mill){
+          mill=smsMachine(3);
+          mill.userData.openDoor(1);
+        }
+        mill.userData.machineAt(t);
+        drawProduct(mill,width,height,Math.min(r.width*.357,r.height*.364),.37+.095*Math.sin(t*.46),.16,
           r.left+r.width/2-width/2,height/2-r.top-r.height/2);
       }
     }
@@ -503,7 +498,7 @@
   function resume(){
     aim.set(0,0);cursor.set(0,0);last=0;
     cancelAnimationFrame(frame);frame=0;dirty=true;amount=0;leave();
-    for(const a of view.angles)Object.assign(a,{yaw:0,pitch:0,manual:false});
+    for(const a of view.angles)Object.assign(a,{yaw:0,pitch:0});
   }
   addEventListener('pagehide',()=>{
     cancelAnimationFrame(frame);frame=0;

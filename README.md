@@ -18,28 +18,20 @@ Bu klasör Türkçe, İngilizce, Rusça, Çince, Arapça, Fransızca, Almanca ve
 | teknik_servis.html | #teknik-servis |
 | iletisim.html | #iletisim |
 
-## Ürün inceleme ve karşılaştırma
+## Ürün inceleme
 
 - Yerel önizleme için `node preview.cjs` çalıştırılıp [ana sayfa](http://127.0.0.1:4323/) açılabilir. Site statik dosyalarla çalışır.
-- Katalog veya sayfa şablonu değişince proje kökünde `node build-products.cjs` ile 60 ürün sayfasını ve site haritasını güncelleyin. Varsayılan alan adı `https://www.smsmedikal.com.tr` olarak tanımlıdır. Başka bir alan adına kurulumda `SITE_ORIGIN` ortam değişkenini ayarlayın.
-- İki ürünün görünümü Karşılaştır penceresinde birlikte döner. Mavi satırlar farklı veya yalnızca bir ürün için mevcut bilgileri gösterir. Çizgi, veri bulunmadığını belirtir.
+- Katalog, JavaScript, CSS veya sayfa şablonu değişince proje kökünde `node build-products.cjs` ile 60 ürün sayfasını, önbellek sürümlerini ve site haritasını güncelleyin. Varsayılan alan adı `https://www.smsmedikal.com.tr` olarak tanımlıdır. Başka bir alan adına kurulumda `SITE_ORIGIN` ortam değişkenini ayarlayın.
 - Teknik föy düğmesi, seçili dildeki ürün adını, fotoğrafını ve katalog bilgilerini tarayıcının yazdırma ekranına taşır. PDF olarak kaydetme tarayıcı üzerinden yapılır. Özgün broşür bağlantıları ayrıca korunur.
 - Çalıştır modu ürün işlevlerini temsili olarak gösterir. Parçaların yerleri, iç mekanizmalar, gösterge grafikleri ve hareket mesafeleri üretim, klinik kullanım veya servis talimatı niteliği taşımaz.
 - İhracat haritasındaki bayraklar [flag-icons](https://github.com/lipis/flag-icons) projesinden gelir. [Lisans](assets/flags/LICENSE.txt) simgelerle birlikte saklanır.
 - Üretim sekmesinde mevcut CNC çekimi temsili olarak kullanılır. Tesise ait görüntüler geldiğinde `js/work.js` içindeki `footage` yolu güncellenebilir.
-- Test için `node tests/locale.cjs`, `node tests/rig.cjs`, `node tests/pages.cjs`, `node tests/desk.cjs` ve `node tests/showcase.cjs` komutlarını çalıştırabilirsiniz.
+- Test için `node tests/locale.cjs`, `node tests/rig.cjs`, `node tests/pages.cjs`, `node tests/desk.cjs`, `node tests/machines.cjs` ve `node tests/showcase.cjs` komutlarını çalıştırabilirsiniz.
 
-## Sinematik tur ve üretim
+## Üretim
 
-- Ürün kartındaki **Sinematik tur** genel görünümden belirli parçalara yaklaşır. Oklar bölümler arasında geçer. Zaman çubuğunu sürükleyerek istediğiniz kareyi inceleyebilirsiniz. Hareketi azaltma tercihi etkinse oynatmayı ziyaretçi başlatır.
-- **Karşılaştır** penceresi döndürme, yakınlaştırma, parçaları ayırma ve her iki modelin de desteklediği çalışma hareketlerini eş zamanlı gösterir. **Farkları göster** çizimlerde şekli veya malzemesi farklı olan başlıca parçaları renklendirir. Ölçü ve performans değerlerini teknik tablodan kontrol edin.
+- Ürün sayfalarında etiketleri seçerek parçaları yakından inceleyebilirsiniz.
 - Üretim akışında CNC görüntüsünün ardından elektronik kart, yazılım, montaj ve son kontrol aşamalarını 3D olarak inceleyebilirsiniz.
-
-## Odamda gör
-
-- EH-5F ve Üniversal ameliyat masalarının yatay tabla uzunluğu, genişliği ve minderli en düşük yüksekliği ilgili broşür ölçülerine göre ölçeklendi. Aksesuarlar ve dış sınırlar yaklaşık olarak gösterilir. Yerleşim ve montaj için üretici ölçülerini doğrulayın.
-- Telefonla yerinde önizleme için siteyi HTTPS üzerinden yayımlayın. Sunucuda `.glb` dosyaları için `model/gltf-binary`, `.usdz` için `model/vnd.usdz+zip` kullanın. Ürün sayfasının sonuna `#ar` eklenmesi AR penceresini açar. Yerel QR kodu yayımlanan siteyi hedefler.
-- Dosyaları yeniden üretmek için proje kökünde önce `npm install --prefix tools/ar`, ardından `node tools/ar/build.mjs` çalıştırın. Bu adımlara yalnızca modeller değişirse ihtiyaç duyulur. Betik geometriyi sadeleştirir, boyutları kontrol eder ve GLB dosyalarını doğrular.
 
 ## Teknik belgeler ve projeler
 
@@ -48,21 +40,21 @@ Bu klasör Türkçe, İngilizce, Rusça, Çince, Arapça, Fransızca, Almanca ve
 
 ## Ürün inceleme ve paylaşım
 
-- Ürün başlığından QR kodunu açabilir, teknik bilgileri ürün sayfasından yazdırabilirsiniz.
-- Katalog ve ameliyathane bağlantıları yerel önizlemede `https://www.smsmedikal.com.tr/` adresine yönelir. Yayımlanan sürüm kendi adresini kullanır. QR kodları cihazda [qrcode-generator 2.0.4](assets/lib/qrcode-LICENSE.txt) ile oluşturulur.
+- Teknik bilgileri ürün sayfasından yazdırabilirsiniz.
+- Katalog ve ameliyathane bağlantıları yerel önizlemede `https://www.smsmedikal.com.tr/` adresine yönelir. Yayımlanan sürüm kendi adresini kullanır.
 - Parça etiketine tıklayın veya dokunun. Yakın plandan dönmek için aynı etiketi veya sıfırlama düğmesini kullanın. Telefonlarda uzaktaki modeller ve gölge haritaları serbest bırakılır. Ekran çözünürlüğü ve ölçülen kare süresi çizim kalitesini belirler.
 
 ## Sanal ameliyathane
 
-Ana menüde **Ürünler** ile **Teknik Servis** arasındaki **Sanal ameliyathane** bağlantısını kullanın. Dört masa, üç anestezi cihazı, CWH-1020 ventilatör ve beş lambanın ürün sayfalarında **Sanal ameliyathanede dene** ve **Ürün konfigüratörü** doğrudan ilgili modeli açar.
+Ana menüde **Sanal ameliyathane** bağlantısından odayı açın. İlgili ürün sayfasındaki **Sanal ameliyathanede dene** düğmesi seçili cihazın kontrollerini açar.
 
 - Modeli sürükleyerek döndürün, tekerlekle veya iki parmakla yakınlaştırın. Kamera alanına odaklanınca yön tuşları bakış açısını değiştirir ve W/A/S/D sahnede ilerletir. Genel görünüm, masa, anestezi cihazı ve lamba için hazır kamera açıları vardır.
 - Açılır listelerden dört ameliyat masası, üç anestezi cihazı veya CWH-1020 ventilatör ve beş lamba arasından seçim yapabilirsiniz. Cihazın açma düğmesi ve ışık şiddeti ayarı bağımsızdır. Masa modeli değiştiğinde aksesuarlar ve masa konumu yeni modelin başlangıç ayarlarına döner.
 - Masadaki kumandaya dokunarak öne getirin. Fare, dokunmatik ekran veya klavyede boşluk ya da Enter ile tuşu basılı tutun. Bıraktığınızda hareket durur. Ayak bölümü manuel olduğu için kumandada yer almaz. Kırmızı tuş masayı başlangıç konumuna döndürür. Aynı alanı kullanan el tutacakları ve kol destekleri birbirinin yerini alır.
 - Cihaz kumandasında gösterimi açıp kapatabilir, animasyon hızını değiştirebilir ve parçaları yakından inceleyebilirsiniz. Lamba kumandası ışık şiddetini ve kolun açısını değiştirir. Bunlar yalnızca görsel simülasyon ayarlarıdır.
-- Anestezi ve lamba konfigüratörlerindeki teklif bağlantısı yalnızca seçilen modeli içerir. Oda görünümünde ise cihazlar ve açık masa aksesuarları birlikte WhatsApp taslağına eklenir. Gönderimi ziyaretçi yapar.
-- **Oda düzeni** listesinden Standart, Sağdan erişim veya Mobil ekipman seçildiğinde kamera ilgili alana geçer.
-- Paylaşım bağlantısı dil, oda düzeni, cihazlar, aksesuarlar, masa konumu, cihazın açık veya kapalı oluşu, animasyon hızı, ışık düzeyi ve kol konumunu içerir. Önceki sürümün bağlantıları da açılır. Konfigürasyon sunucuya kaydedilmez.
+- Oda görünümünde cihazlar ve açık masa aksesuarları birlikte WhatsApp taslağına eklenir. Gönderimi ziyaretçi yapar.
+- Sahnede masaya, lambaya veya anestezi cihazına dokunun. Alt kısımda çıkan yönlendirme ilgili cihazın kontrollerini açar. Aynı işlemi listeden cihaz türü seçerek de yapabilirsiniz.
+- Paylaşım bağlantısı dil, cihazlar, aksesuarlar, masa konumu, cihazın açık veya kapalı oluşu, animasyon hızı, ışık düzeyi ve kol konumunu içerir. Önceki sürümün bağlantıları da açılır. Konfigürasyon sunucuya kaydedilmez.
 - Oda ve aksesuar yerleşimleri tanıtım amaçlıdır. Gerçek cihaz kontrolü, klinik kullanım talimatı veya doğrulanmış aksesuar uyumluluk listesi değildir.
 - `js/room.js` oda geometrisini, `js/theatre.js` kamerayı ve kumandayı yönetir. Aksesuarların bağlantıları `js/precision.js`, hareketler `js/rig.js` içindedir. Testler için `node tests/pages.cjs`, `node tests/locale.cjs` ve `node tests/rig.cjs` çalıştırın.
 
@@ -72,7 +64,7 @@ Ana menüde **Ürünler** ile **Teknik Servis** arasındaki **Sanal ameliyathane
 - Kaydırdığınızda üst menü sağda dairesel bir menüye dönüşür. Fareyi logoya götürün veya dokunun. **Ana sayfa** ile başa dönebilirsiniz. Üst menüde **Ürünler** üzerine geldiğinizde kategorilerin açıklamaları görünür.
 - Ana logo ekrandan çıktığında sol üstteki 3B logoya tıklayarak başa dönebilirsiniz. Ürün menüsündeki altı kategoriye uzanan oklar `js/branches.js` içinde çizilir. Fare veya klavye ile bir kategoriye geldiğinizde o kategoriye uzanan ok aydınlanır.
 - Logo için sağladığınız PNG, `assets/logo.png` adıyla saklandı. Vektör yolları `index.html` içinde, 3B geometri `js/scene.js` içinde tanımlıdır. Işık izi ve geçişler `js/motion.js` içindedir.
-- Ürünler arasında kaydırdığınızda modeller DNA çevresinde döner. Bir modeli sürükleyerek döndürün. Ürüne veya **360° İncele** düğmesine tıklayarak tam ekran görünümü açın.
+- Ürünler kaydırmayla DNA çevresinde ilerler. Yalnızca **360° İncele** düğmesini açtıktan sonra modeli sürükleyerek döndürebilirsiniz. Pencerede parça işaretleri gösterilmez. Ürün sayfalarında modeli doğrudan sürükleyin.
 - Tam ekranda fare tekerleği, iki parmak veya + ve − düğmeleriyle %50 ile %600 arasında yakınlaştırabilirsiniz. Sağ tuşla sürükleyerek veya taşıma düğmesini seçerek görüntüyü kaydırın. Klavyede oklar döndürür, Shift ve oklar taşır, 0 sıfırlar ve Esc kapatır.
 - Açılış `js/intro.js`, sarmal `js/dna.js`, inceleme kontrolleri `js/inspect.js` ve ürünlerin yörüngesi `js/scene.js` dosyalarındadır.
 
@@ -130,14 +122,7 @@ Başlık videosu [Vandurit inserti tarafından çekilen CNC lathe](https://commo
 
 **CNC Çözümlerimiz** başlığının altındaki [Üretim Hattımız](cnc.html) bağlantısı dört etkileşimli tezgâh açar. Modelleri sürükleyerek döndürebilir, kapıları açabilir ve + ile yakınlaştırabilirsiniz. Üç boyutlu sahneler `js/machine-models.js` içinde oluşturulur.
 
-Temsili modeller için Haas UK ürün fotoğrafları ve yerleşim çizimleri referans alındı. Teknik değerler aşağıdaki örnek konfigürasyonlara aittir. SMSMED'in kendi makine parkıyla eşleşmesi doğrulanmadı.
-
-| Teknik bilgiler | Kabin ve yerleşim |
-| --- | --- |
-| [ST-10](https://www.haas.co.uk/lathes/st-10/) | [ST-10/15 çizimi](https://haascnc.com/content/dam/haascnc/pdp_feed/mld/st-10_st-15_mld_12_2024.pdf) |
-| [ST-30Y](https://www.haas.co.uk/lathes/st-30y/) | [ST-30/30Y çizimi](https://pub-aem.haascnc.com/content/dam/haascnc/pdp_feed/mld/st-30y_35y_10-2022.pdf) |
-| [VF-2](https://www.haas.co.uk/machines/vf-2/) | [VF-2 çizimi](https://legacy-aem.haascnc.com/content/dam/haascnc/pdp_feed/mld/vf-2_mld__1_2023.pdf) |
-| 4 eksenli CNC freze | Sabit tabla, X/Y/Z ve döner C ekseni. Marka, model ve kapasite verileri doğrulanana kadar örnek geometri kullanılır. |
+Kabinleri ve kontrol panellerini modellerken SMSMED’in sağladığı ön ve yan fotoğraflar kullanıldı. İki torna DOOSAN Lynx 220LM ve VIPER, iki dik işleme merkezi ise Power Center HV45 PRO-1000 ve dört eksenli Frontier VMC 65’tir. VIPER’in tam model kodu görünmediği için marka adı kullanıldı. İç mekanizmalar ve takım yolları temsili olarak modellenmiştir. Fotoğraflarda görünmeyen ölçüler, devirler ve kapasiteler belirtilmemiştir.
 
 Süreç başlıkları için Skydef Mühendislik’in [prototip](https://www.skydef.com.tr/hizmetlerimiz/prototip-calismalari/), [hassas imalat](https://www.skydef.com.tr/hizmetlerimiz/hassas-talasli-imalat/), [kalıp](https://www.skydef.com.tr/hizmetlerimiz/kalip-uretimi/), [fikstür](https://www.skydef.com.tr/hizmetlerimiz/motor-montaj-fiksturleri/) ve [ölçüm](https://www.skydef.com.tr/hizmetlerimiz/3d-olcum-hizmeti/) sayfaları incelendi.
 
