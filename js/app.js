@@ -104,12 +104,18 @@
     document.body.classList.toggle('paused',isPaused);
     dispatchEvent(new Event('motionchange'));
   }
+  const libraryLink=document.createElement('a');
+  libraryLink.id='library-link';libraryLink.className='work-button';
+  $('#request').after(libraryLink);
   function translate(code) {
     language=Math.max(0,langCodes.indexOf(code));
     smsLocale.apply(language);
     window.smsAbout?.(language);
     document.title='SMSMED Medikal | '+label('tagline');
     document.querySelector('meta[name="description"]').content=label('description');
+    const docs=$('#library-link');
+    docs.textContent=smsDesk.t('library')+' ↗';
+    docs.href='urunler.html?lang='+langCodes[language]+'#belgeler';
     $('.repair img').alt=pick(['Elektronik kart üzerinde lehimleme','Soldering a circuit board','Пайка печатной платы']);
     $('#company-toggle').setAttribute('aria-label',label('companyMenu'));
     cncBtn.setAttribute('aria-label',label('line'));

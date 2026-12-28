@@ -108,14 +108,27 @@ for(const [id,[p,a,q,b]] of Object.entries(accessories))smsParts[id]=[['',p,a],[
    }
    put(0x1987b5,.217,-.109,.05,.165,.055,.078);
    for(let j=0;j<4;j++)put(tin,.153+j*.042,-.109,.092,.013,0,.007,true);
+   // Vias, passives and the pins of the controller package.
+   for(let j=0;j<18;j++){
+     const x=-.296+j*.033;
+     put(gold,x,.128,.016,.0045,0,.003,true);
+     put(black,x,.128,.018,.0025,0,.003,true);
+   }
+   for(let j=0;j<6;j++){
+     const y=.09-j*.033;
+     put(0xf0d39b,-.269,y,.023,.031,.015,.012);
+     for(const s of [-1,1])put(tin,-.269+s*.016,y,.023,.006,.016,.014);
+   }
    for(const [color,parts] of batches){
      const mat=new T.MeshStandardMaterial({color,roughness:.36,metalness:color===gold||color===tin?.72:.13});
      mat.userData.local=true;
      const mesh=new T.Mesh(T.mergeGeometries(parts),mat);
+     mesh.castShadow=mesh.receiveShadow=true;
      group.add(mesh);
    }
    return group;
  }
+ window.smsBoard=electronics;
  window.smsConfigure=(root,index,c,scale)=>{
    const data=root.userData, specs=smsParts[index];
    if(specs)data.points=specs.map(([,p])=>V(...p).sub(c).multiplyScalar(scale));
@@ -206,6 +219,7 @@ window.smsFinishModel=function(root,index,heading,elevation,pins){
 };
 window.smsReleaseModel=function(root){
  root.userData.release?.();
+ root.userData.accents?.forEach(m=>m.dispose());
  root.traverse(m=>{
   if(!m.isMesh)return;
   if(m.userData.shell)m.material=m.userData.shell;
@@ -259,9 +273,40 @@ function footprint(root){
 window.smsStudio=function(renderer){
  const T=THREE;
  let prepared=false;
- const floor=new T.Mesh(new T.PlaneGeometry(3.2,3.2).rotateX(-Math.PI/2),new T.ShadowMaterial({opacity:.27,depthWrite:false}));
+ const floor=new T.Mesh(new T.PlaneGeometry(5.6,5.6).rotateX(-Math.PI/2),new T.ShadowMaterial({opacity:.27,depthWrite:false}));
  floor.receiveShadow=true;
+ floor.material.onBeforeCompile=shader=>{
+   shader.vertexShader='varying vec2 shadowUV;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nshadowUV=uv-.5;');
+   shader.fragmentShader='varying vec2 shadowUV;\n'+shader.fragmentShader.replace('#include <tonemapping_fragment>','gl_FragColor.a*=1.-smoothstep(.19,.48,length(shadowUV));\n#include <tonemapping_fragment>');
+ };
  const camera=new T.PerspectiveCamera(20,1,.04,80),scene=new T.Scene();
+ // The moving reflector does not disturb the static key shadow map.
+ const strip=new T.DirectionalLight(0xc9eaff,.5);scene.add(strip);
+ function accents(model,meta){
+   const changed=[];
+   for(const m of model.children){
+     if(!m.isMesh||!m.visible)continue;
+     const diff=meta.differences?.has(m.userData.piece);
+     const strength=diff ? .31 : meta.spot===m.userData.piece?meta.focusLight:0;
+     if(!strength)continue;
+     const mat=m.material;
+     const cache=meta.accents??=new Map();
+     if(!cache.has(mat)){
+       const copy=mat.clone();
+       copy.onBeforeCompile=mat.onBeforeCompile;cache.set(mat,copy);
+     }
+     const copy=cache.get(mat);
+     copy.color.copy(mat.color);
+     if(diff)copy.color.lerp(new T.Color(meta.tone),.39);
+     else copy.color.multiplyScalar(1+.17*strength);
+     if(copy.emissive){
+       copy.emissive.setHex(diff?meta.tone:0xbbe7ff);
+       copy.emissiveIntensity=strength*(diff ? .42 : .029);
+     }
+     changed.push([m,mat]);m.material=copy;
+   }
+   return changed;
+ }
  function prepare(){
  prepared=true;
  smsEnvironment(renderer,scene);
@@ -288,7 +333,10 @@ key.shadow.normalBias=.0012;key.shadow.bias=-.00013;key.shadow.radius=window.sms
    const old=renderer.toneMapping,exp=renderer.toneMappingExposure,shadow=renderer.shadowMap.enabled;
    renderer.shadowMap.enabled=true;
    renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05*brightness;
-   key.position.x=-3.3+(meta.sweep||0)*4.9;key.intensity=1.85+.85*(meta.sweep||0);
+   const sweep=meta.sweep||0,angle=yaw+meta.heading;
+   strip.position.set(4.3*Math.sin(angle*1.24+sweep*2.15-1.9),1.6+sweep*1.5,4.3*Math.cos(angle*1.24+sweep*2.15-1.9));
+   strip.intensity=.24+sweep*.66;
+   key.intensity=1.74+.31*sweep;
    const distance=6.2;
    camera.rotation.set(-pitch,-(yaw+meta.heading),0,'YXZ');
    camera.position.set(0,0,distance).applyQuaternion(camera.quaternion);
@@ -306,7 +354,9 @@ key.shadow.normalBias=.0012;key.shadow.bias=-.00013;key.shadow.radius=window.sms
    }
    scene.add(model,key);
    if(!renderer.autoClear)renderer.clearDepth();
-   renderer.render(scene,camera);
+   const changed=meta.spot||meta.differences?accents(model,meta):[];
+   try{renderer.render(scene,camera)}
+   finally{for(const [mesh,material] of changed)mesh.material=material}
    scene.remove(model,key,floor);
    if(grounded)scene.remove(meta.contact);
    renderer.toneMapping=old;renderer.toneMappingExposure=exp;renderer.shadowMap.enabled=shadow;

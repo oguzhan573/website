@@ -33,6 +33,27 @@
     return Math.round(12742*Math.asin(Math.sqrt(h)));
   }
   const flags='iq az ly cy dz sa sy ge kz af qa ng za ke'.split(' ');
+  function gallery(where,language){
+    const entries=smsRecords.projects.filter(p=>p.image&&p.title&&p.summary);
+    if(!entries.length)return;
+    const section=document.createElement('section');section.className='site-projects';
+    const title=document.createElement('h3');title.textContent=smsDesk.t('projects');
+    section.append(title);
+    for(const project of entries){
+      const card=document.createElement('article'),img=new Image(),body=document.createElement('div');
+      const h=document.createElement('h4'),text=document.createElement('p');
+      h.textContent=smsLocale.pick(project.title,language);text.textContent=smsLocale.pick(project.summary,language);
+      img.alt=h.textContent;img.loading='lazy';img.src=project.image;
+      body.append(h,text);
+      const product=items.findIndex(x=>x.id===project.product);
+      if(product>=0){
+        const link=document.createElement('a');link.href='urun/'+items[product].id+'.html?lang='+smsLocale.codes[language]+'#results';
+        link.textContent=smsDesk.name(product)+' ↗';body.append(link);
+      }
+      card.dataset.country=project.country;card.append(img,body);section.append(card);
+    }
+    where.after(section);
+  }
   function enquiry(kind,market){
     const {t,modal}=smsDesk;
     const {body,open}=modal(t(kind),'partner-sheet');
@@ -82,10 +103,14 @@
       '</div><p>'+word('Türkiye’de ürettiğimiz cihazları bugüne kadar şu ülkelere ihraç ettik.','Our equipment made in Türkiye has reached these markets.','Мы экспортировали оборудование из Турции в следующие страны.')+
       '</p><div class="places">'+destinations.map(row=>'<button>'+smsLocale.pick(row,l)+'</button>').join('')+'</div><a class="action" href="#ameliyat-masalari">'+smsLocale.pick(copy.discover,l)+' <svg class="icon"><use href="#arrow"/></svg></a></div></div>';
     root.querySelector('.planet').prepend(canvas);
+    gallery(root.querySelector('.exports'),l);
     observe.disconnect();observe.observe(root.querySelector('.metrics'));
     const buttons=root.querySelectorAll('.places button');
     function choose(i){
       selected=i;
+      const projects=[...root.querySelectorAll('.site-projects article')];
+      const filter=projects.some(el=>el.dataset.country===flags[i]);
+      for(const el of projects)el.hidden=filter&&el.dataset.country!==flags[i];
       const info=root.querySelector('.route-info');
       info.hidden=i<0;
       if(i>=0){
@@ -110,7 +135,7 @@
     }
     root.querySelector('.places').after(links);
     buttons.forEach((b,i)=>{
-      b.onclick=()=>{choose(i);pointAt(i)};
+      b.onclick=()=>{if(selected===i)choose(-1);else{choose(i);pointAt(i)}};
     });
 
     choose(-1);
@@ -224,7 +249,7 @@
     let frame=0,visible=false,elapsed=0,last=0;
     function draw(now){
       frame=0;if(!visible)return;
-      const paused=document.body.classList.contains('paused');
+      const paused=document.body.classList.contains('paused')||!!document.querySelector('dialog[open]');
       if(!paused)elapsed+=Math.min(.05,(now-last)/1000);last=now;
       if(target){
         const k=paused?1:.095;spin+=(target.spin-spin)*k;pitch+=(target.pitch-pitch)*k;

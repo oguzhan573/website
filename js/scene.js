@@ -265,8 +265,8 @@
   // Prepare the next mesh between frames so crossing a section is inexpensive.
   if(window.requestIdleCallback){
     const warm=i=>requestIdleCallback(()=>{
-      if(!document.hidden&&!smsBudget.small&&!document.querySelector('dialog[open]'))loadProduct(i);
-      if(i+1<figures.length)warm(i+1);
+      if(!document.hidden&&!smsBudget.small&&!document.querySelector('dialog[open]')&&i<2)loadProduct(i);
+      if(i+1<Math.min(2,figures.length))warm(i+1);
     });
     warm(0);
   }
@@ -278,7 +278,10 @@
   let reveal,transitionStart=0,from=0;
   function separate(value){
     if(value===target&&amount===value)return;
-    from=amount;transitionStart=performance.now();target=value;schedule();
+    from=amount;transitionStart=performance.now();target=value;
+    document.body.classList.toggle('product-focus',!!value);
+    dispatchEvent(new Event('focuschange'));
+    schedule();
   }
   const leave=()=>{clearTimeout(reveal);hover=-1;separate(0)};
   const updateInput=()=>document.body.classList.toggle('phone-controls',touch.matches);
@@ -356,7 +359,7 @@
       dna.rotation.z=.045*Math.sin(orbit*Math.PI);
       dna.position.x=Math.sin(orbit*Math.PI*2)*width*.019;
       dna.position.y=height*((orbit%1)-.5)*.485;
-      dna.material.uniforms.strength.value=presence;
+      dna.material.uniforms.strength.value=presence*(1-.68*amount);
       dna.material.uniforms.mobile.value=Number(mobile);
     }
     for(const [focus,anchor] of figures.entries()){
@@ -423,7 +426,8 @@
 
   function draw(stamp) {
     frame=0;
-    if(gl.isContextLost()||document.hidden)return;
+    if(gl.isContextLost()||document.hidden||document.querySelector('dialog[open]:not(#viewer)'))return;
+    if(smsBudget.small&&stamp-last<30&&!dirty&&!paused()&&stamp-lastScroll>130){schedule();return}
     if(!innerWidth||!innerHeight){dirty=true;return}
     if (dirty) resize();
     const stopped=paused();
@@ -514,6 +518,7 @@
     resume();
     requestAnimationFrame(()=>{dirty=true;schedule()});
   });
+  document.addEventListener('close',schedule,true);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)resume()});
   canvas.addEventListener('webglcontextlost',e=>{
     e.preventDefault();document.body.classList.remove('ready');callouts.hide();

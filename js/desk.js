@@ -29,6 +29,21 @@ distributor|Distribütörlük başvurusu|Distributor application|Заявка д
 country|Ülke|Country|Страна|国家|الدولة|Pays|Land|País
 firm|Firma|Company|Компания|公司|الشركة|Entreprise|Firma|Empresa
 interest|İlgilendiğiniz ürünler|Products of interest|Интересующие товары|意向产品|المنتجات المطلوبة|Produits souhaités|Gewünschte Produkte|Productos de interés
+tour|Sinematik tur|Cinematic tour|Видеотур|电影式导览|جولة سينمائية|Visite cinématique|Filmtour|Recorrido cinematográfico
+overview|Genel görünüm|Overview|Общий вид|概览|نظرة عامة|Vue d’ensemble|Gesamtansicht|Vista general
+library|Teknik belgeler|Technical documents|Документы|技术文档|المستندات الفنية|Documents techniques|Technische Dokumente|Documentos técnicos
+files|Broşürler|Brochures|Брошюры|产品手册|الكتيبات|Brochures|Broschüren|Folletos
+noFiles|Bu aramada belge bulunamadı.|No documents match this search.|Документов не найдено.|未找到匹配的文档。|لا توجد مستندات مطابقة.|Aucun document trouvé.|Keine Dokumente gefunden.|Sin resultados.
+space|Odamda gör|View in my room|Посмотреть в комнате|在房间中查看|عرض في غرفتي|Voir dans ma pièce|Im Raum ansehen|Ver en mi espacio
+spaceNote|Tabla ölçüleri broşüre göre ölçeklendi. Aksesuarlar ve dış sınırlar yaklaşıktır. Yerleşim kararından önce ölçüleri kontrol edin.|The tabletop is scaled to the brochure. Accessories and overall dimensions are approximate. Verify measurements before planning.|Столешница в масштабе по брошюре. Аксессуары и габариты приблизительны. Проверьте размеры.|台面按手册尺寸缩放。附件和外形尺寸为近似值，请核实后再规划。|أبعاد سطح الطاولة وفق الكتيب. الأبعاد الخارجية والملحقات تقريبية. تحقّق من القياسات.|Plateau à l’échelle de la brochure. Accessoires et encombrement approximatifs. Vérifiez les mesures.|Tischfläche nach Broschüre skaliert. Zubehör und Außenmaße sind angenähert. Maße vor der Planung prüfen.|Tablero a escala según el folleto. Accesorios y dimensiones totales aproximados. Compruebe las medidas.
+phoneAR|Uyumlu bir telefonda açın. Kamerayı zemine yönlendirin.|Open on a compatible phone and point the camera at the floor.|Откройте на совместимом телефоне и направьте камеру на пол.|请在兼容的手机上打开并将相机对准地面。|افتح على هاتف متوافق ووجّه الكاميرا نحو الأرض.|Sur un téléphone compatible, pointez la caméra vers le sol.|Auf einem kompatiblen Smartphone öffnen und die Kamera auf den Boden richten.|Abra en un móvil compatible y apunte la cámara al suelo.
+diff|Farkları göster|Highlight differences|Показать различия|显示差异|عرض الفروق|Afficher les différences|Unterschiede zeigen|Mostrar diferencias
+jump|İlgili ürün|Related product|Связанное изделие|相关产品|المنتج المرتبط|Produit associé|Zum Produkt|Producto relacionado
+layout|Oda düzeni|Room layout|Планировка|房间布局|تخطيط الغرفة|Disposition|Raumaufteilung|Distribución
+standard|Standart|Standard|Стандартная|标准|قياسي|Standard|Standard|Estándar
+mirror|Sağdan erişim|Right-side access|Доступ справа|右侧布局|وصول من اليمين|Accès à droite|Zugang von rechts|Acceso derecho
+compact|Mobil ekipman|Mobile equipment|Мобильное оборудование|移动设备|أجهزة متحركة|Équipement mobile|Mobile Geräte|Equipo móvil
+projects|Müşteri projeleri|Customer projects|Проекты клиентов|客户项目|مشاريع العملاء|Projets clients|Kundenprojekte|Proyectos de clientes
 email|E-posta taslağı oluştur|Create email draft|Создать черновик|创建邮件草稿|إنشاء مسودة بريد|Préparer un e-mail|E-Mail-Entwurf erstellen|Preparar correo`;
  const words=Object.fromEntries(rows.split('\n').map(r=>{const [k,...v]=r.split('|');return [k,v]}));
  const t=k=>smsLocale.pick(words[k]);

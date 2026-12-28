@@ -2,7 +2,8 @@
  const strings=`powerOn|Açık|On|Вкл.|开启|تشغيل|Marche|Ein|Encendido
 powerOff|Kapalı|Off|Выкл.|关闭|إيقاف|Arrêt|Aus|Apagado
 room|Sanal ameliyathane|Virtual operating room|Виртуальная операционная|虚拟手术室|غرفة العمليات الافتراضية|Bloc opératoire virtuel|Virtueller OP|Quirófano virtual
-remote|İnteraktif kumanda|Interactive remote|Интерактивный пульт|交互遥控器|جهاز تحكم تفاعلي|Télécommande interactive|Interaktive Fernbedienung|Mando interactivo
+tryRoom|Sanal ameliyathanede dene|Try in the virtual OR|Попробовать в виртуальной операционной|在虚拟手术室中体验|جرّب في غرفة العمليات الافتراضية|Essayer au bloc virtuel|Im virtuellen OP testen|Probar en el quirófano virtual
+remote|Kontroller|Controls|Управление|控制|عناصر التحكم|Commandes|Steuerung|Controles
 config|Ürün konfigüratörü|Product configurator|Конфигуратор|产品配置器|تخصيص المنتج|Configurateur|Produktkonfigurator|Configurador
 home|Genel görünüm|Overview|Общий вид|全景|نظرة عامة|Vue générale|Übersicht|Vista general
 table|Masa|Table|Стол|手术台|الطاولة|Table|Tisch|Mesa
@@ -39,10 +40,11 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
  };
  const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[k]+'"/></svg>';
  const modes=['room','remote','config'];
- const modeButton=(key,i)=>'<button type="button" data-or-mode="'+key+'" data-model="'+i+'">'+icon(key)+'<span>'+t(key)+'</span></button>';
+ const modeButton=(key,i,label=key,symbol=key)=>'<button type="button" data-or-mode="'+key+'" data-model="'+i+'">'+icon(symbol)+'<span>'+t(label)+'</span></button>';
  function links(host,i){
    const entry=document.createElement('div');entry.className='or-links';
-   entry.innerHTML=modes.slice(1).map(k=>modeButton(k,i)).join('');host.append(entry);
+   entry.innerHTML=modeButton('remote',i,'tryRoom','room')+modeButton('config',i);
+   host.append(entry);
  }
  const clip=(x,a,b)=>Math.max(a,Math.min(x,b));
  const neutral=()=>({lift:0,back:0,trend:0,slide:0,lateral:0});
@@ -63,6 +65,12 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
    let device=i<4?'table':i<8?'gas':'light';
    const selected={table:setup?.table??0,gas:setup?.gas??5,light:setup?.light??8,[device]:i};
    const original={...selected};
+   const plans={
+     standard:{gas:[-1.65,-.69,.37],lamp:[1.05,-1.14],home:[0,1.43,0,.19,.12,4.57]},
+     mirror:{gas:[1.67,-.68,-.41],lamp:[-1.05,-1.24],home:[0,1.41,0,-.27,.14,4.6]},
+     compact:{gas:[-1.37,-1.21,.56],lamp:[.82,-.98],home:[0,1.12,-.32,.43,.23,4.05]}
+   };
+   let layout=setup?.layout||'standard';
    i=selected.table;
    const modelName=id=>smsLocale.pick(items[id].name);
    let name=modelName(i);
@@ -89,6 +97,12 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
    const desk=smsDesk;
    // Each panel uses the same device state as the complete operating room.
    const range=(key,label,min,max,unit)=>'<label class="or-range"><span>'+t(label)+'</span><output></output><input dir="ltr" type="range" min="'+min+'" max="'+max+'" data-setting="'+key+'" data-unit="'+unit+'" aria-label="'+t(label)+'"></label>';
+   const layoutSelect=document.createElement('select');
+   layoutSelect.disabled=true;layoutSelect.className='or-layout';
+   layoutSelect.setAttribute('aria-label',desk.t('layout'));
+   for(const k of Object.keys(plans))layoutSelect.add(new Option(desk.t('layout')+' · '+desk.t(k),k));
+   layoutSelect.value=layout;
+   dlg.querySelector('.or-tours').before(layoutSelect);
    const devicePanel=(type,key)=>{
      const power='<button type="button" class="or-switch" data-power="'+type+'">'+icon('switch')+t(type)+'<span></span></button>';
      const settings=type==='gas'?range('speed','playback',0,150,'%'):range('level','power',0,100,'%')+range('arm','direction',-35,35,'°');
@@ -137,17 +151,18 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
    let inspect,detailIndex=-1;
    const focus=(key,part=-1)=>{
      active=key;detailIndex=part;
+     const plan=plans[layout],[gx,gz,turn]=plan.gas;
      if(key!=='home')device=key;
      for(const b of all('[data-part]'))b.setAttribute('aria-pressed',+b.dataset.part===part);
      target={
-       home:[0,1.43,0,.19,.12,4.57],
+       home:plan.home.slice(),
        table:[0,.7,0,.52,.3,2.96],
-       gas:[-1.65,.89,-.69,.32,.075,2.55],
+       gas:[gx,.89,gz,turn,.075,2.55],
        light:[.08,2.54,-.76,-.32,-.33,2.66]
      }[key];
      if(key==='table'&&i===3)target[1]=.79;
-     if(key==='light'&&[9,11].includes(selected.light))target=[.99,1.08,-1.14,.1,.08,2.88];
-     if(key==='gas'&&selected.gas===7)target=[-1.65,1.19,-.69,.21,.09,1.66];
+     if(key==='light'&&[9,11].includes(selected.light))target=[plan.lamp[0],1.08,plan.lamp[1],layout==='mirror'?-.15:.1,.08,2.88];
+     if(key==='gas'&&selected.gas===7)target=[gx,1.19,gz,turn,.09,1.66];
      if(mode!=='room'&&key!=='table'&&inspect)target=inspect(key,part);
      if(!view||reduced)view=target.slice();
      all('[data-focus]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.focus===key));
@@ -257,6 +272,7 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
      const kit=kitKeys.reduce((mask,k,n)=>hardware.options.get(k)?.enabled?mask|(1<<n):mask,0);
      const url=desk.url('index.html');
      url.searchParams.set('setup',['v2',selected.table,selected.gas,selected.light,kit,+gasOn,Math.round(intensity*100),...setupAxes.map(k=>Math.round(pose[k]*1000)),speed,arm??99].join('.'));
+     if(layout!=='standard')url.searchParams.set('layout',layout);
      if(type==='gas'||type==='light')url.searchParams.set('focus',type);
      url.hash='ameliyathane';
      return url.href;
@@ -418,8 +434,9 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
      }
      function buildGas(){
        const id=selected.gas;
-       gas=addModel(id,-1.65,-.69,({4:.74,5:.805,6:.68,7:.34})[id]);
-       gas.rotation.y=.37;
+       const [x,z,turn]=plans[layout].gas;
+       gas=addModel(id,x,z,({4:.74,5:.805,6:.68,7:.34})[id]);
+       gas.rotation.y=turn;
        if(id===7){
          const trolley=smsVentilatorStand();
          trolley.scale.setScalar(1/gas.scale.x);
@@ -433,7 +450,7 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
      function buildLight(){
        const id=selected.light,mobile=id===9||id===11;
        if(mobile){
-         light=addModel(id,id===9?1.12:.94,-1.14,1.11);
+         light=addModel(id,...plans[layout].lamp,1.11);
          light.rotation.y=id===9?-.23:.19;
        }else{
          light=addModel(id,0,-.78,1.22);
@@ -461,6 +478,27 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
        dirty();
      }
      buildTable();buildGas();buildLight();
+     layoutSelect.disabled=false;
+     layoutSelect.onchange=()=>{
+       stop();
+       const previous=layout;
+       layout=layoutSelect.value;
+       const plan=plans[layout];
+       const [x,z,angle]=plan.gas;
+       if(layout==='compact'){
+         replaceDevice('gas',6);
+         replaceDevice('light',9);
+       }else if(previous==='compact'){
+         replaceDevice('gas',original.gas);
+         replaceDevice('light',original.light);
+       }
+       gas.position.x=x;gas.position.z=z;gas.rotation.y=angle;
+       if([9,11].includes(selected.light)){
+         light.position.x=plan.lamp[0];light.position.z=plan.lamp[1];
+       }
+       shadowState='';quotation();
+       focus(layout==='mirror'?'gas':layout==='compact'?'light':'home');
+     };
      // Aim at the selected assembly in world space. Portables and ceiling
      // fittings have different scales and heights in the shared room.
      inspect=(type,part)=>{
@@ -561,6 +599,7 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
    new MutationObserver(translate).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
    if(location.hash==='#ameliyathane'){
      const params=new URLSearchParams(location.search),setup=parseSetup(params.get('setup'));
+     if(setup&&['mirror','compact'].includes(params.get('layout')))setup.layout=params.get('layout');
      const device=params.get('focus');
      if(setup&&['gas','light'].includes(device))open(setup[device],'config',setup);
      else open(setup?.table??0,'room',setup);

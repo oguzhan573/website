@@ -1,6 +1,6 @@
 // Local read-only preview. Bind only to this computer.
 const fs=require('node:fs'),path=require('node:path');
-const types={html:'text/html; charset=utf-8',css:'text/css',js:'text/javascript',webp:'image/webp',jpg:'image/jpeg',png:'image/png',svg:'image/svg+xml',mp4:'video/mp4',pdf:'application/pdf',woff2:'font/woff2',xml:'application/xml'};
+const types={html:'text/html; charset=utf-8',css:'text/css',js:'text/javascript',webp:'image/webp',jpg:'image/jpeg',png:'image/png',svg:'image/svg+xml',mp4:'video/mp4',pdf:'application/pdf',glb:'model/gltf-binary',usdz:'model/vnd.usdz+zip',woff2:'font/woff2',xml:'application/xml'};
 require('node:http').createServer((req,res)=>{
  const name=req.url.split('?')[0].slice(1)||'index.html';
  const type=types[path.extname(name).slice(1)];

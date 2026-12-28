@@ -194,3 +194,9 @@ html:has(#theatre[open]),body:has(#theatre[open]){overflow:hidden}
  #theatre .or-inspect{display:flex;flex-wrap:wrap}
  #theatre .or-inspect button{flex:1 0 auto;max-width:100%;padding:4px 6px;min-height:38px;hyphens:auto}
 }
+
+#theatre .or-layout{display:block;box-sizing:border-box;width:100%;min-width:0;margin:0 0 9px;border-radius:14px;border:1px solid var(--edge);background:#102c44;color:#daf4ff;min-height:44px;cursor:pointer;font:600 13px/1.3 Manrope,Arial,sans-serif;appearance:auto;padding:6px 10px;text-overflow:ellipsis;color-scheme:dark}
+#theatre [data-page="room"]{min-width:0}
+@media(max-width:760px),(max-height:560px){
+ #theatre .or-layout{font-size:12px;min-height:38px;margin-bottom:4px}
+}

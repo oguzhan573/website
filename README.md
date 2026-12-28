@@ -4,7 +4,7 @@ Bu klasör Türkçe, İngilizce, Rusça, Çince, Arapça, Fransızca, Almanca ve
 
 ## Yayına alma
 
-`index.html`, `urunler.html`, `cnc.html`, `kaynaklar.html`, `urun/`, `sitemap.xml`, `lab.css`, `cnc.css`, `style.css`, `experience.css`, `about.css`, `urunler.css`, `fonts.css`, `etkilesim.css`, `chat.css`, `theatre.css`, `desk.css`, `assets/` ve `js/` öğelerini aynı dizin yapısıyla web sunucusuna yükleyin. Canlı sitede değişiklik yapılmadı. Mevcut alt sayfalara giden bağlantılar korunacaksa eski adreslerden aşağıdaki bölümlere yönlendirme tanımlanabilir.
+`index.html`, `urunler.html`, `cnc.html`, `kaynaklar.html`, `urun/`, `sitemap.xml`, `lab.css`, `cnc.css`, `style.css`, `experience.css`, `about.css`, `urunler.css`, `fonts.css`, `etkilesim.css`, `chat.css`, `theatre.css`, `desk.css`, `showcase.css`, `assets/` ve `js/` öğelerini aynı dizin yapısıyla web sunucusuna yükleyin. Canlı sitede değişiklik yapılmadı. Mevcut alt sayfalara giden bağlantılar korunacaksa eski adreslerden aşağıdaki bölümlere yönlendirme tanımlanabilir.
 
 | Önceki sayfa | Yeni bölüm |
 | --- | --- |
@@ -27,7 +27,24 @@ Bu klasör Türkçe, İngilizce, Rusça, Çince, Arapça, Fransızca, Almanca ve
 - Çalıştır modu ürün işlevlerini temsili olarak gösterir. Parçaların yerleri, iç mekanizmalar, gösterge grafikleri ve hareket mesafeleri üretim, klinik kullanım veya servis talimatı niteliği taşımaz.
 - İhracat haritasındaki bayraklar [flag-icons](https://github.com/lipis/flag-icons) projesinden gelir. [Lisans](assets/flags/LICENSE.txt) simgelerle birlikte saklanır.
 - Üretim sekmesinde mevcut CNC çekimi temsili olarak kullanılır. Tesise ait görüntüler geldiğinde `js/work.js` içindeki `footage` yolu güncellenebilir.
-- Test için `node tests/locale.cjs`, `node tests/rig.cjs`, `node tests/pages.cjs` ve `node tests/desk.cjs` komutlarını çalıştırabilirsiniz.
+- Test için `node tests/locale.cjs`, `node tests/rig.cjs`, `node tests/pages.cjs`, `node tests/desk.cjs` ve `node tests/showcase.cjs` komutlarını çalıştırabilirsiniz.
+
+## Sinematik tur ve üretim
+
+- Ürün kartındaki **Sinematik tur** genel görünümden belirli parçalara yaklaşır. Oklar bölümler arasında geçer. Zaman çubuğunu sürükleyerek istediğiniz kareyi inceleyebilirsiniz. Hareketi azaltma tercihi etkinse oynatmayı ziyaretçi başlatır.
+- **Karşılaştır** penceresi döndürme, yakınlaştırma, parçaları ayırma ve her iki modelin de desteklediği çalışma hareketlerini eş zamanlı gösterir. **Farkları göster** çizimlerde şekli veya malzemesi farklı olan başlıca parçaları renklendirir. Ölçü ve performans değerlerini teknik tablodan kontrol edin.
+- Üretim akışında CNC görüntüsünün ardından elektronik kart, yazılım, montaj ve son kontrol aşamalarını 3D olarak inceleyebilirsiniz.
+
+## Odamda gör
+
+- EH-5F ve Üniversal ameliyat masalarının yatay tabla uzunluğu, genişliği ve minderli en düşük yüksekliği ilgili broşür ölçülerine göre ölçeklendi. Aksesuarlar ve dış sınırlar yaklaşık olarak gösterilir. Yerleşim ve montaj için üretici ölçülerini doğrulayın.
+- Telefonla yerinde önizleme için siteyi HTTPS üzerinden yayımlayın. Sunucuda `.glb` dosyaları için `model/gltf-binary`, `.usdz` için `model/vnd.usdz+zip` kullanın. Ürün sayfasının sonuna `#ar` eklenmesi AR penceresini açar. Yerel QR kodu yayımlanan siteyi hedefler.
+- Dosyaları yeniden üretmek için proje kökünde önce `npm install --prefix tools/ar`, ardından `node tools/ar/build.mjs` çalıştırın. Bu adımlara yalnızca modeller değişirse ihtiyaç duyulur. Betik geometriyi sadeleştirir, boyutları kontrol eder ve GLB dosyalarını doğrular.
+
+## Teknik belgeler ve projeler
+
+- [Teknik belgeler](urunler.html#belgeler) bölümünde kategori ve model adına göre arama yapılır. Özgün broşürler ve yazdırılabilir teknik föyler ayrı sekmelerdedir.
+- Modele ait doğrulanmış ek belgeleri ve yayın izni olan proje fotoğraflarını `js/records.js` örneğine göre tanımlayın. Başlık ve açıklama dizilerinde sekiz dilin sırasını koruyun. Proje kaydı yoksa ihracat haritasının altında galeri görünmez.
 
 ## Ürün inceleme ve paylaşım
 
@@ -37,14 +54,15 @@ Bu klasör Türkçe, İngilizce, Rusça, Çince, Arapça, Fransızca, Almanca ve
 
 ## Sanal ameliyathane
 
-Ana menüde **Ürünler** ile **Teknik Servis** arasındaki **Sanal ameliyathane** bağlantısını kullanın. Dört masa, üç anestezi cihazı, CWH-1020 ventilatör ve beş lambanın ürün sayfalarında **İnteraktif kumanda** ve **Ürün konfigüratörü** doğrudan ilgili modeli açar.
+Ana menüde **Ürünler** ile **Teknik Servis** arasındaki **Sanal ameliyathane** bağlantısını kullanın. Dört masa, üç anestezi cihazı, CWH-1020 ventilatör ve beş lambanın ürün sayfalarında **Sanal ameliyathanede dene** ve **Ürün konfigüratörü** doğrudan ilgili modeli açar.
 
 - Modeli sürükleyerek döndürün, tekerlekle veya iki parmakla yakınlaştırın. Kamera alanına odaklanınca yön tuşları bakış açısını değiştirir ve W/A/S/D sahnede ilerletir. Genel görünüm, masa, anestezi cihazı ve lamba için hazır kamera açıları vardır.
 - Açılır listelerden dört ameliyat masası, üç anestezi cihazı veya CWH-1020 ventilatör ve beş lamba arasından seçim yapabilirsiniz. Cihazın açma düğmesi ve ışık şiddeti ayarı bağımsızdır. Masa modeli değiştiğinde aksesuarlar ve masa konumu yeni modelin başlangıç ayarlarına döner.
 - Masadaki kumandaya dokunarak öne getirin. Fare, dokunmatik ekran veya klavyede boşluk ya da Enter ile tuşu basılı tutun. Bıraktığınızda hareket durur. Ayak bölümü manuel olduğu için kumandada yer almaz. Kırmızı tuş masayı başlangıç konumuna döndürür. Aynı alanı kullanan el tutacakları ve kol destekleri birbirinin yerini alır.
 - Cihaz kumandasında gösterimi açıp kapatabilir, animasyon hızını değiştirebilir ve parçaları yakından inceleyebilirsiniz. Lamba kumandası ışık şiddetini ve kolun açısını değiştirir. Bunlar yalnızca görsel simülasyon ayarlarıdır.
 - Anestezi ve lamba konfigüratörlerindeki teklif bağlantısı yalnızca seçilen modeli içerir. Oda görünümünde ise cihazlar ve açık masa aksesuarları birlikte WhatsApp taslağına eklenir. Gönderimi ziyaretçi yapar.
-- Paylaşım bağlantısı dil, cihazlar, aksesuarlar, masa konumu, cihazın açık veya kapalı oluşu, animasyon hızı, ışık düzeyi ve kol konumunu içerir. Önceki sürümün bağlantıları da açılır. Konfigürasyon sunucuya kaydedilmez.
+- **Oda düzeni** listesinden Standart, Sağdan erişim veya Mobil ekipman seçildiğinde kamera ilgili alana geçer.
+- Paylaşım bağlantısı dil, oda düzeni, cihazlar, aksesuarlar, masa konumu, cihazın açık veya kapalı oluşu, animasyon hızı, ışık düzeyi ve kol konumunu içerir. Önceki sürümün bağlantıları da açılır. Konfigürasyon sunucuya kaydedilmez.
 - Oda ve aksesuar yerleşimleri tanıtım amaçlıdır. Gerçek cihaz kontrolü, klinik kullanım talimatı veya doğrulanmış aksesuar uyumluluk listesi değildir.
 - `js/room.js` oda geometrisini, `js/theatre.js` kamerayı ve kumandayı yönetir. Aksesuarların bağlantıları `js/precision.js`, hareketler `js/rig.js` içindedir. Testler için `node tests/pages.cjs`, `node tests/locale.cjs` ve `node tests/rig.cjs` çalıştırın.
 

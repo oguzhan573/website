@@ -69,7 +69,7 @@
     trail=requestAnimationFrame(paint);
   }
   addEventListener('pointermove',e=>{
-    if(e.pointerType!=='mouse'||body.classList.contains('paused')||e.buttons||document.querySelector('dialog[open],#opening'))return;
+    if(e.pointerType!=='mouse'||body.classList.contains('product-focus')||body.classList.contains('paused')||e.buttons||document.querySelector('dialog[open],#opening'))return;
     const time=performance.now();
     points.push({x:e.clientX,y:e.clientY,time,s:Math.random()-.5,c:Math.random()-.5});
     if(points.length>42)points.shift();

@@ -639,14 +639,14 @@ void main(){
   (async () => {
     let canvas = document.getElementById("grain"), renderer, elapsed = 0, previous = 0, frame = 0, usingGL = false;
     if (!canvas) return;
-    const running = () => !document.hidden && !document.body.classList.contains("paused") && !document.querySelector("dialog[open]");
+    const running = () => !document.hidden && !document.body.classList.contains("paused") && !document.querySelector("dialog[open],.product-focus");
     function tick(now) {
       frame = 0;
       if (!renderer || !running()) {
         previous = 0;
         return;
       }
-      if (!previous || now - previous >= 39) {
+      if (!previous || now - previous >= (window.smsBudget?.small ? 75 : 42)) {
         if (previous) elapsed += Math.min(0.1, (now - previous) * 1e-3);
         previous = now;
         renderer.render(elapsed);
@@ -689,6 +689,7 @@ void main(){
       }
     }
     addEventListener("motionchange", refresh);
+    addEventListener("focuschange", refresh);
     addEventListener("resize", refresh);
     addEventListener("pageshow", () => {
       cancelAnimationFrame(frame);
