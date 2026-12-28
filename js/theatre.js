@@ -17,7 +17,6 @@ knees|Diz destekleri|Knee supports|Опоры для коленей|膝托|مس�
 side|Yan destekler|Side supports|Боковые опоры|侧支架|دعامات جانبية|Appuis latéraux|Seitenstützen|Soportes laterales
 move|Döndürmek için sürükleyin|Drag to rotate|Перетащите для поворота|拖动旋转|اسحب للتدوير|Faites glisser pour pivoter|Zum Drehen ziehen|Arrastra para girar
 hold|Hareket için tuşu basılı tutun|Hold a key to move|Удерживайте кнопку для движения|按住按键移动|اضغط باستمرار للتحريك|Maintenez une touche pour déplacer|Zum Bewegen Taste gedrückt halten|Mantén pulsado para mover
-sound|Ses|Sound|Звук|声音|الصوت|Son|Ton|Sonido
 note|Temsili yerleşim · Uyumluluğu teyit edin|Illustrative layout · Confirm compatibility|Пример размещения · Уточните совместимость|示例布局 · 请确认兼容性|توزيع توضيحي · تحقق من التوافق|Exemple · Compatibilité à vérifier|Beispiel · Kompatibilität prüfen|Ejemplo · Confirma la compatibilidad
 closer|Yakınlaştır|Zoom in|Приблизить|放大|تكبير|Zoom avant|Vergrößern|Acercar
 farther|Uzaklaştır|Zoom out|Отдалить|缩小|تصغير|Zoom arrière|Verkleinern|Alejar
@@ -63,7 +62,7 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
    const control=(k,d)=>'<button type="button" data-axis="'+k+'" data-dir="'+d+'" title="'+t(k)+'" aria-label="'+t(k)+(d>0?' +':' −')+'">'+icon(k)+'<b>'+(k==='slide'?(d<0?'←':'→'):d<0?'−':'+')+'</b></button>';
    const keys=axes.map((k,j)=>'<div class="or-key" style="top:'+(39+j*48)*100/boxH+'%">'+control(k,-1)+control(k,1)+'</div>').join('');
    const close=smsText('close');
-   dlg.innerHTML='<div class="or-top"><strong>SMSMED</strong><span>'+name+'</span><button type="button" class="or-sound" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z"/><path class="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path class="muted" d="M16 9l6 6m-6 0 6-6"/></svg>'+t('sound')+'</button><button type="button" class="or-close" aria-label="'+close+'">×</button></div>'+
+   dlg.innerHTML='<div class="or-top"><strong>SMSMED</strong><span>'+name+'</span><button type="button" class="or-close" aria-label="'+close+'">×</button></div>'+
      '<div class="or-view"><button class="or-pin" type="button" hidden aria-label="'+t('remote')+'">'+icon('remote')+'</button><canvas tabindex="0" aria-label="'+t('move')+'"></canvas><div class="or-zoom"><button aria-label="'+t('closer')+'">+</button><button aria-label="'+t('farther')+'">−</button><button aria-label="'+t('reset')+'">'+icon('reset')+'</button></div><div class="or-loading"><span>SMSMED</span></div></div>'+
      '<nav class="or-tabs">'+modes.map(k=>modeButton(k,i)).join('')+'</nav>'+
      '<div class="or-panel"><div data-page="room"><p>'+t('move')+'</p><div class="or-tours">'+tours+'</div><div class="or-devices"><button type="button" class="or-gas" aria-pressed="true"><i></i>'+t('gas')+'<span>'+t('powerOn')+'</span></button><label>'+t('power')+'<output>88%</output><input dir="ltr" aria-label="'+t('power')+'" type="range" min="0" max="100" value="88"></label></div></div>'+
@@ -75,30 +74,18 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
    const canvas=$('canvas'),load=$('.or-loading'),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
    let lastBeat=0,gasOn=true,intensity=.88,sourcePoint;
    let alive=true,frame=0,render,dispose=()=>{},pressed,clock=0,prev=0,dragTime=0,active='home';
-   const audioButton=$('.or-sound');
-   let soundChosen=false;
-   const sound=smsTheatreAudio(audioButton,enabled=>{
-     audioButton.setAttribute('aria-pressed',enabled);
-     audioButton.title=t('sound')+' · '+t(enabled?'powerOn':'powerOff');
-   });
    let gasTime=0;
-   const pose=neutral(),drive=smsTableDrive(pose,running=>sound?.motor(running));
-   const enableSound=()=>{
-     if(!soundChosen&&navigator.userActivation?.isActive){
-       soundChosen=true;sound?.toggle(gasTime);
-     }
-   };
-   audioButton.onclick=()=>{soundChosen=true;sound?.toggle(gasTime);dirty()};
+   const pose=neutral(),drive=smsTableDrive(pose);
    const stop=()=>{
      if(!pressed)return;
      drive.stop(performance.now());pressed.classList.remove('down');
      pressed=null;dirty();
    };
    const dirty=()=>{if(alive&&render&&!frame&&!document.hidden)frame=requestAnimationFrame(tick)};
-   function visibility(){stop();sound?.visibility();prev=lastBeat=0;dirty()}
+   function visibility(){stop();prev=lastBeat=0;dirty()}
    function clean(){
      if(!alive)return;
-     alive=false;cancelAnimationFrame(frame);stop();sound?.close();resize.disconnect();
+     alive=false;cancelAnimationFrame(frame);stop();resize.disconnect();
      removeEventListener('blur',stop);removeEventListener('pagehide',exit);removeEventListener('motionchange',dirty);
      document.removeEventListener('visibilitychange',visibility);
      dispose();dlg.remove();dispatchEvent(new Event('motionchange'));
@@ -127,7 +114,6 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
    };
    function page(key){
      mode=key;stop();dlg.dataset.mode=key;
-     if(mode==='room')enableSound();
      $('.or-top span').textContent=key==='room'?t('room'):name;
      all('[data-page]').forEach(p=>p.hidden=p.dataset.page!==key);
      all('[data-or-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.orMode===key));
@@ -143,7 +129,7 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
    all('[data-or-mode]').forEach(b=>b.onclick=()=>page(b.dataset.orMode));
    all('[data-focus]').forEach(b=>b.onclick=()=>focus(b.dataset.focus));
    $('.or-gas').onclick=e=>{
-     gasOn=!gasOn;sound?.update(selected.gas,gasOn,reduced||document.body.classList.contains('paused'),gasTime);
+     gasOn=!gasOn;
      e.currentTarget.setAttribute('aria-pressed',gasOn);
      e.currentTarget.querySelector('span').textContent=t(gasOn?'powerOn':'powerOff');
      if(active!=='gas')focus('gas');
@@ -230,9 +216,8 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
      const paused=reduced||document.body.classList.contains('paused');
      const running=(gasOn||intensity>0)&&!paused;
      const beat=Math.min(.16,(now-(lastBeat||now-16))*.001);
-     sound?.update(selected.gas,gasOn,paused,gasTime);
      if(running)clock+=beat;
-     if(gasOn&&!paused)gasTime=sound?.time()??gasTime+beat;
+     if(gasOn&&!paused)gasTime+=beat;
      lastBeat=now;
      render();
      if(moving||pressed||running)dirty();
@@ -324,7 +309,7 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
          gas.add(trolley);
        }
        gas.userData.demo={mode:'run',time:0};
-       gasTime=0;sound?.update(id,gasOn,reduced||document.body.classList.contains('paused'),0);
+       gasTime=0;
      }
      function buildLight(){
        const id=selected.light,mobile=id===9||id===11;
@@ -419,109 +404,21 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
 })();
 
 // Compute travel from the full press interval, independently of the rendering rate.
-function smsTableDrive(pose,motor){
+function smsTableDrive(pose){
  let active=null;
  function update(now){
    if(!active)return;
    const {axis,initial,dir,since}=active;
    const min=axis==='lift'?0:-1;
    pose[axis]=Math.max(min,Math.min(1,initial+dir*Math.max(0,now-since)*.00074));
-   if(pose[axis]===(dir>0?1:min)){active=null;motor(false)}
+   if(pose[axis]===(dir>0?1:min))active=null;
  }
  return {
    start(axis,dir,since){
      if(!Object.hasOwn(pose,axis))return;
-     active={axis,initial:pose[axis],dir,since};motor(true);update(since);
+     active={axis,initial:pose[axis],dir,since};update(since);
    },
    update,
-   stop(now){update(now);active=null;motor(false)}
- };
-}
-
-// Synthesise only the equipment sound effects. Bellows and air movement share
-// a clock, so changing the frame rate cannot change the breathing rhythm.
-function smsTheatreAudio(button,report){
- const Audio=window.AudioContext||window.webkitAudioContext;
- if(!Audio){button.hidden=true;return null}
- let ctx,master,air,motor,airStart=0,offset=0,enabled=false,closed=false,device=5,on=true,still=false;
- const tau=2*Math.PI;
- const phaseTime=()=>ctx&&air?offset+ctx.currentTime-airStart:null;
- function buffer(seconds,sample){
-   const out=ctx.createBuffer(1,Math.round(ctx.sampleRate*seconds),ctx.sampleRate);
-   const data=out.getChannelData(0);
-   for(let n=0;n<data.length;n++)data[n]=sample(n/ctx.sampleRate,n/data.length);
-   return out;
- }
- function loop(buf,gain){
-   const node=ctx.createBufferSource();node.buffer=buf;node.loop=true;node.connect(gain);return node;
- }
- function channel(level){
-   const gain=ctx.createGain();gain.gain.value=level;gain.connect(master);return gain;
- }
- function create(){
-   ctx=new Audio();
-   master=ctx.createGain();master.gain.value=0;master.connect(ctx.destination);
-   let rumble=0;
-   const room=loop(buffer(3,(t)=>{
-     rumble=.94*rumble+.06*(2*Math.random()-1);
-     const pip=t%.75;
-     const envelope=Math.min(1,pip*250)*Math.exp(-pip*28);
-     return .014*Math.sin(tau*100*t)+.006*Math.sin(tau*151*t)+rumble*.102+
-       .068*envelope*Math.sin(tau*896*pip);
-   }),master);
-   room.start();
-   motor=channel(0);
-   loop(buffer(1,t=>.029*Math.sin(tau*156*t)+.009*Math.sin(tau*312*t)+.006*Math.sin(tau*467*t)),motor).start();
- }
- function breathe(time){
-   if(air){air.stop();air.disconnect();air=null}
-   if(!on||still||!ctx||closed)return;
-   const period=tau/smsBreathRate(device);
-   let low=0,high=0;
-   const volume=device===5||device===7?.62:.32;
-   const filter=[1270,730].map(hz=>1-Math.exp(-tau*hz/ctx.sampleRate));
-   const breath=buffer(period,(_,phase)=>{
-     const p=(phase*2)%1,inward=phase<.5;
-     const noise=Math.random()*2-1;
-     const k=filter[inward?0:1];
-     high+=k*(noise-high);low+=.04*(high-low);
-     const envelope=Math.pow(Math.sin(Math.PI*p),.72)*(inward?.43:.54)*Math.exp(-(inward?.43:1.42)*p);
-     const valve=Math.exp(-p*37)*Math.min(1,p*160);
-     const pump=.036*Math.sin(tau*(Math.round(period*184)*phase-6*Math.cos(tau*phase)));
-     return volume*((high-low)*(envelope+.21*valve)+pump*envelope);
-   });
-   offset=time%period;airStart=ctx.currentTime;
-   // Match the exact period even when it spans a fractional number of samples.
-   air=loop(breath,master);
-   const rate=breath.duration/period;
-   air.playbackRate.value=rate;air.start(airStart,offset*rate);
- }
- function audible(){
-   if(!ctx||closed)return;
-   const live=enabled&&!document.hidden;
-   master.gain.setTargetAtTime(live?.6:0,ctx.currentTime,.035);
-   if(!live){ctx.suspend().catch(()=>{});return}
-   ctx.resume().catch(()=>{if(!closed){enabled=false;report(false)}});
- }
- function toggle(time){
-   if(closed)return;
-   enabled=!enabled;
-   try{
-     if(enabled&&!ctx)create();
-     if(enabled)breathe(time);
-     audible();report(enabled);
-   }catch{enabled=false;report(false)}
- }
- return {
-   toggle,
-   visibility(){audible()},
-   time(){return enabled&&ctx?.state==='running'?phaseTime():null},
-   update(id,power,paused,time){
-     if(id===device&&power===on&&paused===still)return;
-     device=id;on=power;still=paused;
-     if(ctx&&enabled)breathe(time);
-   },
-   motor(state){if(motor&&!closed)motor.gain.setTargetAtTime(state?1:0,ctx.currentTime,.025)},
-   close(){closed=true;if(ctx){master.gain.value=0;ctx.close().catch(()=>{})}}
+   stop(now){update(now);active=null;}
  };
 }

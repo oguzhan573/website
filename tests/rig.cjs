@@ -142,18 +142,17 @@ context.document={querySelector:()=>null,addEventListener(){}};
 vm.runInContext(fs.readFileSync('js/theatre.js','utf8'),context);
 for(const axis of ['lift','back','trend','lateral','slide']){
  const pose={lift:0,back:0,trend:0,lateral:0,slide:0};
- let motor=false;
- const drive=context.smsTableDrive(pose,on=>motor=on);
+ const drive=context.smsTableDrive(pose);
  drive.start(axis,1,100);
- drive.update(300);assert.equal(motor,true);
+ drive.update(300);
  assert.ok(Math.abs(pose[axis]-.148)<1e-6);
- drive.stop(600);assert.equal(motor,false);
+ drive.stop(600);
  drive.update(2100);
  assert.ok(Math.abs(pose[axis]-.37)<1e-6,'stopped '+axis);
  drive.start(axis,-1,2400);drive.update(5400);
  assert.equal(pose[axis],axis==='lift'?0:-1);
- assert.equal(motor,false);
- drive.start('legs',1,5500);drive.stop(6200);
+ drive.update(6200);assert.equal(pose[axis],axis==='lift'?0:-1);
+ drive.start('legs',1,6300);drive.stop(6700);
  assert.ok(!('legs' in pose));
 }
 console.log('60 model transforms, five surgical lights and hold-to-move controls OK');

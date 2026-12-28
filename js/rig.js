@@ -1,5 +1,4 @@
 // Normalised model coordinates. Each frame starts from the manufactured rest pose.
-window.smsBreathRate=id=>id===7?1.13:1.65;
 (()=>{
  function init(){
  if(!window.THREE)return;
@@ -144,7 +143,7 @@ window.smsBreathRate=id=>id===7?1.13:1.65;
      if(previous===state)return;
      previous=state;
      if(run&&!ready)install();
-     const cycle=.5-.5*Math.cos(time*(i===7?smsBreathRate(i):1.13));
+     const cycle=.5-.5*Math.cos(time*1.13);
      const motion=axis=>pose?(pose[axis]||0):run&&(demo.axis===axis||!demo.axis||demo.axis==='all')?cycle:0;
      const height=scale*116*motion('lift'),swing=demo.room&&run&&demo.power>0?.13*Math.sin(time*.68):.41*motion('arm');
      const tilt=motion(i<4?'trend':'tilt')*.115;
@@ -196,7 +195,7 @@ window.smsBreathRate=id=>id===7?1.13:1.65;
          turn(m,lampHinge,Y,swing);
        }
        if(i===5&&p==='monitorBellows'){
-         m.scale.y=1-.65*(.5-.5*Math.cos(time*smsBreathRate(i)));
+         m.scale.y=1-.65*(.5-.5*Math.cos(time*1.65));
          m.position.y=groups.get(p).min.y*(1-m.scale.y);
        }
        if(i===7&&p==='bellows'){m.scale.y=1-.58*cycle;m.position.y=local(0,109,0).y*(1-m.scale.y)}
