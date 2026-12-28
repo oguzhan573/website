@@ -4,7 +4,7 @@ Bu klasör Türkçe, İngilizce, Rusça, Çince, Arapça, Fransızca, Almanca ve
 
 ## Yayına alma
 
-`index.html`, `urunler.html`, `cnc.html`, `kaynaklar.html`, `urun/`, `sitemap.xml`, `lab.css`, `cnc.css`, `style.css`, `experience.css`, `about.css`, `urunler.css`, `fonts.css`, `etkilesim.css`, `assets/` ve `js/` öğelerini aynı dizin yapısıyla web sunucusuna yükleyin. Canlı sitede değişiklik yapılmadı. Mevcut alt sayfalara giden bağlantılar korunacaksa eski adreslerden aşağıdaki bölümlere yönlendirme tanımlanabilir.
+`index.html`, `urunler.html`, `cnc.html`, `kaynaklar.html`, `urun/`, `sitemap.xml`, `lab.css`, `cnc.css`, `style.css`, `experience.css`, `about.css`, `urunler.css`, `fonts.css`, `etkilesim.css`, `chat.css`, `theatre.css`, `desk.css`, `assets/` ve `js/` öğelerini aynı dizin yapısıyla web sunucusuna yükleyin. Canlı sitede değişiklik yapılmadı. Mevcut alt sayfalara giden bağlantılar korunacaksa eski adreslerden aşağıdaki bölümlere yönlendirme tanımlanabilir.
 
 | Önceki sayfa | Yeni bölüm |
 | --- | --- |
@@ -27,7 +27,14 @@ Bu klasör Türkçe, İngilizce, Rusça, Çince, Arapça, Fransızca, Almanca ve
 - Çalıştır modu ürün işlevlerini temsili olarak gösterir. Parçaların yerleri, iç mekanizmalar, gösterge grafikleri ve hareket mesafeleri üretim, klinik kullanım veya servis talimatı niteliği taşımaz.
 - İhracat haritasındaki bayraklar [flag-icons](https://github.com/lipis/flag-icons) projesinden gelir. [Lisans](assets/flags/LICENSE.txt) simgelerle birlikte saklanır.
 - Üretim sekmesinde mevcut CNC çekimi temsili olarak kullanılır. Tesise ait görüntüler geldiğinde `js/work.js` içindeki `footage` yolu güncellenebilir.
-- Test için `node tests/locale.cjs`, `node tests/rig.cjs` ve `node tests/pages.cjs` komutlarını çalıştırabilirsiniz.
+- Test için `node tests/locale.cjs`, `node tests/rig.cjs`, `node tests/pages.cjs` ve `node tests/desk.cjs` komutlarını çalıştırabilirsiniz.
+
+## Kişisel katalog ve parça bulucu
+
+- Ürün adının yanındaki yıldız ile kayıt yapın. Üstteki yıldız sayacı seçiminizi açar. Favoriler tarayıcıda saklanır. PDF her ürün için teknik bilgiler, fotoğraf ve QR kodu içeren bir sayfa üretir. Yerel dosya güvenlik kısıtları varsa tarayıcı yazdırma ekranını kullanır.
+- Katalog ve ameliyathane bağlantıları yerel önizlemede `https://www.smsmedikal.com.tr/` adresine yönelir. Yayımlanan sürüm kendi adresini kullanır. QR kodları cihazda [qrcode-generator 2.0.4](assets/lib/qrcode-LICENSE.txt) ile oluşturulur.
+- Parça bulucudaki ürün grupları bir uyumluluk beyanı değildir. Doğrulanmış eşleşmeler için `js/collection.js` içindeki `verified` haritasında cihaz kimliğine karşılık gelen her kayda parça kimliği (`id`) ve üretici belgesinin yolu (`source`) girilir. Mevcut katalogda cihaz-parça kodlarını eşleyen doğrulanmış liste yoktur. Teyit talepleri ziyaretçinin WhatsApp taslağında açılır.
+- Parça etiketine tıklayın veya dokunun. Yakın plandan dönmek için aynı etiketi veya sıfırlama düğmesini kullanın. Telefonlarda uzaktaki modeller ve gölge haritaları serbest bırakılır. Ekran çözünürlüğü ve ölçülen kare süresi çizim kalitesini belirler.
 
 ## Sanal ameliyathane
 
@@ -36,12 +43,13 @@ Ana menüde **Ürünler** ile **Teknik Servis** arasındaki **Sanal ameliyathane
 - Modeli sürükleyerek döndürün, tekerlekle veya iki parmakla yakınlaştırın. Kamera alanına odaklanınca yön tuşları bakış açısını değiştirir ve W/A/S/D sahnede ilerletir. Genel görünüm, masa, anestezi cihazı ve lamba için hazır kamera açıları vardır.
 - Açılır listelerden dört ameliyat masası, üç anestezi cihazı veya CWH-1020 ventilatör ve beş lamba arasından seçim yapabilirsiniz. Cihazın açma düğmesi ve ışık şiddeti ayarı bağımsızdır. Masa modeli değiştiğinde aksesuarlar ve masa konumu yeni modelin başlangıç ayarlarına döner.
 - Masadaki kumandaya dokunarak öne getirin. Fare, dokunmatik ekran veya klavyede boşluk ya da Enter ile tuşu basılı tutun. Bıraktığınızda hareket durur. Ayak bölümü manuel olduğu için kumandada yer almaz. Kırmızı tuş masayı başlangıç konumuna döndürür. Aynı alanı kullanan el tutacakları ve kol destekleri birbirinin yerini alır.
+- Teklif bağlantısı cihaz adları, açık aksesuarlar ve sahne bağlantısıyla bir WhatsApp taslağı oluşturur. Paylaşım bağlantısı dil, cihazlar, aksesuarlar, masa konumu, anestezi cihazının durumu ve ışık düzeyini içerir. Konfigürasyon sunucuya kaydedilmez.
 - Oda ve aksesuar yerleşimleri tanıtım amaçlıdır. Gerçek cihaz kontrolü, klinik kullanım talimatı veya doğrulanmış aksesuar uyumluluk listesi değildir.
 - `js/room.js` oda geometrisini, `js/theatre.js` kamerayı ve kumandayı yönetir. Aksesuarların bağlantıları `js/precision.js`, hareketler `js/rig.js` içindedir. Testler için `node tests/pages.cjs`, `node tests/locale.cjs` ve `node tests/rig.cjs` çalıştırın.
 
 ## Açılış ve 360° inceleme
 
-- Ana sayfada gönderdiğiniz sekiz saniyelik `assets/intro.mp4` sessiz oynar. **Atla** veya Esc ile geçebilirsiniz. Bölüm bağlantıları doğrudan açılır. Hareketi azaltma tercihi açılışı devre dışı bırakır.
+- Ana sayfada dört saniyeye kısaltılan `assets/intro.mp4` sessiz oynar. **Atla** veya Esc ile geçebilirsiniz. Bölüm bağlantıları doğrudan açılır. Hareketi azaltma tercihi açılışı devre dışı bırakır.
 - Kaydırdığınızda üst menü sağda dairesel bir menüye dönüşür. Fareyi logoya götürün veya dokunun. **Ana sayfa** ile başa dönebilirsiniz. Üst menüde **Ürünler** üzerine geldiğinizde kategorilerin açıklamaları görünür.
 - Ana logo ekrandan çıktığında sol üstteki 3B logoya tıklayarak başa dönebilirsiniz. Ürün menüsündeki altı kategoriye uzanan oklar `js/branches.js` içinde çizilir. Fare veya klavye ile bir kategoriye geldiğinizde o kategoriye uzanan ok aydınlanır.
 - Logo için sağladığınız PNG, `assets/logo.png` adıyla saklandı. Vektör yolları `index.html` içinde, 3B geometri `js/scene.js` içinde tanımlıdır. Işık izi ve geçişler `js/motion.js` içindedir.
@@ -73,6 +81,8 @@ Ana menüde **Ürünler** ile **Teknik Servis** arasındaki **Sanal ameliyathane
 
 ## Hakkımızda ve ihracat
 
+- Kurumsal menüsü Hakkımızda, Yerli üretim ve Blog bölümlerine gider. Üretim tesisimiz penceresinde beş aşama sırayla aydınlanır. Bir aşamaya dokunarak ayrıntıları okuyabilirsiniz. Ülke seçimi Ankara’dan temsili noktaya kuş uçuşu mesafeyi gösterir. Distribütörlük ve iş ortaklığı formları e-posta taslağı hazırlar.
+
 - Açıklamalar, sayaçlar ve ülkeler `js/about.js` içinde düzenlenebilir. 100+ satış değeri proje talebinde verilen örnektir. Yayına almadan önce gerçek sayıyı kontrol edin.
 - [Natural Earth](https://www.naturalearthdata.com/) kıyı çizgileri world-atlas 2 üzerinden alınmıştır. Küredeki konumlar ülkeleri temsilen seçilmiş şehirlerdir. Bunlar müşterilerin veya teslimat adreslerinin koordinatları değildir.
 - Tam ekran incelemeyi kapatınca model varsayılan konumuna döner. Ana sayfada sürüklenen ürünler kısa süre sonra kendiliğinden başlangıç konumuna gelir.
@@ -81,7 +91,7 @@ Ana menüde **Ürünler** ile **Teknik Servis** arasındaki **Sanal ameliyathane
 
 İçerik, fotoğraflar ve broşürler [SMSMED](https://www.smsmedikal.com.tr/index.html) sitesinden alındı. Sayfa geçişleri için [EDL](https://staging17.edl-inc.com/#chiropractic), menü hareketleri için [MBI](https://www.mbidirectmail.com/) referans alındı. Ürün sunumu için [Baykar AKINCI](https://baykartech.com/tr/neler-yapiyoruz/akinci) ve [KIZILELMA](https://baykartech.com/tr/neler-yapiyoruz/kizilelma) sayfaları incelendi. Three.js, Chakra Petch ve Manrope yerel olarak yüklenir. Lisans dosyaları kütüphane ve yazı tiplerinin yanında bulunur.
 ## Etkileşimler
-Üç tasarım örneği ayrı `onizleme` dalındaki `ornekler.html` sayfasında saklanıyor. DNA bölümünde imleci modelin üzerine getirin. Modelden ayrıldığınızda parçalar birleşir. Parçaların konumları ve hareketi temsilidir.
+Üç tasarım örneği ayrı `onizleme` dalındaki `ornekler.html` sayfasında saklanıyor. DNA bölümünde imleci modelin üzerine getirin. İmleç yarım saniye model üzerinde durduğunda parçalar ayrılır. Modelden ayrıldığınızda parçalar birleşir. Parçaların konumları ve hareketi temsilidir.
 
 Konum haritası ve yol tarifi internet bağlantısı gerektirir. Tasarım araştırmasında [Taste Skill](https://github.com/leonxlnx/taste-skill) ve [Dribbble](https://dribbble.com/tags/website-template) incelendi.
 

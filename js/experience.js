@@ -25,17 +25,25 @@ process|Üretim sürecini izle|Follow production|Проследить произ
 route|İhracat rotası|Export route|Маршрут экспорта|出口路线|مسار التصدير|Itinéraire d’exportation|Exportroute|Ruta de exportación`;
 const messages=Object.fromEntries(rows.split('\n').map(line=>{const [key,...a]=line.split('|');return [key,a]}));
 const tr=window.smsText=key=>smsLocale.pick(messages[key]||copy[key]||[key]);
-const small=navigator.connection?.saveData||navigator.deviceMemory<=4||navigator.hardwareConcurrency<=4||matchMedia('(max-width:720px)').matches;
-let samples=0,total=0;
-window.smsBudget={small,ratio:small?1.35:2,sample(ms){
- if(ms<5||ms>175)return;
- samples++;total+=ms;
- if(samples<36)return;
+const compact=matchMedia('(max-width:720px)');
+const modest=!!navigator.connection?.saveData||navigator.deviceMemory<=4||navigator.hardwareConcurrency<=4;
+const cap=()=>modest||compact.matches?1.35:2;
+let samples=0,total=0,slow=0;
+window.smsBudget={get small(){return cap()<2||this.ratio<=1},ratio:cap(),sample(ms){
+ if(ms<5||ms>1500)return false;
+ slow=ms>65?slow+1:0;
+ samples++;total+=Math.min(ms,120);
+ if(samples<32&&slow<6)return false;
  const old=this.ratio;
- if(total/samples>37)this.ratio=Math.max(1,this.ratio-.2);
- else if(total/samples<19)this.ratio=Math.min(small?1.35:2,this.ratio+.1);
- samples=total=0;return old!==this.ratio;
+ if(slow>=6)this.ratio=Math.max(.85,this.ratio-.35);
+ else if(total/samples>37)this.ratio=Math.max(.85,this.ratio-.2);
+ else if(total/samples<19)this.ratio=Math.min(cap(),this.ratio+.1);
+ samples=total=slow=0;return old!==this.ratio;
 }};
+compact.addEventListener('change',()=>{
+ smsBudget.ratio=Math.min(cap(),smsBudget.ratio);
+ samples=total=slow=0;
+});
 const reduce=matchMedia('(prefers-reduced-motion:reduce)');
 window.smsControls=(host,index,refresh)=>{
  const table=index<4||index===13,lamp=index>=8&&index<13;

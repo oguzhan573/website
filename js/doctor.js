@@ -147,8 +147,8 @@ window.smsDoctor=function(launcher,header,reduced){
     eye(501,470,1,shut);eye(780,419,-1,shut);
     kit(now,sleeping,write);
     if(still||sleeping)return;
-    if(t>=1)waveAt=now+8800;
-    if(b>=1)blinkAt=now+2650+Math.random()*2100;
+    if(t>=1)waveAt=now+23000;
+    if(b>=1)blinkAt=now+5100+Math.random()*3200;
     if(write||surprise>now||now>=waveAt||now>=blinkAt||Math.hypot(goalX-gazeX,goalY-gazeY)>.003)wake();
     else timer=setTimeout(wake,Math.max(5,Math.min(waveAt,blinkAt)-now));
   }

@@ -1,10 +1,11 @@
 // Each set of labels follows the same order: Turkish, English, Russian.
 const copy = {
+  companyMenu:['Kurumsal','Company','Компания'],
   about: ['Hakkımızda','About us','О нас'],
   products: ['Ürünler','Products','Продукция'],
   service: ['Teknik Servis','Technical service','Сервис'],
   contact: ['İletişim','Contact','Контакты'],
-  tagline: Array(3).fill('Sophisticadet Molding, Software & Medical'),
+  tagline: Array(3).fill('Sophisticated Molding, Software & Medical'),
   aboutTitle: ['25 yılı aşan deneyim','Over 25 years of experience','Более 25 лет опыта'],
   company: ['Ankara’da ameliyat masaları, anestezi cihazları ve buharlı otoklavlar üretiyoruz. Türkiye genelindeki servis ağımızla kurulumdan bakıma kadar her aşamada destek veriyoruz.',
     'We manufacture operating tables, anaesthesia machines and steam autoclaves in Ankara. Our service network supports installation and maintenance throughout Türkiye.',

@@ -44,15 +44,15 @@
       const length=Math.max(1,Math.hypot(dx,dy));
       ctx.beginPath();
       ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);
-      ctx.lineWidth=17*f;
+      ctx.lineWidth=11*f;
       ctx.strokeStyle='rgba(113,201,255,'+f*fade*.22+')';
       ctx.stroke();
       for(let j=-2;j<=2;j++){
-        const offset=(1-f)*j*6;
+        const offset=(1-f)*j*4;
         ctx.beginPath();
         ctx.moveTo(p.x-dy/length*offset,p.y+dx/length*offset);
         ctx.lineTo(q.x-dy/length*offset*.8,q.y+dx/length*offset*.8);
-        ctx.lineWidth=j===0?1.6+f*3.3:1.5;
+        ctx.lineWidth=j===0?1.2+f*2.2:1;
         ctx.strokeStyle='rgba(222,241,255,'+(f*fade*(j===0 ? 1 : .52))+')';
         ctx.stroke();
       }
@@ -61,7 +61,7 @@
       ctx.arc(p.x+p.s*(1-f)*32,p.y+p.c*(1-f)*32,2.1*f,0,Math.PI*2);
       ctx.fill();
     }
-    const glow=ctx.createRadialGradient(head.x,head.y,0,head.x,head.y,39);
+    const glow=ctx.createRadialGradient(head.x,head.y,0,head.x,head.y,30);
     glow.addColorStop(0,'rgba(255,255,255,'+fade+')');
     glow.addColorStop(.13,'rgba(210,236,255,'+fade*.62+')');
     glow.addColorStop(1,'rgba(93,166,255,0)');

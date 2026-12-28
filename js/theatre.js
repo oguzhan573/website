@@ -43,10 +43,19 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
  }
  const clip=(x,a,b)=>Math.max(a,Math.min(x,b));
  const neutral=()=>({lift:0,back:0,trend:0,slide:0,lateral:0});
- function open(i,mode){
+ const kitKeys=['arms','iv','arch','grips','knees','side'];
+ const setupAxes=Object.keys(neutral());
+ function parseSetup(value){
+   if(!/^v1(?:\.-?\d{1,4}){11}$/.test(value))return null;
+   const [table,gas,light,kit,power,level,...axes]=value.split('.').slice(1).map(Number);
+   if(table<0||table>3||gas<4||gas>7||light<8||light>12||kit<0||kit>(table?15:63)||(kit&9)===9||
+     power<0||power>1||level<0||level>100||axes[0]<0||axes.some(x=>Math.abs(x)>1000))return null;
+   return {table,gas,light,kit,power,level,axes};
+ }
+ function open(i,mode,setup=null){
    if(document.querySelector('#theatre'))return;
    const dlg=document.createElement('dialog');
-   const selected={table:i,gas:5,light:8};
+   const selected={table:i,gas:setup?.gas??5,light:setup?.light??8};
    const modelName=id=>smsLocale.pick(items[id].name);
    let name=modelName(i);
    const choices={table:[0,1,2,3],gas:[4,5,6,7],light:[8,9,10,11,12]};
@@ -69,17 +78,27 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
      '<div data-page="remote"><p>'+t('hold')+'</p><div class="or-holder" style="--len:'+boxH+'"><div class="or-handset" dir="ltr"><canvas aria-hidden="true"></canvas>'+keys+
      '<div class="or-key or-foot" style="top:'+(height-80)*100/boxH+'%"><button class="or-zero" aria-label="'+t('reset')+'" title="'+t('reset')+'">'+icon('reset')+'</button></div><img alt="" src="assets/brand.svg" style="top:'+(height-37)*100/boxH+'%"></div></div><output class="or-readout" aria-live="polite">'+name+'</output></div>'+
      '<div data-page="config"><p>'+t('note')+'</p><div class="or-options"></div><button class="or-restore">'+icon('reset')+t('reset')+'</button></div></div>';
+   const desk=smsDesk;
+   for(const panel of dlg.querySelectorAll('[data-page="room"],[data-page="config"]')){
+     panel.insertAdjacentHTML('beforeend','<div class="or-send"><a target="_blank" rel="noopener">'+desk.t('package')+' ↗</a><button disabled type="button">'+desk.t('share')+' · QR</button></div>');
+   }
    document.body.append(dlg);
    const $=s=>dlg.querySelector(s),all=s=>[...dlg.querySelectorAll(s)];
    const canvas=$('canvas'),load=$('.or-loading'),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-   let lastBeat=0,gasOn=true,intensity=.88,sourcePoint;
+   let resizeRoom=false,lastBeat=0,gasOn=setup?!!setup.power:true,intensity=(setup?.level??88)/100,sourcePoint;
+   if(setup){
+     $('.or-gas').setAttribute('aria-pressed',gasOn);
+     $('.or-gas span').textContent=t(gasOn?'powerOn':'powerOff');
+     $('.or-devices input').value=setup.level;
+     $('.or-devices output').value=setup.level+'%';
+   }
    let alive=true,frame=0,render,dispose=()=>{},pressed,clock=0,prev=0,dragTime=0,active='home';
    let gasTime=0;
    const pose=neutral(),drive=smsTableDrive(pose);
    const stop=()=>{
      if(!pressed)return;
      drive.stop(performance.now());pressed.classList.remove('down');
-     pressed=null;dirty();
+     pressed=null;quotation();dirty();
    };
    const dirty=()=>{if(alive&&render&&!frame&&!document.hidden)frame=requestAnimationFrame(tick)};
    function visibility(){stop();prev=lastBeat=0;dirty()}
@@ -129,14 +148,14 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
    all('[data-or-mode]').forEach(b=>b.onclick=()=>page(b.dataset.orMode));
    all('[data-focus]').forEach(b=>b.onclick=()=>focus(b.dataset.focus));
    $('.or-gas').onclick=e=>{
-     gasOn=!gasOn;
+     gasOn=!gasOn;quotation();
      e.currentTarget.setAttribute('aria-pressed',gasOn);
      e.currentTarget.querySelector('span').textContent=t(gasOn?'powerOn':'powerOff');
      if(active!=='gas')focus('gas');
      dirty();
    };
    $('.or-devices input').oninput=e=>{
-     intensity=Number(e.target.value)/100;
+     intensity=Number(e.target.value)/100;quotation();
      $('.or-devices output').value=e.target.value+'%';
      dirty();
    };
@@ -160,8 +179,24 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
      b.oncontextmenu=e=>e.preventDefault();
      b.onpointerenter=b.onfocus=()=>$('.or-readout').textContent=b.getAttribute('aria-label');
    }
-   $('.or-zero').onclick=()=>{stop();Object.assign(pose,neutral());$('.or-readout').textContent=t('reset');dirty()};
+   $('.or-zero').onclick=()=>{stop();Object.assign(pose,neutral());quotation();$('.or-readout').textContent=t('reset');dirty()};
+   function configuration(){
+     const kit=kitKeys.reduce((mask,k,n)=>hardware.options.get(k)?.enabled?mask|(1<<n):mask,0);
+     const url=desk.url('index.html');
+     url.searchParams.set('setup',['v1',selected.table,selected.gas,selected.light,kit,+gasOn,Math.round(intensity*100),...setupAxes.map(k=>Math.round(pose[k]*1000))].join('.'));
+     url.hash='ameliyathane';
+     return url.href;
+   }
+   function quotation(){
+     if(!hardware)return;
+     const list=[...hardware.options].filter(([,v])=>v.enabled).map(([k])=>t(k));
+     const href=desk.whatsapp([desk.t('quote'),...Object.values(selected).map(id=>'• '+modelName(id)),
+       desk.t('accessories')+' — '+(list.join(', ')||desk.t('none')),configuration()]);
+     for(const a of all('.or-send a'))a.href=href;
+   }
+   for(const b of all('.or-send button'))b.onclick=()=>desk.share(t('room'),configuration());
    const sync=()=>{
+     quotation();
      all('[data-kit]').forEach(b=>b.setAttribute('aria-pressed',hardware.options.get(b.dataset.kit).enabled));dirty();
    };
    const pointers=new Map();
@@ -205,6 +240,7 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
    };
    function tick(now){
      frame=0;if(!alive||document.hidden)return;
+     if(prev&&smsBudget.sample(now-prev))resizeRoom=true;
      const dt=Math.min(.06,(now-(prev||now-17))/1000);prev=now;
      if(pressed)drive.update(performance.now());
      let moving=false;
@@ -220,7 +256,7 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
      if(gasOn&&!paused)gasTime+=beat;
      lastBeat=now;
      render();
-     if(moving||pressed||running)dirty();
+     if((moving||pressed||running)&&!document.querySelector('.sms-sheet[open]'))dirty();
    }
    function init(){
      if(!alive)return;
@@ -334,11 +370,19 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
        else if(type==='gas')buildGas();
        else buildLight();
        if(type!=='gas')surgicalLight=smsSurgicalLight(scene,light,table);
-       shadowState='';
+       quotation();shadowState='';
        if(active===type)focus(type);
        dirty();
      }
      buildTable();buildGas();buildLight();
+     if(setup){
+       for(const [k,v] of hardware.options){
+         if(!!(setup.kit&(1<<kitKeys.indexOf(k)))!==v.enabled)hardware.toggle(k);
+       }
+       setupAxes.forEach((k,j)=>pose[k]=setup.axes[j]/1000);
+       sync();
+     }
+     for(const b of all('.or-send button'))b.disabled=false;
      surgicalLight=smsSurgicalLight(scene,light,table);
      const oldDispose=dispose;
      dispose=()=>{surgicalLight.dispose();oldDispose()};
@@ -348,9 +392,10 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
      }
      render=()=>{
        const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
-       if(w!==width||h!==height){
+       if(resizeRoom||w!==width||h!==height){
+         resizeRoom=false;
          width=w;height=h;
-         renderer.setPixelRatio(Math.min(devicePixelRatio,smsBudget.small?1.35:1.8,Math.sqrt(2400000/(w*h))));
+         renderer.setPixelRatio(Math.min(devicePixelRatio,smsBudget.ratio,1.8,Math.sqrt(2400000/(w*h))));
          renderer.setSize(w,h,false);camera.aspect=w/h;
          camera.fov=Math.atan(Math.tan(.382)*Math.max(1,1.33/camera.aspect))*360/Math.PI;
          camera.updateProjectionMatrix();
@@ -399,7 +444,10 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
    const translate=()=>mainLink.textContent=t('room');
    translate();
    new MutationObserver(translate).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
-   if(location.hash==='#ameliyathane')open(0,'room');
+   if(location.hash==='#ameliyathane'){
+     const setup=parseSetup(new URLSearchParams(location.search).get('setup'));
+     open(setup?.table??0,'room',setup);
+   }
  }
 })();
 

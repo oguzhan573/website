@@ -19,7 +19,17 @@ for(const row of labels)assert.equal(row.split('|').filter(v=>v.trim()).length,9
 assert.ok(read('index.html').includes('id="or-open" data-or-mode="room"'));
 const theatre=read('js/theatre.js').split('const strings=')[1].split(';')[0];
 for(const row of theatre.trim().split(/\r?\n/))assert.equal(row.split('|').filter(v=>v.trim()).length,9,row);
-for(const f of ['index.html','urunler.html',...products]){
-  for(const file of ['js/room.js','js/theatre.js','theatre.css'])assert.ok(read(f).includes(file),f+' missing '+file);
+const tools=read('js/desk.js').split('const rows=`')[1].split('`;')[0].split(/\r?\n/);
+const words=new Set();
+for(const row of tools){
+ const [key,...values]=row.split('|');
+ assert.ok(key&&!words.has(key),key);
+ assert.ok(values.length===8&&values.every(v=>v.trim()),key);
+ words.add(key);
 }
-console.log(products.length+' static pages, metadata and '+labels.length+' multilingual controls OK');
+for(const f of ['index.html','arka-plan-taslak.html','urunler.html',...products]){
+  if(f==='index.html'||f==='arka-plan-taslak.html')assert.ok(read(f).includes('id="company-toggle"'),f);
+  else assert.ok(read(f).includes('js/collection.js'),f);
+  for(const file of ['js/room.js','js/theatre.js','theatre.css','desk.css','js/desk.js','assets/lib/qrcode.js'])assert.ok(read(f).includes(file),f+' missing '+file);
+}
+console.log(products.length+' static pages, metadata and '+(labels.length+tools.length)+' multilingual controls OK');

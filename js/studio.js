@@ -212,8 +212,46 @@ window.smsReleaseModel=function(root){
   m.geometry.dispose();
   if(m.material.userData.local){m.material.map?.dispose();m.material.dispose()}
  });
+ const contact=root.userData.contact;
+ if(contact){contact.geometry.dispose();contact.material.map.dispose();contact.material.dispose()}
  root.userData.light?.shadow.dispose();
 };
+// Bake the actual lowest surfaces into a soft contact mask. The projection
+// follows the model's footprint from every camera angle without another pass.
+function footprint(root){
+ const T=THREE,sz=window.smsBudget?.small?128:256,span=2.8;
+ const stamp=document.createElement('canvas');stamp.width=stamp.height=sz;
+ const pen=stamp.getContext('2d'),cut=root.userData.floor+.082;
+ pen.translate(sz/2,sz/2);pen.scale(sz/span,sz/span);
+ pen.fillStyle='#000';
+ for(const m of root.children){
+   if(!m.visible||!m.isMesh||m.material.transparent)continue;
+   const g=m.geometry,p=g.attributes.position,ix=g.index?.array;
+   if(!g.boundingBox)g.computeBoundingBox();
+   if(g.boundingBox.min.y>cut)continue;
+   const count=ix?ix.length:p.count;
+   pen.beginPath();
+   for(let k=0;k<count;k+=3){
+     const a=ix?ix[k]:k,b=ix?ix[k+1]:k+1,c=ix?ix[k+2]:k+2;
+     if(Math.min(p.getY(a),p.getY(b),p.getY(c))>cut)continue;
+     // Keep projected top and bottom faces from cancelling each other.
+     const ax=p.getX(a),az=p.getZ(a),bx=p.getX(b),bz=p.getZ(b),cx=p.getX(c),cz=p.getZ(c);
+     if((bx-ax)*(cz-az)<=(bz-az)*(cx-ax))continue;
+     pen.moveTo(ax,az);pen.lineTo(bx,bz);pen.lineTo(cx,cz);pen.closePath();
+   }
+   pen.fill();
+ }
+ const mask=document.createElement('canvas');mask.width=mask.height=sz;
+ const out=mask.getContext('2d');
+ for(const [f,alpha] of [[.049,.34],[.012,.48],[.004,.68]]){
+   out.filter='blur('+Math.max(.7,sz*f)+'px)';out.globalAlpha=alpha;out.drawImage(stamp,0,0);
+ }
+ const texture=new T.CanvasTexture(mask);
+ const mat=new T.MeshBasicMaterial({map:texture,transparent:true,depthWrite:false,toneMapped:false});
+ const contact=new T.Mesh(new T.PlaneGeometry(span,span).rotateX(-Math.PI/2),mat);
+ contact.position.y=root.userData.floor+.0001;
+ return contact;
+}
 window.smsStudio=function(renderer){
  const T=THREE;
  let prepared=false;
@@ -253,15 +291,20 @@ key.shadow.normalBias=.0012;key.shadow.bias=-.00013;key.shadow.radius=11;key.sha
    if(meta.inspectionMix)camera.position.addScaledVector(meta.inspectionPoint,meta.inspectionMix);
    camera.zoom=2*distance*Math.tan(Math.PI/18)*pixels/H;
    camera.setViewOffset(W,H,-x,y,W,H);
-   if(meta.floor!==undefined&&meta.index<16&&!(meta.index>=8&&meta.index<=12)&&pitch>.045&&!amount){
+   const grounded=meta.floor!==undefined&&![8,10,12].includes(meta.index)&&pitch>.045&&pitch<Math.PI/2&&!amount;
+   if(grounded){
      floor.position.y=meta.floor;
-     floor.material.opacity=.29*Math.min(1,(pitch-.045)*8);
-     scene.add(floor);
+     const fade=Math.min(1,(pitch-.045)*8);
+     floor.material.opacity=(meta.index<16?.24:.15)*fade;
+     const contact=meta.contact??=footprint(model);
+     contact.material.opacity=.9*fade;
+     scene.add(floor,contact);
    }
    scene.add(model,key);
    if(!renderer.autoClear)renderer.clearDepth();
    renderer.render(scene,camera);
    scene.remove(model,key,floor);
+   if(grounded)scene.remove(meta.contact);
    renderer.toneMapping=old;renderer.toneMappingExposure=exp;renderer.shadowMap.enabled=shadow;
    return camera;
  };
@@ -270,27 +313,33 @@ key.shadow.normalBias=.0012;key.shadow.bias=-.00013;key.shadow.radius=11;key.sha
 window.smsEnvironment=function(renderer,scene){
  const T=THREE;
  const room=new T.Scene();
-room.background=new T.Color(.16,.16,.16);
+room.background=new T.Color(.075,.093,.129);
 function panel(pos,w,h,c){
  const material=new T.MeshBasicMaterial({color:new T.Color(...c),side:T.DoubleSide});
  const m=new T.Mesh(new T.PlaneGeometry(w,h),material);
  m.position.set(...pos);m.lookAt(0,0,0);room.add(m);
 }
 // Large ceiling diffuser, two vertical strips, flags, and neutral floor.
-panel([0,-6,0],20,19,[.32,.31,.3]);
-panel([0,6,-1],10,8,[2.2,2.25,2.3]);
+panel([0,-6,0],20,19,[.235,.245,.27]);
+panel([0,6,-1],9,6,[1.65,1.74,1.89]);
 panel([-5,3,3],3.8,6.1,[5.2,5.15,5.1]);
 panel([-6,.6,-3],1.5,8,[2.4,2.6,2.7]);
 panel([6,2,1.7],3,6,[2.95,3.1,3.35]);
 panel([3,1,-6],4,6.5,[3.5,3.45,3.4]);
+// Dark flags separate the reflections of the strip lights on polished edges.
 panel([0,.5,6],4,3.8,[.04,.04,.04]);
+panel([-.9,-.56,4.8],5.5,.28,[1.32,1.48,1.69]);
+panel([2.2,1,-4.4],.29,5.4,[5,5.4,6.2]);
+panel([-3.5,-.18,1.65],.27,4.6,[.012,.017,.024]);
+panel([4.1,-.22,-1.9],.85,5,[.012,.02,.04]);
+panel([-1.2,3.8,-1.3],6.2,.33,[4,4.1,4.25]);
 panel([1.8,.8,5.5],.44,4,[3.4,3.33,3.3]);
 panel([-2,.1,-4],1.9,4,[.016,.016,.016]);
 panel([0,2.7,5],8,1,[1.15,1.2,1.3]);
 const gen=new T.PMREMGenerator(renderer),env=gen.fromScene(room,.025,.1,40,{size:256});
-scene.environment=env.texture;scene.environmentIntensity=.61;
+scene.environment=env.texture;scene.environmentIntensity=.72;
 gen.dispose();room.traverse(m=>{if(m.isMesh){m.geometry.dispose();m.material.dispose()}});
- const rim=new T.DirectionalLight(0xe6f1ff,1.3);
+ const rim=new T.DirectionalLight(0xd6ecff,1.56);
  rim.position.set(3.8,3,-4);scene.add(rim);
  renderer.shadowMap.type=T.PCFShadowMap;
  return env;

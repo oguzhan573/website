@@ -35,7 +35,8 @@ cncArticle|Teknik çizimde bir deliğin çapı kadar merkezinin diğer yüzeyler
     'Descubra las mesas de operaciones, equipos de anestesia, lámparas quirúrgicas y repuestos de SMSMED. Contacte con los equipos de servicio técnico y ventas.'
   ];
   const words=new Map(),phrases=[];
-  for(const line of `Hakkımızda|关于我们|من نحن|À propos|Über uns|Quiénes somos
+  for(const line of `Kurumsal|公司|الشركة|Entreprise|Unternehmen|Empresa
+Hakkımızda|关于我们|من نحن|À propos|Über uns|Quiénes somos
 Ürünler|产品|المنتجات|Produits|Produkte|Productos
 Teknik Servis|技术服务|الخدمة الفنية|Service technique|Technischer Service|Servicio técnico
 İletişim|联系我们|التواصل|Contact|Kontakt|Contacto

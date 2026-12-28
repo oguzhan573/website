@@ -25,7 +25,39 @@
   canvas.id='world';canvas.width=1000;canvas.height=1000;
   let selected=-1,redraw=()=>{},language=0;
   let pointAt=()=>{},select=()=>{};
+  const ankara=[39.93,32.86];
+  function distanceToPin(i){
+    const rad=Math.PI/180,[lat,lon]=destinations[i].slice(3);
+    const h=Math.sin((lat-ankara[0])*rad/2)**2+
+      Math.cos(lat*rad)*Math.cos(ankara[0]*rad)*Math.sin((lon-ankara[1])*rad/2)**2;
+    return Math.round(12742*Math.asin(Math.sqrt(h)));
+  }
   const flags='iq az ly cy dz sa sy ge kz af qa ng za ke'.split(' ');
+  function enquiry(kind,market){
+    const {t,modal}=smsDesk;
+    const {body,open}=modal(t(kind),'partner-sheet');
+    const form=document.createElement('form');
+    const fields=['country','firm','interest'];
+    for(const k of fields){
+      const label=document.createElement('label'),field=document.createElement('input');
+      field.name=k;field.required=true;field.maxLength=120;
+      if(k==='country')field.value=market;
+      if(k==='firm')field.autocomplete='organization';
+      label.textContent=t(k);label.append(field);form.append(label);
+    }
+    const send=document.createElement('button');send.className='sheet-primary';send.textContent=t('email')+' ↗';
+    form.append(send);body.append(form);
+    const draft=document.createElement('textarea');draft.readOnly=true;draft.hidden=true;draft.rows=6;
+    draft.setAttribute('aria-label',t(kind));body.append(draft);
+    form.onsubmit=e=>{
+      e.preventDefault();
+      const lines=fields.map(k=>t(k)+' — '+form.elements.namedItem(k).value.trim());
+      const text=[t(kind),'',...lines].join('\n');
+      draft.hidden=false;draft.value='info@smsmedikal.com.tr\n'+text;
+      location.href='mailto:info@smsmedikal.com.tr?subject='+encodeURIComponent(t(kind))+'&body='+encodeURIComponent(text);
+    };
+    open();
+  }
   window.smsAbout=function(l){
     language=l;
     const word=(...a)=>smsLocale.pick(a,l);
@@ -58,7 +90,11 @@
       info.hidden=i<0;
       if(i>=0){
         const icon=new Image(26,20);icon.alt='';icon.src='assets/flags/'+flags[i]+'.svg';
-        info.replaceChildren(icon,' '+smsText('route')+' · Ankara → '+smsLocale.pick(destinations[i],l));
+        const country=smsLocale.pick(destinations[i],l);
+        const detail=document.createElement('span');
+        const distance=distanceToPin(i).toLocaleString(smsLocale.codes[l]);
+        detail.textContent=smsDesk.t('distance')+' ≈ '+distance+' km';
+        info.replaceChildren(icon,' '+smsDesk.t('market')+' · Ankara → '+country,detail);
       }
       buttons.forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)));redraw();
     }
@@ -66,9 +102,15 @@
     canvas.tabIndex=0;
     canvas.setAttribute('aria-label',smsText('route')+' · '+smsLocale.pick(['Sürükleyerek döndür','Drag to rotate','Проведите для вращения']));
     root.querySelector('.places').insertAdjacentHTML('beforebegin','<p class="route-info" aria-live="polite" hidden></p>');
+    const links=document.createElement('div');links.className='reach-market';
+    for(const kind of ['distributor','partner']){
+      const b=document.createElement('button');b.type='button';b.textContent=smsDesk.t(kind)+' ↗';
+      b.onclick=()=>enquiry(kind,selected<0?'':smsLocale.pick(destinations[selected],l));
+      links.append(b);
+    }
+    root.querySelector('.places').after(links);
     buttons.forEach((b,i)=>{
-      b.onpointerenter=e=>{if(e.pointerType==='mouse')choose(i)};
-      b.onfocus=()=>choose(i);b.onclick=()=>{choose(i);pointAt(i)};
+      b.onclick=()=>{choose(i);pointAt(i)};
     });
 
     choose(-1);
@@ -119,7 +161,7 @@
     function mesh(g,color){
       const m=new T.Mesh(g,new T.MeshBasicMaterial({color}));world.add(m);return m;
     }
-    const origin=at(39.93,32.86),pin=mesh(new T.SphereGeometry(.023,18,12),0xffc274);
+    const origin=at(...ankara),pin=mesh(new T.SphereGeometry(.023,18,12),0xffc274);
     pin.position.copy(origin).multiplyScalar(1.02);
     const routes=destinations.map(([,,,lat,lon])=>{
       const end=at(lat,lon),distance=origin.distanceTo(end);

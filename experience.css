@@ -131,26 +131,26 @@ body.inspecting :is(.mast,.controls) {display:none}
  .docked #categories {max-height:85dvh;top:calc(-3px - 42dvh)}
 }
 .cnc-menu>a{display:flex;align-items:center;height:100%;white-space:nowrap}
-.cnc-menu>a:hover,.cnc-menu>a:focus-visible,#cnc-links a:hover{color:#9be5ff}
-#cnc-toggle{padding-left:6px;justify-content:center}
-#cnc-toggle .caret{width:18px;height:18px;padding:3px;border-radius:50%}
-#cnc-toggle[aria-expanded=true] .caret{background:#37c0ff33}
-#cnc-links{min-width:220px;padding:8px 6px 4px}
-#cnc-links a{position:relative;padding:15px 14px 12px 48px;font-weight:650}
-#cnc-links a:is(:hover,:focus-visible){background:#6bbaff14;color:#bcf4ff}
+.cnc-menu>a:hover,.cnc-menu>a:focus-visible,:is(#cnc-links,#company-links) a:hover{color:#9be5ff}
+:is(#cnc-toggle,#company-toggle){padding-left:6px;justify-content:center}
+:is(#cnc-toggle,#company-toggle) .caret{width:18px;height:18px;padding:3px;border-radius:50%}
+:is(#cnc-toggle,#company-toggle)[aria-expanded=true] .caret{background:#37c0ff33}
+:is(#cnc-links,#company-links){min-width:220px;padding:8px 6px 4px}
+:is(#cnc-links,#company-links) a{position:relative;padding:15px 14px 12px 48px;font-weight:650}
+:is(#cnc-links,#company-links) a:is(:hover,:focus-visible){background:#6bbaff14;color:#bcf4ff}
 @media(min-width:711px) and (min-height:551px), (min-width:961px), (min-width:711px) and (pointer:fine){
   body:not(.docked) .nav .cnc-menu{position:relative}
-  body:not(.docked) #cnc-toggle[aria-expanded=true]::after{content:"";position:absolute;top:100%;left:-10px;width:100%;height:14px}
-  .docked #cnc-links{left:auto;right:calc(100% + 10px);top:-12px;padding:5px}
-  .docked #cnc-links a{padding:12px 50px 12px 14px}
-  .docked #cnc-toggle[aria-expanded=true]::after{content:"";position:absolute;right:100%;width:12px;height:100%}
+  body:not(.docked) :is(#cnc-toggle,#company-toggle)[aria-expanded=true]::after{content:"";position:absolute;top:100%;left:-10px;width:100%;height:14px}
+  .docked :is(#cnc-links,#company-links){left:auto;right:calc(100% + 10px);top:-12px;padding:5px}
+  .docked :is(#cnc-links,#company-links) a{padding:12px 50px 12px 14px}
+  .docked :is(#cnc-toggle,#company-toggle)[aria-expanded=true]::after{content:"";position:absolute;right:100%;width:12px;height:100%}
 }
 @media(max-width:710px), (max-width:960px) and (max-height:550px) and (pointer:coarse){
   .nav .cnc-menu{display:grid;grid-template-columns:1fr 46px;align-items:center}
   .cnc-menu>a{padding:15px 2px;font-size:14px}
-  #cnc-toggle{padding:0}
-  #cnc-links{position:relative;top:auto;left:auto;grid-column:1/-1;width:100%;min-width:0;padding:6px 0 7px;border:0;box-shadow:none}
-  #cnc-links a{color:#9be5ff}
+  :is(#cnc-toggle,#company-toggle){padding:0}
+  :is(#cnc-links,#company-links){position:relative;top:auto;left:auto;grid-column:1/-1;width:100%;min-width:0;padding:6px 0 7px;border:0;box-shadow:none}
+  :is(#cnc-links,#company-links) a{color:#9be5ff}
 }
 @media(min-width:711px) and (max-width:930px) and (pointer:fine), (min-width:711px) and (max-width:930px) and (min-height:551px){
  body:not(.docked) .mast #navigation{padding-inline:10px;font-size:clamp(9px,1.18vw,11px);letter-spacing:.035em;white-space:nowrap}
@@ -173,7 +173,7 @@ body.inspecting :is(.mast,.controls) {display:none}
 
 /* Branches from the product menu to each category */
 #categories a,#categories button {position:relative}
-:is(#categories,#cnc-links) .branches {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:2;fill:none;stroke:#5bbcff;stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round}
+:is(#categories,:is(#cnc-links,#company-links)) .branches {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:2;fill:none;stroke:#5bbcff;stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round}
 .branches .stem {stroke:#70cfff;stroke-width:1.4;stroke-dasharray:1;animation:draw-stem .28s ease-out both}
 @keyframes draw-stem {from{stroke-dashoffset:1}}
 .branches .hub {fill:#a4f5ff;filter:drop-shadow(0 0 5px #25c6ff)}

@@ -86,14 +86,13 @@ html:has(#theatre[open]),body:has(#theatre[open]){overflow:hidden}
 
 /* The room has its own place between Products and Service, including in the radial menu. */
 @media(min-width:711px) and (min-height:551px),(min-width:961px),(min-width:711px) and (pointer:fine){
- .docked #navigation>:nth-child(1){--dy:-158px;--r:61px;--line:132px;--a:69deg}
- .docked #navigation>:nth-child(2){--dy:-115px;--r:86px;--line:101px;--a:53deg}
- .docked #navigation>:nth-child(3){--dy:-69px;--r:116px;--line:93px;--a:31deg}
- .docked #navigation>:nth-child(4){--dy:-23px;--r:132px;--line:91px;--a:10deg}
- .docked #navigation>:nth-child(5){--dy:23px;--r:132px;--line:91px;--a:-10deg}
- .docked #navigation>:nth-child(6){--dy:69px;--r:116px;--line:93px;--a:-31deg}
- .docked #navigation>:nth-child(7){--dy:115px;--r:86px;--line:101px;--a:-53deg}
- .docked #navigation>:nth-child(8){--dy:158px;--r:61px;--line:132px;--a:-69deg;--delay:.21s}
+ .docked #navigation>:nth-child(1){--dy:-144px;--r:68px;--line:124px;--a:65deg;--delay:0ms}
+ .docked #navigation>:nth-child(2){--dy:-96px;--r:99px;--line:98px;--a:45deg;--delay:30ms}
+ .docked #navigation>:nth-child(3){--dy:-48px;--r:123px;--line:87px;--a:23deg;--delay:60ms}
+ .docked #navigation>:nth-child(4){--dy:0px;--r:132px;--line:90px;--a:0deg;--delay:90ms}
+ .docked #navigation>:nth-child(5){--dy:48px;--r:123px;--line:87px;--a:-23deg;--delay:120ms}
+ .docked #navigation>:nth-child(6){--dy:96px;--r:99px;--line:98px;--a:-45deg;--delay:150ms}
+ .docked #navigation>:nth-child(7){--dy:144px;--r:68px;--line:124px;--a:-65deg;--delay:180ms}
  body:not(.docked) .mast #navigation{gap:clamp(4px,.72vw,16px);font-size:clamp(9px,1vw,11.5px);letter-spacing:.055em;white-space:nowrap}
  body:not(.docked) .mast #navigation>:not(:last-child)::after{margin-inline:clamp(3px,.66vw,11px);width:6px}
 }

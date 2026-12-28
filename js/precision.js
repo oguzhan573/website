@@ -2,33 +2,97 @@
 const T=THREE,{RoundedBoxGeometry,mergeGeometries}=T;
 const pi=Math.PI,tau=2*pi,V=(...p)=>new T.Vector3(...p),signs=[-1,1],up=V(0,1,0);
 const make=(color,metalness,roughness,extra={})=>new T.MeshStandardMaterial({color,metalness,roughness,...extra});
-function noise(brushed){
+// A seamless, fine-grained polyurethane surface and rolled brushed stock.
+// Generate once, share mipmaps across all models and both WebGL views.
+function finishMap(brushed){
  const n=512,arr=new Uint8Array(n*n*4);
- let seed=79,rnd=()=>((seed=seed*16807%2147483647)/2147483647-.5);
+ let seed=79;
+ const random=()=>((seed=seed*16807%2147483647)/2147483647);
+ const cells=64,sites=Array.from({length:cells*cells},()=>[.16+random()*.68,.16+random()*.68,random()]);
  for(let y=0;y<n;y++){
-   let row=rnd()*65;
+   const line=(random()-.5)*59,band=6*Math.sin(y*.094)+3*Math.cos(y*.37);
    for(let x=0;x<n;x++){
      const k=4*(x+n*y);
-     arr[k]=arr[k+1]=arr[k+2]=Math.min(255,brushed?198+row+rnd()*43:183+rnd()*143);arr[k+3]=255;
+     let value;
+     if(brushed){
+       value=200+band+line*(.78+.22*Math.cos(x*.0491+y))+(random()-.5)*24;
+     }else{
+       const u=cells*x/n,v=cells*y/n;
+       let first=10,second=10,tone=0;
+       for(let j=Math.floor(v)-1;j<=Math.floor(v)+1;j++)for(let i=Math.floor(u)-1;i<=Math.floor(u)+1;i++){
+         const site=sites[((j+cells)%cells)*cells+(i+cells)%cells];
+         const d=(u-i-site[0])**2+(v-j-site[1])**2;
+         if(d<first){second=first;first=d;tone=site[2]}else if(d<second)second=d;
+       }
+       value=178+23*tone+32*Math.min(1,(second-first)*3.4)-34*first+(random()-.5)*30;
+     }
+     arr[k]=arr[k+1]=arr[k+2]=Math.max(0,Math.min(255,value));arr[k+3]=255;
    }
  }
- const m=new T.DataTexture(arr,n,n,T.RGBAFormat);m.wrapS=m.wrapT=T.RepeatWrapping;m.generateMipmaps=true;m.minFilter=T.LinearMipmapLinearFilter;m.needsUpdate=true;
+ const m=new T.DataTexture(arr,n,n,T.RGBAFormat);
+ m.wrapS=m.wrapT=T.RepeatWrapping;m.generateMipmaps=true;m.minFilter=T.LinearMipmapLinearFilter;
+ m.magFilter=T.LinearFilter;m.anisotropy=4;m.needsUpdate=true;
  return m;
 }
-const grain=noise(false),satin=noise(true);
-grain.repeat.set(4,4);satin.repeat.set(1,2);
-const steel=make(0xb1aba3,.9,.38,{roughnessMap:satin,bumpMap:satin,bumpScale:.045});
-const dark=make(0x98928a,.9,.42,{roughnessMap:satin,bumpMap:satin,bumpScale:.06});
-const polished=make(0xd6d5d2,.96,.16),silver=make(0xd8d8d6,.84,.42,{roughnessMap:satin}),rubber=make(0x1d1e21,.015,.63);
-const pad=make(0x222328,.035,.56,{roughnessMap:grain,bumpMap:grain,bumpScale:.078}),welt=make(0x101113,.02,.46);
-const black=make(0x16171a,.13,.28),paint=make(0xe3e3df,.19,.36),lead=make(0xd1ccc1,.04,.46),trim=make(0x68696a,.7,.34),red=make(0xb22019,.13,.4);
+const grain=finishMap(false),satin=finishMap(true);
+grain.repeat.set(3.5,3.5);satin.repeat.set(1,1.5);
+const steel=make(0xb5bcc2,.93,.325,{roughnessMap:satin,bumpMap:satin,bumpScale:.027});
+const dark=make(0x9aa1a8,.91,.365,{roughnessMap:satin,bumpMap:satin,bumpScale:.035});
+const polished=make(0xdce2e7,.967,.195,{roughnessMap:satin}),silver=make(0xd3d9de,.88,.38,{roughnessMap:satin}),rubber=make(0x1d1e21,.015,.63);
+const pad=make(0x1d1f24,.02,.57,{roughnessMap:grain,bumpMap:grain,bumpScale:.064}),welt=make(0x101113,.02,.46);
+// Round the foam edges independently of the larger centre panels. Crown the
+// top a few millimetres while keeping the underside flush with the plate.
+window.smsCushion=function(w,h,d,r,up=1){
+ const ext=[w/2,h/2,d/2],radius=Math.min(r,...ext);
+ const g=new T.BoxGeometry(w,h,d,22,10,20),p=g.attributes.position,n=g.attributes.normal;
+ const at=new T.Vector3(),core=new T.Vector3(),normal=new T.Vector3();
+ const steps=[22,10,20];
+ for(let i=0;i<p.count;i++){
+   at.fromBufferAttribute(p,i);
+   for(let a=0;a<3;a++){
+     const e=ext[a],s=at.getComponent(a)/e;
+     const range=1-8/steps[a],v=Math.abs(s);
+     const t=v<range?(e-radius)*v/range:e-radius*(1-v)/(1-range);
+     at.setComponent(a,Math.sign(s)*t);
+     core.setComponent(a,Math.sign(s)*Math.min(t,e-radius));
+   }
+   normal.subVectors(at,core);
+   if(normal.lengthSq()<1e-8)normal.fromBufferAttribute(n,i);
+   normal.normalize();at.copy(core).addScaledVector(normal,radius);
+   const top=Math.max(0,normal.y*up),x=at.x/ext[0],z=at.z/ext[2];
+   const lift=Math.min(5,h*.09);
+   at.y+=up*lift*(1-x*x)*(1-z*z)*top;
+   normal.x+=2*lift*x*(1-z*z)*top/ext[0];normal.z+=2*lift*z*(1-x*x)*top/ext[2];
+   normal.normalize();p.setXYZ(i,at.x,at.y,at.z);n.setXYZ(i,normal.x,normal.y,normal.z);
+ }
+ return g;
+};
+const black=make(0x16171a,.13,.28),paint=make(0xe5e7e8,.105,.33),lead=make(0xd1ccc1,.04,.46),trim=make(0x68696a,.7,.34),red=make(0xb22019,.13,.4);
 // Suppress mirror-like grazing glare on the textured, matte upholstery.
 for(const m of [rubber,welt,black,pad]){
- m.roughness=m===pad?.67:.65;
+ m.roughness=m===pad?.72:.65;
  m.onBeforeCompile=s=>{
    s.fragmentShader=s.fragmentShader.replace('totalDiffuse + totalSpecular + totalEmissiveRadiance','totalDiffuse + (.34 - .086 * pow(1.0-abs(dot(normal,normalize(vViewPosition))),2.0)) * totalSpecular + totalEmissiveRadiance');
  };
 }
+// A finite strip reflector gives large flat panels a travelling highlight
+// under orbit. The distant environment still provides the broad reflection.
+function metalLight(shader){
+ shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',[
+  'vec3 smsV=normalize(vViewPosition);',
+  'vec3 smsR=inverseTransformDirection(reflect(-smsV,normal),viewMatrix);',
+  'vec3 smsP=cameraPosition-transpose(mat3(viewMatrix))*vViewPosition;',
+  'vec3 smsHit=smsP+smsR*1.38;',
+  'float smsBand=abs(smsHit.y+.61+.14*smsHit.x-.07*smsHit.z);',
+  'float smsGlint=1.-smoothstep(.025,.12+roughnessFactor*.45,smsBand);',
+  'float smsShade=smoothstep(-.72,.45,smsHit.y);',
+  'float smsFacing=1.-abs(dot(smsV,normal));',
+  'outgoingLight*=.82+.26*smsShade;',
+  'outgoingLight+=vec3(.20,.215,.23)*metalnessFactor*(.67+smsFacing)*smsGlint;',
+  '#include <opaque_fragment>'
+ ].join('\n'));
+}
+for(const m of [steel,dark,silver,polished,trim])m.onBeforeCompile=metalLight;
 const blue=make(0x314aa2,.1,.39);
 let batches,section;
 function add(m,g,x=0,y=0,z=0,rotation){
@@ -165,6 +229,7 @@ function mount(x,y,z,s){
 function table(){
  const plinth=dark.clone();
  plinth.onBeforeCompile=s=>{
+   metalLight(s);
    s.fragmentShader=s.fragmentShader.replace('totalDiffuse + totalSpecular + totalEmissiveRadiance','totalDiffuse + totalSpecular * (1. - .86 * abs(inverseTransformDirection(normal, viewMatrix).y)) + totalEmissiveRadiance');
  };
  
@@ -232,7 +297,7 @@ function table(){
    section='deck'+leaf;
    box(dark,x,709,z,len-9,25,w-10,5);
    section='pad'+leaf;box(welt,x,725,z,len-3,10,w-5,4);
-   box(pad,x,752,z,len,53,w,12);
+   add(pad,smsCushion(len,53,w,15),x,752,z);
    for(const s of signs){
      section='rails'+leaf;const q=z+s*(w/2+11);
      box(polished,x,707,q,len-35,27,10,2);
@@ -279,9 +344,16 @@ function table(){
  box(trim,-445,645,363,62,143,6,3);
  for(let j=0;j<5;j++)for(const s of signs){
    const x=-445+15*s,y=698-j*25;
-   Z(welt,x,y,366,370,8);box(lead,x,y,370.5,8,1.3,1,.3);
+   Z(silver,x,y,366,369,9.3);Z(welt,x,y,369,371,8.3,7.7);
+   box(lead,x,y,371.5,8,1.3,1,.3);
+   if(s>0)box(lead,x,y,371.5,1.3,8,1,.3);
+ }
+ for(const s of signs){
+   for(const y of [580,710])screw(-445+25*s,y,366,1,2.7);
+   for(const k of signs)screw(-445+25*s,639+67*k,325,-1,3);
  }
  Y(lead,-451,526,560,343,6,11);
+ for(let j=0;j<5;j++)Y(trim,-451,532+4*j,533.2+4*j,343,8+j*.55);
  const wire=new T.CatmullRomCurve3([[-451,531,343],[-413,333,379],[-329,188,333],[-212,102,278],[-182,148,237],[-186,223,129],[-201,166,80]].map(q=>V(...q)));
  const pts=[];
  for(let j=0;j<=680;j++){
@@ -325,7 +397,7 @@ function handset(){
 
 const materials=window.smsFinishMaterials={
  chrome:polished,steel,brushed:dark,zinc:silver,pewter:trim,graphite:make(0x36373c,.43,.35),
- white:paint,pearl:make(0xd0d3d5,.19,.39),grey:make(0xa3a9af,.23,.35),cream:make(0xf0e0b9,.14,.36),trim:lead,sand:make(0xd3c6ab,.14,.52),
+ white:paint,pearl:make(0xd8dfe4,.12,.34),grey:make(0xa3a9af,.23,.35),cream:make(0xf0e0b9,.14,.36),trim:lead,sand:make(0xd3c6ab,.14,.52),
  rubber,leather:pad,slate:make(0x303c4b,.025,.65,{roughnessMap:grain,bumpMap:grain,bumpScale:.07}),thread:welt,
  blue,bluegrey:make(0x344860,.12,.55),bezel:black,glass:make(0x94abb6,.28,.16),amber:make(0x936433,.48,.25),
  red,teal:make(0x008999,.22,.34),bulb:make(0xf8fcff,.16,.21,{emissive:0xabb4ca}),

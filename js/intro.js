@@ -23,8 +23,8 @@
   overlay.hidden=false;
   document.addEventListener('keydown',escape);
   skip.onclick=video.onended=video.onerror=finish;
-  timer=setTimeout(finish,9000);
-  video.onplaying=()=>{clearTimeout(timer);timer=setTimeout(finish,15000)};
+  timer=setTimeout(finish,6500);
+  video.onplaying=()=>{clearTimeout(timer);timer=setTimeout(finish,5500)};
   video.muted=true;
   video.src='assets/intro.mp4';
   video.play().catch(finish);

@@ -60,7 +60,8 @@ window.smsModelKit = function(index){
     }
   }
   function block(m,x,y,z,w,h,d,r=0,angle=0){
-    const g=r?new T.RoundedBoxGeometry(w,h,d,3,r):new T.BoxGeometry(w,h,d);
+    const upholstered=(m==='leather'||m==='slate')&&w>=145&&d>=95&&h>=20&&r>=7;
+    const g=upholstered?smsCushion(w,h,d,r,-1):r?new T.RoundedBoxGeometry(w,h,d,3,r):new T.BoxGeometry(w,h,d);
     if(angle)g.rotateZ(angle);
     g.translate(x,y,z);push(m,g);
   }

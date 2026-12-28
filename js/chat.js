@@ -48,13 +48,25 @@
   if(filters){
     const compact=matchMedia('(max-width:710px)');
     const placeLauncher=()=>{
-      if(!compact.matches)return;
+      if(!compact.matches||!box.hidden)return;
       const rect=filters.getBoundingClientRect();
+      // Keep technical values and touch targets unobstructed as they scroll
+      // through the launcher corner. Never dismiss a conversation in progress.
+      const overlap=[innerHeight-27,innerHeight-61].some(y=>
+        document.elementsFromPoint(innerWidth-45,y).some(node=>
+          node.closest('#results .info dl,#results .tools,#results .title-actions,#results .lab,#results .tag,#results .or-links')));
+      el.classList.toggle('over-specs',overlap);
       const gap=innerHeight-rect.top;
       const lift=gap>12&&rect.bottom>innerHeight-toggle.offsetHeight-24?gap+8:18;
       el.style.setProperty('--filter-gap',lift+'px');
     };
-    addEventListener('scroll',placeLauncher,{passive:true});
+    let pending=false;
+    addEventListener('scroll',()=>{
+      if(pending||!compact.matches)return;
+      pending=true;requestAnimationFrame(()=>{pending=false;placeLauncher()});
+    },{passive:true});
+    addEventListener('pageshow',placeLauncher);
+    new ResizeObserver(placeLauncher).observe(document.getElementById('results'));
     addEventListener('resize',placeLauncher);
     new ResizeObserver(placeLauncher).observe(filters);
   }

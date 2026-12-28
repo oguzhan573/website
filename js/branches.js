@@ -111,4 +111,5 @@
   }
   connect('products-toggle');
   connect('cnc-toggle');
+  connect('company-toggle');
 })();

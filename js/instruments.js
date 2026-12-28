@@ -33,8 +33,7 @@ window.smsInstrument=function(i){
   }
   function pad(x,y,length,width,a=0,z=0,mat=B){
     const at=(u,v,w)=>[x+u*Math.cos(a)-v*Math.sin(a),y+u*Math.sin(a)+v*Math.cos(a),z+w];
-    b(mat,x,y,z,length,52,width,13,a);
-    b(mat,...at(0,-20,0),length-8,22,width-8,10,a);
+    b(mat,...at(0,-1,0),length,55,width,15,a);
     b('thread',...at(0,29,0),length-5,9,width-5,4,a);
     for(const s of S){
       b('thread',...at(0,14,s*(width*.5-.3)),length-32,3,3,1,a);

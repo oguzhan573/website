@@ -21,7 +21,7 @@ body:has(#opening,dialog[open]) #sms-chat{display:none}
 }
 #sms-chat .launcher:hover{transform:translateY(-2px);background:#0ba959}
 #sms-chat .launcher svg{width:64%;height:64%}
-#sms-chat .launcher{position:relative;--portrait:96px}
+#sms-chat .launcher{position:relative;--portrait:76px}
 #sms-chat .launcher .whatsapp-badge{display:grid;place-items:center;width:100%;height:100%}
 #sms-chat .launcher.has-doctor[aria-expanded=false]{
   width:var(--portrait);height:var(--portrait);background:#d7e8fc;
@@ -36,10 +36,10 @@ body:has(#opening,dialog[open]) #sms-chat{display:none}
 #sms-chat .launcher[aria-expanded=true]{background:var(--teal)}
 #sms-chat .launcher[aria-expanded=false]>svg,#sms-chat .launcher[aria-expanded=true] .whatsapp-badge{display:none}
 #sms-chat:not(:has(.launcher.has-doctor)) .whatsapp-badge svg{width:34px;height:34px}
-body:is(#machining,:has(#liste)) #sms-chat .launcher{--portrait:76px}
+body:is(#machining,:has(#liste)) #sms-chat .launcher{--portrait:64px}
 @media(max-width:710px),(max-height:550px){
-  #sms-chat .launcher{--portrait:72px}
-  body:is(#machining,:has(#liste)) #sms-chat .launcher{--portrait:58px}
+  #sms-chat .launcher{--portrait:60px}
+  body:is(#machining,:has(#liste)) #sms-chat .launcher{--portrait:52px}
 }
 #sms-box{
   display:flex;flex-direction:column;position:absolute;right:0;bottom:calc(100% + 14px);
@@ -164,3 +164,7 @@ body:has(#liste) #sms-chat{right:10px;--gap:18px}
 #sms-chat.compact-chat .composer{padding:5px}
 #sms-chat.compact-chat textarea{max-height:48px}
 #sms-chat.compact-chat #sms-notice{margin-bottom:3px;font-size:10px}
+
+@media(max-width:710px){
+ body:has(#liste) #sms-chat.over-specs:not(:focus-within):has(.launcher[aria-expanded=false]){opacity:0;pointer-events:none}
+}

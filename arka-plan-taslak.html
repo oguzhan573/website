@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#03081e">
-  <title>SMSMED Medikal | Sophisticadet Molding, Software &amp; Medical</title>
+  <title>SMSMED Medikal | Sophisticated Molding, Software &amp; Medical</title>
   <meta name="description" content="SMSMED ameliyat masaları, anestezi cihazları, ameliyathane lambaları ve yedek parçaları. Ürünleri inceleyin, teknik servis ve satış ekibine ulaşın.">
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <link rel="stylesheet" href="style.css">
@@ -14,6 +14,8 @@
   <script defer src="js/experience.js"></script>
   <link rel="stylesheet" href="about.css">
   <script defer src="assets/land.js"></script>
+  <script defer src="assets/lib/qrcode.js"></script>
+  <script defer src="js/desk.js"></script>
   <script defer src="js/about.js"></script>
   <script defer src="js/app.js"></script>
   <script defer src="js/branches.js"></script>
@@ -29,6 +31,8 @@
   <script defer src="js/models.js"></script>
   <script defer src="js/accessories.js"></script>
   <script defer src="js/instruments.js"></script>
+  <script defer src="js/room.js"></script>
+  <script defer src="js/theatre.js"></script>
   <script defer src="js/inspect.js"></script>
   <script defer src="js/dna.js"></script>
   <script defer src="js/motion.js"></script>
@@ -52,6 +56,8 @@ body.inspecting #preview-switch{display:none}
   <script defer src="js/chat.js"></script>
   <link rel="stylesheet" href="etkilesim.css">
   <link rel="stylesheet" href="lab.css">
+  <link rel="stylesheet" href="theatre.css">
+  <link rel="stylesheet" href="desk.css">
 </head>
 <body>
   <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -105,7 +111,15 @@ body.inspecting #preview-switch{display:none}
     <button id="mobile-menu" class="circle" aria-expanded="false" aria-controls="navigation" aria-label="Menü"><i></i><i></i><svg viewBox="0 0 384 178" class="mini" aria-hidden="true"><use href="#symbol" x="106" fill="url(#metal)"/><use href="#wordmark" y="134"/></svg><span class="dial"></span></button>
     <nav class="nav small" id="navigation">
       <a href="#anasayfa" class="top-link" data-i="home">Ana sayfa</a>
-      <a href="#hakkimizda"><span data-i="about">Hakkımızda</span></a>
+      <div class="dropdown cnc-menu company-menu">
+        <a href="#hakkimizda" data-i="companyMenu">Kurumsal</a>
+        <button id="company-toggle" aria-expanded="false" aria-controls="company-links" aria-label="Kurumsal"><svg class="icon caret" aria-hidden="true"><use href="#chevron"/></svg></button>
+        <div class="popup" id="company-links" hidden>
+          <a href="#hakkimizda"><span data-i="about">Hakkımızda</span></a>
+          <a href="#uretim"><span data-i="local"></span></a>
+          <a href="#blog"><span data-i="blog">Blog</span></a>
+        </div>
+      </div>
       <div class="dropdown cnc-menu">
         <a href="#cnc" data-i="cncTitle">CNC Çözümlerimiz</a>
         <button id="cnc-toggle" aria-expanded="false" aria-controls="cnc-links" aria-label="Üretim Hattımız"><svg class="icon caret" aria-hidden="true"><use href="#chevron"/></svg></button>
@@ -119,8 +133,8 @@ body.inspecting #preview-switch{display:none}
         </button>
         <div class="popup" id="categories" hidden></div>
       </div>
+      <a href="#ameliyathane" id="or-open" data-or-mode="room" data-model="0" aria-haspopup="dialog"><span>Sanal ameliyathane</span></a>
       <a href="#teknik-servis"><span data-i="service">Teknik Servis</span></a>
-      <a href="#blog"><span data-i="blog">Blog</span></a>
       <a href="#iletisim"><span data-i="contact">İletişim</span></a>
     </nav>
   </header>
@@ -135,7 +149,7 @@ body.inspecting #preview-switch{display:none}
           </svg>
           <i class="glint"></i><i class="glint"></i><i class="glint"></i>
         </span>
-        <span class="tagline" data-i="tagline">Sophisticadet Molding, Software &amp; Medical</span>
+        <span class="tagline" data-i="tagline">Sophisticated Molding, Software &amp; Medical</span>
       </h1>
     </section>
     <section class="chapter" id="hakkimizda">

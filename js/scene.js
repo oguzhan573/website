@@ -265,7 +265,7 @@
   // Prepare the next mesh between frames so crossing a section is inexpensive.
   if(window.requestIdleCallback){
     const warm=i=>requestIdleCallback(()=>{
-      if(!document.hidden&&(!smsBudget.small||i===0))loadProduct(i);
+      if(!document.hidden&&!smsBudget.small&&!document.querySelector('dialog[open]'))loadProduct(i);
       if(i+1<figures.length)warm(i+1);
     });
     warm(0);
@@ -275,7 +275,12 @@
   const topBar=document.querySelector('#viewer .viewer-top'),bottomBar=document.querySelector('#viewer .viewer-bottom');
   let hover=-1,amount=0,target=0,prior=-1;
   const touch=matchMedia('(hover:none) and (pointer:coarse) and (max-width:600px), (hover:none) and (pointer:coarse) and (max-height:550px)');
-  const leave=()=>{hover=-1;target=0;schedule()};
+  let reveal,transitionStart=0,from=0;
+  function separate(value){
+    if(value===target&&amount===value)return;
+    from=amount;transitionStart=performance.now();target=value;schedule();
+  }
+  const leave=()=>{clearTimeout(reveal);hover=-1;separate(0)};
   const updateInput=()=>document.body.classList.toggle('phone-controls',touch.matches);
   touch.addEventListener('change',()=>{updateInput();leave()});
   updateInput();
@@ -285,7 +290,14 @@
     const button=figure.querySelector('button');
     button.addEventListener('pointermove',e=>{
       if(e.pointerType!=='mouse'||e.buttons||view.index!==-1||performance.now()-lastScroll<100)return;
-      if(hover!==i&&Math.abs(smsJourney.position()-i-2)<=.13){hover=i;target=1;schedule()}
+      if(hover!==i&&Math.abs(smsJourney.position()-i-2)<=.13){
+        leave();hover=i;
+        reveal=setTimeout(()=>{
+          if(hover===i&&view.index===-1&&!document.hidden&&button.matches(':hover')&&Math.abs(smsJourney.position()-i-2)<=.13){
+            separate(1);
+          }
+        },500);
+      }
     });
     for(const event of ['pointerleave','pointerdown','pointercancel'])button.addEventListener(event,leave);
   });
@@ -310,14 +322,27 @@
       }
     }
   }
+  // Keep the two adjacent mobile products warm, release remote meshes and shadow maps.
+  function trimProducts(near){
+    if(!smsBudget.small)return;
+    for(const [i,obj] of productModels){
+      if(Math.abs(i-near)<=1||obj.visible)continue;
+      smsReleaseModel(obj.asset);productModels.delete(i);
+    }
+  }
   function products(progress){
     const inspecting=view.index!==-1;
     const orbit=progress;
     const near=Math.round(orbit)-2;
+    trimProducts(inspecting?view.index:near);
     prior=!inspecting&&Math.abs(orbit-near-2)<.14?near:-1;
     if(hover>=0&&(prior!==hover||inspecting))leave()
     if(inspecting||prior<0)amount=0;
-    if(Math.abs(target-amount)>.001){amount+=(target-amount)*.17;schedule()}else amount=target;
+    if(amount!==target){
+      const p=document.body.classList.contains('paused')?1:Math.min(1,(performance.now()-transitionStart)/(target?630:475));
+      amount=p===1?target:from+(target-from)*smooth(p);
+      if(p<1)schedule();
+    }
     if(prior<0||prior>=figures.length)callouts.hide();
     if(!inspecting)fullDiagram.hide();
     const mobile=width<=710 && !(width>height && height<=550);
@@ -468,7 +493,7 @@
   const invalidateSize=()=>{dirty=true;schedule()};
   addEventListener('resize',invalidateSize);
   new ResizeObserver(invalidateSize).observe(canvas);
-  addEventListener('scroll',()=>{lastScroll=performance.now();amount=0;leave()},{passive:true});
+  addEventListener('scroll',()=>{lastScroll=performance.now();amount=0;leave();schedule()},{passive:true});
   addEventListener('motionchange',schedule);
   document.fonts.ready.then(schedule);
   function resume(){

@@ -3,6 +3,18 @@ const context={console};context.window=context;vm.createContext(context);
 for(const file of ['assets/lib/three.min','js/studio','js/parts','js/precision','js/model-kit','js/models','js/accessories','js/instruments','js/room','js/rig']){
  vm.runInContext(fs.readFileSync(file+'.js','utf8'),context,{filename:file});
 }
+// Foam surface has a crowned top, flat underside and unit-length normals.
+for(const up of [-1,1]){
+ const g=context.smsCushion(625,53,530,15,up);
+ g.computeBoundingBox();
+ assert.ok(g.boundingBox.max.y-g.boundingBox.min.y>56);
+ assert.equal(up===1?g.boundingBox.min.y:g.boundingBox.max.y,-up*26.5);
+ const normal=new context.THREE.Vector3();
+ for(let j=0;j<g.attributes.normal.count;j++){
+   assert.ok(Math.abs(normal.fromBufferAttribute(g.attributes.normal,j).length()-1)<.00001);
+ }
+ g.dispose();
+}
 for(let i=0;i<60;i++){
  const root=context.smsInstrument(i),meta=root.userData,key={shadow:{}};
  assert.ok(meta.diameter>0&&meta.w>0&&meta.h>0,i);

@@ -111,6 +111,7 @@
     document.title='SMSMED Medikal | '+label('tagline');
     document.querySelector('meta[name="description"]').content=label('description');
     $('.repair img').alt=pick(['Elektronik kart üzerinde lehimleme','Soldering a circuit board','Пайка печатной платы']);
+    $('#company-toggle').setAttribute('aria-label',label('companyMenu'));
     cncBtn.setAttribute('aria-label',label('line'));
     $('#choose-lang span').textContent=langCodes[language].toUpperCase();
     all('[data-i]').forEach(el=>el.textContent=label(el.dataset.i));
@@ -135,7 +136,7 @@
     update(true);
   }
 
-  const cncBtn=$('#cnc-toggle'), submenus=[productBtn,cncBtn];
+  const cncBtn=$('#cnc-toggle'), submenus=[productBtn,cncBtn,$('#company-toggle')];
   const triggers=[mobile,langBtn,...submenus];
   const docked=()=>document.body.classList.contains('docked');
   let hideTimer,submenuTimer,hoverOpened=null;
@@ -198,6 +199,10 @@
     hideMenus();
     translate(button.lang);
     save('smsmed-lang',button.lang);
+    if(new URLSearchParams(location.search).has('lang')){
+      const url=new URL(location.href);url.searchParams.set('lang',button.lang);
+      history.replaceState(null,'',url);
+    }
     scrollToChapter(previous,true);
     langBtn.focus({preventScroll:true});
   });
@@ -340,7 +345,7 @@
     showDialog(label(id+'Post'));
   });
   setPaused(reduced.matches);
-  translate(recall('smsmed-lang')||'tr');
+  translate(new URLSearchParams(location.search).get('lang')||recall('smsmed-lang')||'tr');
   if($('#mail-form'))mountForm($('#mail-form'),false);
   if('scrollRestoration' in history)history.scrollRestoration='manual';
   function restoreChapter(){
@@ -353,7 +358,7 @@
   document.fonts.ready.then(()=>{if(initial&&location.hash===initial)restoreChapter()});
   addEventListener('pageshow',event=>{
     if(event.persisted){
-      const saved=recall('smsmed-lang')||'tr';
+      const saved=new URLSearchParams(location.search).get('lang')||recall('smsmed-lang')||'tr';
       if(saved!==document.documentElement.lang)translate(saved);
       requestAnimationFrame(restoreChapter);
     }
