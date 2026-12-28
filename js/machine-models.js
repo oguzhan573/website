@@ -14,6 +14,29 @@ window.smsMachine=function(id,code){
     chrome=paint(0xd6d8dc,.91,.19),steel=paint(0x9fa4aa,.78,.34),al=paint(0xcaced2,.55,.35),
     glass=paint(0x456471,.25,.13,{transparent:true,opacity:lathe?.21:.14,depthWrite:false}),
     lamp=paint(0xe5fbff,.12,.2,{emissive:0x8db5ba});
+  // A fine directional finish for machined faces. Share the texture across
+  // the four machines, without adding another draw pass for the cabinet.
+  const satin=smsMachine.satin??=(()=>{
+    const n=128,bytes=new Uint8Array(n*n*4);
+    let seed=13;
+    function grain(){seed=(seed*16807)%2147483647;return seed/2147483647}
+    for(let y=0;y<n;y++){
+      const row=171+grain()*62;
+      for(let x=0;x<n;x++){
+        const k=4*(y*n+x);
+        bytes[k]=bytes[k+1]=bytes[k+2]=row+grain()*19;
+        bytes[k+3]=255;
+      }
+    }
+    const tex=new T.DataTexture(bytes,n,n,T.RGBAFormat);
+    tex.wrapS=tex.wrapT=T.RepeatWrapping;
+    tex.generateMipmaps=true;
+    tex.minFilter=T.LinearMipmapLinearFilter;tex.needsUpdate=true;
+    return tex;
+  })();
+  for(const mat of [steel,chrome,al]){
+    mat.bumpMap=satin;mat.bumpScale=.02;
+  }
   function add(mat,geom,x,y,z){
     const obj=new T.Mesh(geom,mat);
     obj.position.set(x,y,z);group.add(obj);return obj;
@@ -29,7 +52,7 @@ window.smsMachine=function(id,code){
   }
   function pipe(m,r,points,segments=32){
     const path=new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p)));
-    return add(m,new T.TubeGeometry(path,segments,r,10),0,0,0);
+    return add(m,new T.TubeGeometry(path,segments,r,16),0,0,0);
   }
   function label(x,y,z,w,h,draw){
     const c=document.createElement('canvas');c.width=512;c.height=Math.round(512*h/w);
@@ -58,7 +81,12 @@ window.smsMachine=function(id,code){
     });
   }
   function screws(x,y,z,w,h){
-    for(const a of [-1,1])for(const s of [-1,1])cyl(steel,x+a*w/2,y+s*h/2,z,5,4,'z',6);
+    for(const a of [-1,1])for(const s of [-1,1]){
+      const u=x+a*w/2,v=y+s*h/2;
+      cyl(coal,u,v,z-1.6,8,2,'z',24);
+      cyl(chrome,u,v,z,6.2,4,'z',24,7);
+      cyl(rubber,u,v,z+2.1,3,1,'z',6);
+    }
   }
   // Machined front lip, feet, access hatch, rear electrical cabinet and fan guards.
   box(coal,0,116,-D*.5,W-90,106,D-80,9);
@@ -126,6 +154,18 @@ window.smsMachine=function(id,code){
     cyl(yellow,x-164,y-17,z+119,39,22,'z');cyl(red,x-164,y-17,z+147,32,40,'z');
     cyl(chrome,x-164,y-108,z+123,42,39,'z');cyl(grey,x-164,y-108,z+146,34,14,'z');
     cyl(black,x-142,y-98,z+166,9,35,'z');
+    for(let j=0;j<36;j++){
+      const angle=j*pi/18,dx=Math.sin(angle),dy=Math.cos(angle);
+      cyl(steel,x-164+42*dx,y-108+42*dy,z+123,1.7,32,'z',8);
+      box(al,x-164+51*dx,y-108+51*dy,z+105,1.5,j%6?4:9,2).rotation.z=-angle;
+    }
+    cyl(coal,x-164,y-17,z+165,28,7,'z',48);
+    cyl(red,x-164,y-17,z+170,29,8,'z',48,27);
+    for(let j=0;j<3;j++)cyl(chrome,x+167,y+413+j*10,z,24.5,2);
+    for(const side of [-1,1]){
+      box(steel,x+side*212,y+68,z+106,3,550,3);
+      box(steel,x,y+216+side*120,z+117,402,3,1);
+    }
     screws(x,y,z+96,448,719);
     box(steel,x,y-245,z+110,92,13,32,5);
     cyl(black,x+167,y+395,z,26,44);cyl(green,x+167,y+423,z,24,17);
@@ -146,8 +186,16 @@ window.smsMachine=function(id,code){
       box(frame,(a+b)/2,wy,z,Math.abs(a-b),windowHeight,59);
       box(rubber,b,wy,z+23,16,windowHeight+14,13,4);
       box(rubber,wx,wy+s*windowHeight/2,z+23,windowWidth+15,14,13,4);
+      box(steel,b+s*8,wy,z+30,4,windowHeight+25,3);
+      box(steel,wx,wy+s*(windowHeight/2+9),z+30,windowWidth+18,4,3);
+      box(black,x+s*(width/2-2),y,z+29,3,h-4,2);
+      box(rubber,b-s*5,wy,z+12,8,windowHeight,28);
+      box(rubber,wx,wy+s*(windowHeight/2-5),z+12,windowWidth,8,28);
     }
+    screws(wx,wy,z+31,windowWidth+36,windowHeight+36);
     box(glass,wx,wy,z,windowWidth,windowHeight,6);
+    box(al,x,bottom+40,z+30,width-3,3,3);
+    box(rubber,x,top-8,z+30,width-4,5,3);
     box(steel,x,bottom+20,z+32,width-3,36,8);
     const u=x-dir*(width/2-54),v=y-48;
     pipe(chrome,16,[[u,v-134,85],[u,v-134,133],[u,v-112,155],[u,v+112,155],[u,v+134,133],[u,v+134,85]]);
@@ -627,6 +675,11 @@ window.smsMachine=function(id,code){
   root.scale.setScalar(scale);
   root.position.copy(bounds.getCenter(new T.Vector3())).multiplyScalar(-scale);
   root.userData.heading=0;
+  root.userData.floor=root.position.y-.001;
+  root.userData.feet=[];
+  for(const s of [-1,1])for(const z of [-118,125-D]){
+    root.userData.feet.push([root.position.x+s*W*.323*scale,root.position.z+z*scale,56*scale]);
+  }
   root.userData.inspectionPoint=focus.clone().multiplyScalar(scale).add(root.position);
   // Each shaving keeps the position at which it separated from the stock.
   const count=34,shavings=new T.InstancedMesh(new T.TorusGeometry(4.6,1.35,5,11,4.9),cut,count);

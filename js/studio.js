@@ -224,8 +224,12 @@ function footprint(root){
  const pen=stamp.getContext('2d'),cut=root.userData.floor+.082;
  pen.translate(sz/2,sz/2);pen.scale(sz/span,sz/span);
  pen.fillStyle='#000';
+ // CNC feet are inside a scaled, batched subassembly.
+ for(const [x,z,r] of root.userData.feet||[]){
+   pen.beginPath();pen.arc(x,z,r,0,2*Math.PI);pen.fill();
+ }
  for(const m of root.children){
-   if(!m.visible||!m.isMesh||m.material.transparent)continue;
+   if(!m.visible||!m.isMesh||m.isInstancedMesh||m.material.transparent)continue;
    const g=m.geometry,p=g.attributes.position,ix=g.index?.array;
    if(!g.boundingBox)g.computeBoundingBox();
    if(g.boundingBox.min.y>cut)continue;
@@ -266,7 +270,7 @@ window.smsStudio=function(renderer){
  const key=new T.DirectionalLight(0xfff8f0,1.85);
 key.position.set(-3.3,6,3.4);key.castShadow=true;
 const res=window.smsBudget?.small?512:1024;key.shadow.mapSize.set(res,res);Object.assign(key.shadow.camera,{left:-1.5,right:1.5,top:1.5,bottom:-1.5,near:1,far:15});
-key.shadow.normalBias=.0012;key.shadow.bias=-.00013;key.shadow.radius=11;key.shadow.camera.updateProjectionMatrix();
+key.shadow.normalBias=.0012;key.shadow.bias=-.00013;key.shadow.radius=window.smsBudget?.small?2.25:3.75;key.shadow.camera.updateProjectionMatrix();
 
  key.shadow.autoUpdate=false;key.shadow.needsUpdate=true;
  return key;

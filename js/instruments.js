@@ -360,8 +360,8 @@ window.smsInstrument=function(i){
       part('base');b(P,166*s,476,0,52,47,383,12);
       for(const t of S)wheel(s*166,509,t*161,32);
       part('flow');const x=-29+s*27;
-      r('clear',[x,-304,63],[x,-1,63],18);r('grey',[x,-290,63],[x,-1,63],9);
-      for(let j=0;j<19;j++)b(G,x,-282+14*j,81,16,2,3);
+      r('clear',[x,-304,63],[x,-1,63],18);r('clear',[x,-290,63],[x,-1,63],10);
+      for(let j=0;j<19;j++)b(G,x-8,-282+14*j,81,j%4?7:16,2,2);
       d(s===1?'blue':M,x,0,87,18,26);
     }
     part('tray');b(W,0,47,0,364,103,242,11);

@@ -235,7 +235,7 @@
         model.userData.openDoor(opening*opening*(3-2*opening));
       }
       last=now;
-      const ratio=Math.min(Math.max(devicePixelRatio,1.45),smsBudget.ratio,2048/Math.max(W,H));
+      const ratio=Math.min(Math.max(devicePixelRatio,1.75),smsBudget.ratio,Math.sqrt(2400000/(W*H)),2048/Math.max(W,H));
       if(canvas.width!==Math.floor(W*ratio)||canvas.height!==Math.floor(H*ratio)){
         renderer.setPixelRatio(ratio);renderer.setSize(W,H,false);
       }

@@ -12,7 +12,7 @@ const ids=vm.runInContext('items.map(item=>item.id)',page);
 assert.equal(ids.length,60);
 for(const [i,lang] of locale.codes.entries()){
   locale.apply(i);
-  assert.ok(desk.t('finder')&&desk.t('package'));
+  assert.ok(desk.t('share')&&desk.t('package'));
   for(const [j,id] of ids.entries()){
     const url=new URL(desk.product(j));
     assert.equal(url.pathname,'/urun/'+id+'.html');

@@ -29,7 +29,7 @@ for(const row of tools){
 }
 for(const f of ['index.html','arka-plan-taslak.html','urunler.html',...products]){
   if(f==='index.html'||f==='arka-plan-taslak.html')assert.ok(read(f).includes('id="company-toggle"'),f);
-  else assert.ok(read(f).includes('js/collection.js'),f);
+  else assert.ok(read(f).includes('js/showroom.js')&&!read(f).includes('js/collection.js'),f);
   for(const file of ['js/room.js','js/theatre.js','theatre.css','desk.css','js/desk.js','assets/lib/qrcode.js'])assert.ok(read(f).includes(file),f+' missing '+file);
 }
 console.log(products.length+' static pages, metadata and '+(labels.length+tools.length)+' multilingual controls OK');

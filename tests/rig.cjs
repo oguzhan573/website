@@ -95,6 +95,58 @@ for(let i=0;i<60;i++){
    }
    controls.toggle('arms');assert.equal(grip.visible,false);
  }
+ // Probe the real triangles through the centre of each shaft. Check both sides
+ // of the bored sleeve, then the wheel perpendicular to that same axis.
+ const joints={
+   21:[['grip','clamp',0,228,7,1],['grip','clamp',0,-228,7,-1]],
+   24:[['rod','clamp',192,0,10,1]],25:[['rod','clamp',-128,16,10,1]],
+   27:[['support','base',0,0,8,1]],31:[['base','clamp',0,0,7,-1]],
+   33:[['support','base',0,0,8,1]]
+ };
+ if(joints[i]){
+   const T=context.THREE;
+   for(const [post,clamp,x,z,r,side] of joints[i]){
+     const origin=new T.Vector3(x,0,z).sub(meta.center).multiplyScalar(meta.scale);
+     const hits=(part,dx,dz)=>{
+       // The production Three bundle omits Raycaster. Intersect a line
+       // with each projected triangle using barycentric coordinates.
+       const distances=[],d=new T.Vector3(dx,0,dz),p=new T.Vector3();
+       const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3();
+       for(const m of root.children){
+         if(m.userData.piece!==part)continue;
+         const {attributes:{position},index}=m.geometry;
+         const vertex=(v,k)=>v.fromBufferAttribute(position,index?index.getX(k):k).sub(origin);
+         for(let k=0;k<(index||position).count;k+=3){
+           vertex(a,k);vertex(b,k+1).sub(a);vertex(c,k+2).sub(a);
+           const normal=p.crossVectors(b,c),den=normal.dot(d);
+           if(Math.abs(den)<1e-12)continue;
+           const distance=normal.dot(a)/den;
+           if(distance<=0)continue;
+           p.copy(d).multiplyScalar(distance).sub(a);
+           const bb=b.dot(b),cc=c.dot(c),bc=b.dot(c),det=bb*cc-bc*bc;
+           if(det<=0)continue;
+           const u=(cc*p.dot(b)-bc*p.dot(c))/det,v=(bb*p.dot(c)-bc*p.dot(b))/det;
+           if(Math.min(u,v,1-u-v)>-1e-5)distances.push(distance/meta.scale);
+         }
+       }
+       return distances.sort((a,b)=>a-b);
+     };
+     for(const sign of [-1,1]){
+       assert.ok(Math.abs(hits(post,sign,0)[0]-r)<.15,'shaft '+i);
+       const clearance=hits(clamp,sign,0)[0]-r;
+       assert.ok(clearance>0&&clearance<.4,'bore '+i);
+     }
+     const wheel=hits(i===27||i===33?'knob':clamp,0,side);
+     assert.ok(wheel.some(d=>d>46&&d<49),'wheel '+i);
+     for(const amount of [.2,.55,1,0]){
+       meta.rig(amount,key);
+       for(const part of [post,clamp]){
+         const delta=component(part).position;
+         assert.ok(delta.x===0&&delta.z===0,'off axis '+i);
+       }
+     }
+   }
+ }
  if(i===21){
    const grip=component('grip'),clamp=component('clamp');
    for(const amount of [.25,.5,1]){
@@ -111,6 +163,12 @@ for(let i=0;i<60;i++){
    meta.rig(0,key);lamp.update(1);
    for(const beam of scene.children)assert.ok(beam.visible&&beam.scale.y>0);
    assert.ok(root.children.some(m=>m.material?.emissiveIntensity===5));
+   const head=component(i===8?'led':i===9?'lampL':'lampR');
+   meta.demo.angle=-.4;meta.rig(0,key);
+   const left=head.quaternion.clone();
+   meta.demo.angle=.4;meta.rig(0,key);
+   assert.ok(left.angleTo(head.quaternion)>.2,'manual swing '+i);
+   assert.equal(component('base').quaternion.w,1,'fixed lamp base '+i);
    lamp.update(0);
    assert.ok(scene.children.every(m=>!m.visible));
    lamp.dispose();

@@ -43,7 +43,6 @@
   $('#back').href='index.html#'+(groups[group]?.slug||'anasayfa');
   $('#back').textContent='← '+t(['Ana sayfa','Home','Главная']);
   const select=$('#liste select'),search=$('#liste input');
-  smsCollection.toolbar(single,first,group);
   search.placeholder=label('search');
   search.setAttribute('aria-label',search.placeholder);
   select.setAttribute('aria-label',label('category'));
@@ -194,7 +193,7 @@
       }else return;
       e.preventDefault();refresh();
     };
-    if(!hero&&!shared&&i<4)smsTheatre.links(el.parentElement,i);
+    if(!hero&&!shared&&i<13)smsTheatre.links(el.parentElement,i);
     if(hero)return;
     const [minus,plus,home,flip]=tools.children;
 
@@ -240,7 +239,7 @@
       v.wasAnimating=animated;
       const W=el.clientWidth,H=el.clientHeight;
       if(!W||!H)continue;
-      const ratio=Math.min(smsBudget.ratio,devicePixelRatio*1.3);
+      const ratio=Math.min(smsBudget.ratio,devicePixelRatio*1.75,Math.sqrt(2800000/(W*H)));
       const X=Math.round(W*ratio),Y=Math.round(H*ratio);
       if(canvas.width!==X||canvas.height!==Y){
         canvas.width=X;canvas.height=Y;
@@ -340,6 +339,11 @@
     comparison.scrollTop=0;refresh();
   }
   function actions(article,i){
+    const controls=document.createElement('div'),qr=document.createElement('button');
+    controls.className='title-actions';qr.type='button';qr.textContent='QR';
+    qr.setAttribute('aria-label',smsDesk.t('share')+' · QR · '+smsDesk.name(i));
+    qr.onclick=()=>smsDesk.share(smsDesk.name(i),smsDesk.product(i));
+    controls.append(qr);article.querySelector('.model-title').prepend(controls);
     const links=article.querySelector('.links'),other=items.findIndex((x,k)=>k!==i&&x.section===items[i].section);
     const add=(key,click,href)=>{
       const el=document.createElement(href?'a':'button');el.textContent=smsText(key);
@@ -381,10 +385,9 @@
         '<div class="info'+(s.rows.length>8?' expanded-specs':'')+'"><details open><summary>'+t(['Teknik bilgiler','Specifications','Характеристики'])+'</summary><dl>'+
         s.rows.map(([a,b])=>'<div><dt>'+a+'</dt><dd>'+b.replaceAll('<','&lt;')+'</dd></div>').join('')+
         '</dl><p class="spec-source">'+(item.sheet?'<a href="'+item.sheet+'" target="_blank" rel="noopener">'+s.source+' ↗</a>':s.source)+'</p></details><div class="links"><a target="_blank" rel="noopener" href="https://wa.me/905332351487?text='+encodeURIComponent(name+(lang>=5?' — ':' ')+label('message'))+'">'+label('quote')+' ↗</a></div></div>';
-      actions(article,i);smsCollection.decorate(article,i);list.appendChild(article);
+      actions(article,i);list.appendChild(article);
       attach(article.querySelector('.stage'),i,smsOverview(i,lang));
     });
-    smsCollection.refresh();
   }
   if(group>=0)attach($('#featured'),first,[],true);
   else{

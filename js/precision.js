@@ -211,7 +211,8 @@ function support(x,y,z,s,shoulder=false){
  Z(trim,x,y+165,q+s*32,q+s*48,12);
 }
 function cup(x,y,z){
- tube(polished,[[x,y-177,z],[x,y+88,z],[x+12,y+116,z],[x+32,y+136,z]],8);
+ Y(polished,x,y-177,y+68,z,8);
+ tube(polished,[[x,y+68,z],[x,y+88,z],[x+12,y+116,z],[x+32,y+136,z]],8);
  Z(steel,x+32,y+137,z-20,z+20,13);
  X(polished,x+32,x+91,y+130,z,4);
  if(x===0)section='cup';
@@ -222,9 +223,14 @@ function cup(x,y,z){
  shell.rotateY(pi/2);add(pad,shell,x-41,y+252,z);
  box(welt,x+28,y+255,z,42,6,229,3);
 }
-function mount(x,y,z,s){
- box(silver,x,y,z,61,49,64,6);box(polished,x,y-20,z,49,20,56,4);
- knob(x,y,z+s*18,s);Y(polished,x-17,y-44,y-21,z,5);box(steel,x-17,y-57,z,13,30,5,2);
+// Seat rail to arm board. The post sits in the bore throughout travel.
+function armBracket(x,y,rail,s,outer){
+ const post=s*(rail+36);
+ postClamp(x,y,post,s,8);
+ Y(polished,x,y-64,y+32,post,8);
+ Y(steel,x,y+22,y+29,post,12);
+ box(steel,x,y+33,(post+outer)/2,32,10,Math.abs(outer-post)+26,3);
+ Y(polished,x,y+37,y+43,outer,11);
 }
 function table(){
  const plinth=dark.clone();
@@ -321,23 +327,21 @@ function table(){
      screw(x,690,s*271,s,8);
    }
    section=s>0?'near':'far';
-   for(const x of [-588,155]){
+   for(const x of [-588,101]){
      section=(s>0?'near':'far')+(x<-333?'Back':'');
-     mount(x,708,309*s,s);support(x,708,322*s,s);
+     const post=s*(x<0?313.5:312);postClamp(x,707,post,s,8);support(x,707,post,s);
    }
    box(steel,-71,750,411*s,568,19,151,6);
-   box(pad,-71,777,411*s,578,44,160,18);
+   add(pad,smsCushion(578,44,160,18),-71,777,411*s);
    box(welt,-66,778,411*s,62,49,164,7);
-   for(const x of [-282,110])box(steel,x,723,s*364,33,39,171,4);
-   section=s>0?'nearRight':'farLeft';mount(557,708,s*321,s);cup(557,750+s*36,s*349);
-   section=s>0?'near':'far';mount(-324,705,s*313,s);
-   Y(polished,-325,539,717,s*325,7);
+   for(const x of [-226,23])armBracket(x,707,276,s,411*s);
+   section=s>0?'nearRight':'farLeft';postClamp(557,707,s*311.5,s,8);cup(557,750+s*36,s*311.5);
    section=s>0?'nearRight':'farLeft';Y(polished,839,659,699,s*233,4);
    Y(black,839,631,659,s*233,8,6);
  }
- section='standBack';hook(-877,710,-315);mount(-877,710,-311,-1);
- section='pole';mount(-1000,710,-307,-1);
- tube(polished,[[-1000,519,-310],[-1000,1012,-310],[-999,1120,-297],[-999,1146,-249],[-999,1247,266],[-999,1265,308],[-999,1290,340]],9,88);
+ section='standBack';hook(-877,707,-313.5);postClamp(-877,707,-313.5,-1,7);
+ section='pole';postClamp(-1000,707,-321,-1,9);
+ tube(polished,[[-1000,519,-321],[-1000,866,-321],[-1000,1012,-321],[-999,1120,-297],[-999,1146,-249],[-999,1247,266],[-999,1265,308],[-999,1290,340]],9,88);
  section='remote';// Handset and spiral lead.
  box(steel,-445,705,296,83,24,64,6);
  box(paint,-445,639,343,78,171,36,11);
@@ -410,30 +414,46 @@ const materials=window.smsFinishMaterials={
 };
 for(const m of Object.values(materials))m.side=T.DoubleSide;
 // The vertical post passes through the collar. Both tightening wheels sit outside the bore.
-function gripMount(z,side){
- const outline=new T.Shape([[-16,-20],[16,-20],[18,-17],[18,17],[15,20],[-15,20],[-18,17],[-18,-17]].map(v=>new T.Vector2(...v)));
+// The shaft centre is also the origin of the bore. The locking screw
+// runs along Z, at right angles to the Y post. Both jaws face the rail.
+function postClamp(x,y,z,side,r,splitKnob=false){
+ const bodySection=section;
+ const outline=new T.Shape([[-17,-20],[17,-20],[20,-17],[20,17],[17,20],[-17,20],[-20,17],[-20,-17]].map(v=>new T.Vector2(...v)));
  const bore=new T.Path();
- bore.absarc(0,0,9.6,0,tau,true);
+ bore.absarc(0,0,r+1.45,0,tau,true);
  outline.holes.push(bore);
- const collar=new T.ExtrudeGeometry(outline,{depth:40,curveSegments:32,bevelThickness:1.2,bevelSize:1.2,bevelSegments:3});
+ const collar=new T.ExtrudeGeometry(outline,{depth:40,curveSegments:24,bevelThickness:1.2,bevelSize:1.2,bevelSegments:3});
  collar.translate(0,0,-20).rotateX(-pi/2);
- add(silver,collar,0,0,z);
- for(const y of [-21,21])add(polished,new T.TorusGeometry(10.5,1.15,10,48).rotateX(pi/2),0,y,z);
- // Outboard spindle perpendicular to the post, inboard jaws around the side rail.
- knob(0,0,z+20*side,side);
- const jaw=z-40*side;
- box(silver,0,17,jaw,38,9,42,2);
- box(silver,0,-23,jaw,38,10,42,2);
- box(steel,0,4,z-56*side,38,23,9,1.6);
- Y(polished,0,-48,-28,jaw,5);
- Y(trim,0,-18,-14,jaw,7);
- Y(black,0,-53,-45,jaw,14,18);
- Y(black,0,-56,-53,jaw,10,14);
+ add(paint,collar,x,y,z);
+ for(const end of [-1,1]){
+   for(const [mat,radius,thickness] of [[steel,r+1.55,1.35],[trim,r+.52,.46]])
+     add(mat,new T.TorusGeometry(radius,thickness,10,48).rotateX(pi/2),x,y+end*21,z);
+ }
+ const at=d=>z+side*d;
+ // U-shaped rail shoe with a return lip and a captive lower screw.
+ box(paint,x,y+20,at(-30),42,11,26,2);
+ box(paint,x,y-21,at(-30),42,12,26,2);
+ box(paint,x,y,at(-46),42,51,8,2);
+ box(steel,x,y+14.5,at(-36),36,1.6,14,.5);
+ thread(x,y-47,at(-36),'y',33,5.1,2.35);
+ Y(polished,x,y-15,y-13,at(-36),7);
+ Y(steel,x,y-54,y-44,at(-36),7,8);
+ box(trim,x+13,y-50,at(-36),35,7,8,3);
+ X(polished,x+25,x+37,y-50,at(-36),5,4);
+ if(splitKnob)section='knob';
+ Z(steel,x,y,at(20),at(24),10);
+ Z(polished,x,y,at(24),at(35),6);
+ for(let d=25;d<33;d+=2)Z(trim,x,y,at(d),at(d+.85),6.35);
+ // Turned, radiused hand wheel with a recessed centre.
+ const profile=[[0,32],[26,32],[27,33],[26,37],[23,42],[17,46],[10,48],[7,48],[6,47],[0,47]];
+ add(black,new T.LatheGeometry(profile.map(p=>new T.Vector2(...p)),64).rotateX(side*pi/2),x,y,z);
+ Z(trim,x,y,at(47),at(47.5),5.8);
+ section=bodySection;
 }
 function handgrips(offset=228){
  for(const s of signs){
    const z=s*offset;
-   section='clamp';gripMount(z,s);
+   section='clamp';postClamp(0,0,z,s,7);
    section='grip';
    Y(polished,0,-92,92,z,7);
    tube(polished,[[0,92,z],[0,106,z],[14,124,z],[77,122,z],[103,139,z],[107,178,z],[78,227,z],[-37,391,z]],7,88,18);
@@ -441,19 +461,36 @@ function handgrips(offset=228){
  }
 }
 function armrest(){
- box(pad,0,170,0,470,53,164,24);
- box(steel,0,140,0,453,14,153,6);
- box(welt,9,170,0,37,61,170,9);
- tube(welt,[[9,183,-76],[9,244,-42],[9,255,28],[9,188,76]],8);
- section='rod';Y(polished,192,4,134,0,11);
- X(steel,190,280,67,0,12);Y(polished,280,0,69,0,8);
- section='clamp';fixed(280,0,0);screw(191,67,12);
+ add(pad,smsCushion(470,50,164,22,1),0,173,0);
+ box(welt,0,149,0,454,5,150,2);
+ box(steel,0,141,0,453,13,151,5);
+ box(welt,9,173,0,38,63,170,10);
+ // Broad woven restraint. Both edges follow the same arched centre line.
+ const arch=new T.CatmullRomCurve3([[9,188,-81],[9,226,-70],[9,247,-35],[9,253,4],[9,244,48],[9,219,73],[9,188,81]].map(p=>V(...p)));
+ const strap=new T.TubeGeometry(arch,60,2.9,24),ap=strap.attributes.position;
+ for(let j=0;j<ap.count;j++){
+   const dx=ap.getX(j)-9;
+   ap.setX(j,9+Math.sign(dx)*16.5*Math.pow(Math.abs(dx/2.9),.36));
+ }
+ strap.computeVertexNormals();add(welt,strap);
+ for(const x of [-189,192]){
+   Y(silver,x,128,135,0,17,22);
+   Y(trim,x,125,129,0,13);
+ }
+ section='rod';
+ Y(polished,192,-98,128,0,10);
+ Y(silver,192,93,125,0,16,14);
+ Z(steel,192,108,-17,17,14);
+ screw(192,108,17,1,9);
+ Y(steel,192,-100,-97,0,9,10);
+ section='clamp';postClamp(192,0,0,1,10);
 }
 function femur(){
- section='clamp';fixed(-128,0,0);section='rod';
+ section='clamp';postClamp(-128,0,16,1,10);section='rod';
  Y(polished,-128,-89,305,16,10);
  Z(silver,-128,218,-6,44,17);
  section='cushion';tube(pad,[[-116,218,28],[-86,201,53],[-13,192,56],[55,196,54],[123,231,16]],29,80,30);
+ for(const p of [[-116,218,28],[123,231,16]])add(pad,new T.SphereGeometry(29,36,24),...p);
  X(polished,-134,-101,218,28,14);screw(-128,218,44);
 }
 function boots(){
@@ -486,26 +523,66 @@ function boots(){
    rod(steel,[698,454,z],[720,408,z],4);
  }
 }
+function dragerTrap(){
+ // Thin moulded surfaces, with more visible edges at grazing angles.
+ function resin(color,alpha,roughness){
+   const m=make(color,.055,roughness,{transparent:true,opacity:alpha,depthWrite:false});
+   m.userData.local=true;
+   m.onBeforeCompile=shader=>{
+     shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',[
+       'float rim = pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 3.0);',
+       'diffuseColor.a = mix(diffuseColor.a, .82, rim);',
+       'outgoingLight += rim * vec3(.32, .36, .43);',
+       '#include <opaque_fragment>'
+     ].join('\n'));
+   };
+   return m;
+ }
+ const wall=resin(0xbac5d8,.22,.14),edge=resin(0xdde3ef,.42,.22),liner=resin(0x77859a,.38,.26);
+ function turned(m,p,x,y,z,angle=0){
+   const g=new T.LatheGeometry(p.map(v=>new T.Vector2(...v)),80);
+   add(m,g.rotateZ(angle),x,y,z);
+ }
+ const ring=(m,x,y,z,r,t)=>add(m,new T.TorusGeometry(r,t,10,80).rotateY(pi/2),x,y,z);
+ const axial=(m,p,x,y,z)=>turned(m,p,x,y,z,-pi/2);
+ // The flat backplate is hollow, with a rolled flange and an inset membrane.
+ axial(wall,[[0,1],[118,1],[123,3],[125,7],[125,12],[124,14],[123,15],[122,36],[120,41],[113,44],[98,46],[0,46]],0,0,0);
+ ring(edge,10,0,0,124,2.1);ring(edge,39,0,0,119,2.3);
+ ring(wall,46,0,0,97,2);ring(edge,46,0,0,81,1.1);
+ X(liner,30,31,0,0,95);
+ for(let n=0;n<12;n++){
+   const a=tau*n/12;
+   box(wall,25,113*Math.cos(a),113*Math.sin(a),25,9,4,1);
+ }
+ section='cup';
+ // The bottom of the reservoir leans away from its socket.
+ const cupProfile=[[0,-91],[26,-91],[31,-90],[35,-86],[36,-82],[39,-6],[40,3],[40,13],[37,13],[36,-5],[33,-81],[30,-86],[25,-87],[0,-87]];
+ turned(wall,cupProfile,-24,-18,0,-.198);
+ turned(liner,[[0,-86],[21,-86],[28,-84],[31,-81],[31,-79],[27,-81],[0,-82]],-24,-18,0,-.198);
+ turned(edge,[[34,-87],[35,-86],[36,-82],[36,-81]],-24,-18,0,-.198);
+ turned(wall,[[16,-67],[17,-67],[20,0],[17,0],[16,-67]],-24,-18,0,-.198);
+ section='ports';
+ // Split socket, mould parting lines, and tapered bridge into the plate.
+ turned(wall,[[38,-21],[42,-18],[45,-12],[45,40],[43,46],[0,46]],-25,18,0);
+ for(const y of [18,27,36,45])add(edge,new T.TorusGeometry(45,1.35,9,80).rotateX(pi/2),-25,y,0);
+ shape(wall,[[-47,59],[-7,116],[0,121],[12,121],[14,62]],-27,54,3);
+ box(edge,-68,30,0,10,64,25,4);
+ for(const s of signs){
+   const x=s>0?-130:-105;
+   axial(liner,[[8,0],[10,2],[11,7],[11,56],[13,64],[13,104],[8,104],[8,0]],x,75,s*31);
+   ring(edge,x+2,75,s*31,9.5,1.6);ring(wall,x+27,75,s*31,11,1);
+ }
+ axial(edge,[[14,0],[17,3],[17,11],[12,13],[12,17],[9,18],[9,42],[6,42],[6,0]],42,39,0);
+ for(let k=0;k<3;k++)axial(wall,[[9,0],[13,1],[13,3],[9,9]],57+k*9,39,0);
+ ring(edge,84,39,0,8,1.6);
+ for(const parts of batches.values())for(const g of parts){
+   if(g.userData.section==='base')g.rotateZ(-.085);
+ }
+}
 function trap(i){
+ if(i===48)return dragerTrap();
  const glass=make(0x8fa4bf,.55,.12,{transparent:true,opacity:.35,depthWrite:false,side:T.DoubleSide}),milk=make(0xb1bfce,.45,.2,{transparent:true,opacity:.53,depthWrite:false,side:T.DoubleSide});
  glass.userData.local=milk.userData.local=true;
- if(i===48){
-   // Offset flat locking plate, inclined collection chamber, two inlets and a ribbed outlet.
-   X(glass,5,37,0,0,115,106);X(milk,5,10,0,0,116);X(glass,28,41,0,0,110,105);
-   section='cup';rod(glass,[-31,21,0],[-55,-92,0],48,43,72);
-   rod(milk,[-54,-85,0],[-56,-94,0],44,42,72);
-   rod(glass,[-37,-92,0],[-58,-95,0],28,29);
-   section='ports';X(glass,-73,11,25,0,62,66);
-   for(let j=0;j<4;j++)X(milk,-76+j*6,-73+j*6,25,0,63);
-   for(const s of signs){
-     X(glass,-118,-20,65,34*s,10,14);
-     X(milk,-120,-116,65,34*s,10);
-     X(trim,-120.2,-120,65,34*s,6.5);
-   }
-   X(glass,37,89,32,0,11,7);
-   for(let k=0;k<4;k++)X(milk,56+k*9,60+k*9,32,0,12,9);
-   box(glass,-10,71,0,39,72,69,14,-.58);return;
- }
  const first=i===49,R=first?70:84;
  const turn=(m,points)=>add(m,new T.LatheGeometry(points.map(p=>new T.Vector2(...p)),80));
  section='cup';turn(first?materials.smoke:glass,[[0,-134],[27,-132],[R-16,-119],[R-5,-101],[R-2,-86],[R,-6],[R-4,-6],[R-7,-86],[R-11,-102],[R-22,-119],[23,-127],[0,-129]]);
@@ -559,21 +636,19 @@ window.smsTableOptions=root=>{
  }else{
    fitting('arms','seat',0,-52,()=>{
      for(const s of signs){
-       for(const x of [-135,100]){
-         mount(x,0,324*s,s);box(polished,x,28,389*s,34,23,159,4);
-       }
-       box(steel,-8,43,s*439,480,15,151,5);
-       box(pad,-8,75,s*439,490,54,160,19);
-       box(welt,-15,76,s*439,54,56,164,7);
+       for(const x of [-115,84])armBracket(x,0,295.5,s,439*s);
+       box(steel,-8,46,s*439,480,15,151,5);
+       add(pad,smsCushion(490,53,160,19),-8,79,s*439);
+       box(welt,-15,79,s*439,54,62,164,7);
      }
    });
-   fitting('iv','seat',154,-52,()=>{mount(0,0,-322,-1);hook(0,0,-331)});
+   fitting('iv','seat',154,-52,()=>{postClamp(0,0,-331.5,-1,7);hook(0,0,-331.5)});
    fitting('arch','seat',-194,-52,()=>{
-     mount(0,0,-322,-1);
-     tube(polished,[[0,-78,-336],[0,470,-336],[0,536,-317],[0,565,-253],[0,565,270],[0,559,322]],9);
+     postClamp(0,0,-331.5,-1,9);
+     tube(polished,[[0,-78,-331.5],[0,132,-331.5],[0,470,-331.5],[0,536,-317],[0,565,-253],[0,565,270],[0,559,322]],9);
    });
  }
- fitting('grips',i?'seat':'pad',0,i?-52:707,()=>handgrips(i?335:316));
+ fitting('grips',i?'seat':'pad',0,i?-52:707,()=>handgrips(i?331.5:312));
  return {options,sync(){for(const update of followers)update()},
    toggle(key){
      const choice=options.get(key);
@@ -584,19 +659,19 @@ window.smsTableOptions=root=>{
  };
 };
 const designs={
- 21:[handgrips,-.6,.34,[[-25,375,228],[0,0,282]]],
- 24:[armrest,.48,.29,[[0,196,0],[280,0,0]]],
- 25:[femur,-.37,.31,[[12,192,67],[-128,0,0]]],
+ 21:[handgrips,-.6,.34,[[-25,375,228],[0,0,247]]],
+ 24:[armrest,.39,.245,[[-126,200,52],[172,4,0]]],
+ 25:[femur,-.37,.31,[[12,192,67],[-128,0,35]]],
  28:[boots,.47,.35,[[616,426,245],[318,147,245]]],
- 48:[()=>trap(48),-.115,.15,[[-59,-59,42],[68,32,5]]],
+ 48:[()=>trap(48),.04,.235,[[-48,-67,33],[75,39,6]]],
  49:[()=>trap(49),-.42,.1,[[0,-86,65],[111,22,9]]],
  50:[()=>trap(50),-.43,.15,[[0,-86,82],[111,39,12]]],
  0:[table,.756,.116,[[-675,776,93],[106,374,172]]],
  20:[clamp,.28,.07,[[-5,25,26],[90,-94,2]]],
  30:[fixed,.27,.17,[[-10,67,26],[69,-31,5]]],
- 27:[()=>{fixed();section='support';support(0,0,0,1,true)},1.02,.17,[[0,192,-51],[0,6,20]]],
- 33:[()=>{fixed();section='support';support(0,0,0,1)},.95,.21,[[0,199,-50],[0,61,22]]],
- 31:[()=>{hook(0,0,0);section='clamp';mount(0,0,0,-1)},.26,.11,[[-115,496,0],[0,226,0]]],
+ 27:[()=>{postClamp(0,0,0,1,8,true);section='support';support(0,0,0,1,true)},1.02,.17,[[0,192,-51],[0,6,20]]],
+ 33:[()=>{postClamp(0,0,0,1,8,true);section='support';support(0,0,0,1)},.95,.21,[[0,199,-50],[0,4,21]]],
+ 31:[()=>{hook(0,0,0);section='clamp';postClamp(0,0,0,-1,7)},.26,.11,[[-115,496,0],[0,0,-20]]],
  23:[()=>cup(0,0,0),-1.17,.27,[[31,254,33],[0,-34,0]]],
  22:[handset,.24,.21,[[34,24,28],[-105,-91,-10]]]
 };

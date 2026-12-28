@@ -58,7 +58,13 @@ window.smsAssembly = function(kind){
     for(const [x,c] of [[1027,'chrome'],[1096,'blue'],[1166,'graphite']]){
       disc(c,x,508,111,23,13,1.25);
       disc('chrome',x,508,119,21,3,1.25);
-      disc(skin('white'),x,508,122,18,2,1.25);
+      disc('pearl',x,508,122,18,2,1.25);
+      for(let k=0;k<=16;k++){
+        const a=(k-8)*.27;
+        block('graphite',x+18*Math.sin(a),508-14.5*Math.cos(a),123.3,1,k%4?2:4,.7,0,a);
+      }
+      block('graphite',x-4,504,124,1.7,14,1,0,-.78);
+      disc('pewter',x,508,125,2.2,1);
     }
     disc('steel',828,507,109,17,16);disc('red',828,507,121,12,9);
     part('screen');block('white',1003,162,-24,448,192,219,6);
@@ -66,7 +72,9 @@ window.smsAssembly = function(kind){
     for(const s of signs)block('zinc',1004+s*289,56,-30,28,24,284,6);
     rect(enamel,787,72,1223,257,86);
     block('zinc',1106,159,89,229,77,11,4);
-    rect(skin('white'),996,123,1216,195,96);
+    block('bezel',1089,159,96,189,72,3,1.4);
+    block('glass',1089,159,97.6,180,66,1,0);
+    for(let j=0;j<3;j++)block(j?'steel':'teal',1199,133+12*j,96,18,5,2,.8);
     disc('teal',1199,183,102,10,14);
     // The bellows compress inside a fixed, graduated chamber beside the display.
     block('bezel',864,162,89,76,110,6,3);
@@ -86,18 +94,39 @@ window.smsAssembly = function(kind){
     part('flow');// Three scaled flow tubes, adjustment knobs and the vaporiser assembly.
     block('white',846,364,2,116,211,155,5);
     block('bezel',848,458,76,122,28,21,5);
+    block('pearl',846,358,80,104,174,5,2);
     for(const [i,name] of ['white','teal','graphite'].entries()){
       const x=818+i*31;
-      rod('zinc',[x,281,77],[x,439,77],11);
-      disc(name,x,459,90,7.6,10);
+      rod('clear',[x,287,93],[x,434,93],10,8.5,48);
+      rod('clear',[x,287,93],[x,434,93],8,7);
+      for(const y of [285,435])rod('steel',[x,y-4,93],[x,y+4,93],11);
+      block(name,x,276,84,26,8,3,1);
+      for(let j=0;j<25;j++)block('bluegrey',x-8+(j%4?0:2),296+5.35*j,103.5,j%4?5:10,1,.5);
+      disc('chrome',x,459,89,10.5,9);
+      disc(name,x,459,98,9,12);
+      for(let j=0;j<14;j++){
+        const a=tau*j/14;
+        disc(name,x+8.7*Math.cos(a),459+8.7*Math.sin(a),98,1,9);
+      }
+      block(i?'white':'graphite',x,454,104.4,1.6,5,1);
     }
-    rect(fascia,799,279,895,442,90);
     part('vapor');block('steel',1078,351,-98,169,32,52,4);
     rod('steel',[1010,291,-53],[1010,316,-53],27);
     rod('white',[1010,308,-53],[1010,440,-53],43,40,36);
-    rect(fascia,979,313,1040,433,-8);
-    ring('steel',1012,340,0,20,4);
-    disc(skin('graphite'),1012,340,8,17,15);
+    block('pearl',1010,373,-12,62,120,24,8);
+    rod('purple',[1010,308,-53],[1010,315,-53],42);
+    for(let k=0;k<24;k++){
+      const a=tau*k/24;
+      rod('pewter',[1010+27*Math.cos(a),293,-53+27*Math.sin(a)],[1010+27*Math.cos(a),306,-53+27*Math.sin(a)],1.4,1.4,8);
+    }
+    ring('chrome',1012,340,4,20,4);
+    disc('graphite',1012,340,6,17,12);
+    disc('pewter',1012,340,14,12,6);
+    block('white',1012,333,17.5,2,7,1);
+    block('purple',1010,374,1,49,12,3,1);
+    block('bezel',1010,403,1,10,37,3,1);
+    block('amber',1010,410,3,7,18,2);
+    for(let k=0;k<6;k++)block('pewter',1020,389+k*5,2,6,1,1);
     part('absorber');// Absorber unit, supported by a carriage on the left-hand runner.
     rod('chrome',[800,634,160],[830,933,163],11);
     rod('steel',[831,919,163],[831,935,163],22);
@@ -113,7 +142,8 @@ window.smsAssembly = function(kind){
     for(const x of [480,530,581,632]){
       const r=x>490&&x<600?20:12;
       disc('chrome',x,727,210,r,26);
-      disc(skin('graphite'),x,727,225,r*.79,6);
+      disc('bezel',x,727,225,r*.79,6);
+      ring('pewter',x,727,227,r*.65,1.8);
     }
     const canister='opal';
     for(const y of [753,813,870]){

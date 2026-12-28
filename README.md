@@ -29,21 +29,22 @@ Bu klasör Türkçe, İngilizce, Rusça, Çince, Arapça, Fransızca, Almanca ve
 - Üretim sekmesinde mevcut CNC çekimi temsili olarak kullanılır. Tesise ait görüntüler geldiğinde `js/work.js` içindeki `footage` yolu güncellenebilir.
 - Test için `node tests/locale.cjs`, `node tests/rig.cjs`, `node tests/pages.cjs` ve `node tests/desk.cjs` komutlarını çalıştırabilirsiniz.
 
-## Kişisel katalog ve parça bulucu
+## Ürün inceleme ve paylaşım
 
-- Ürün adının yanındaki yıldız ile kayıt yapın. Üstteki yıldız sayacı seçiminizi açar. Favoriler tarayıcıda saklanır. PDF her ürün için teknik bilgiler, fotoğraf ve QR kodu içeren bir sayfa üretir. Yerel dosya güvenlik kısıtları varsa tarayıcı yazdırma ekranını kullanır.
+- Ürün başlığından QR kodunu açabilir, teknik bilgileri ürün sayfasından yazdırabilirsiniz.
 - Katalog ve ameliyathane bağlantıları yerel önizlemede `https://www.smsmedikal.com.tr/` adresine yönelir. Yayımlanan sürüm kendi adresini kullanır. QR kodları cihazda [qrcode-generator 2.0.4](assets/lib/qrcode-LICENSE.txt) ile oluşturulur.
-- Parça bulucudaki ürün grupları bir uyumluluk beyanı değildir. Doğrulanmış eşleşmeler için `js/collection.js` içindeki `verified` haritasında cihaz kimliğine karşılık gelen her kayda parça kimliği (`id`) ve üretici belgesinin yolu (`source`) girilir. Mevcut katalogda cihaz-parça kodlarını eşleyen doğrulanmış liste yoktur. Teyit talepleri ziyaretçinin WhatsApp taslağında açılır.
 - Parça etiketine tıklayın veya dokunun. Yakın plandan dönmek için aynı etiketi veya sıfırlama düğmesini kullanın. Telefonlarda uzaktaki modeller ve gölge haritaları serbest bırakılır. Ekran çözünürlüğü ve ölçülen kare süresi çizim kalitesini belirler.
 
 ## Sanal ameliyathane
 
-Ana menüde **Ürünler** ile **Teknik Servis** arasındaki **Sanal ameliyathane** bağlantısını kullanın. Dört masanın ürün sayfasında aynı sahneye kumanda veya konfigüratör sekmesinden de girilebilir.
+Ana menüde **Ürünler** ile **Teknik Servis** arasındaki **Sanal ameliyathane** bağlantısını kullanın. Dört masa, üç anestezi cihazı, CWH-1020 ventilatör ve beş lambanın ürün sayfalarında **İnteraktif kumanda** ve **Ürün konfigüratörü** doğrudan ilgili modeli açar.
 
 - Modeli sürükleyerek döndürün, tekerlekle veya iki parmakla yakınlaştırın. Kamera alanına odaklanınca yön tuşları bakış açısını değiştirir ve W/A/S/D sahnede ilerletir. Genel görünüm, masa, anestezi cihazı ve lamba için hazır kamera açıları vardır.
 - Açılır listelerden dört ameliyat masası, üç anestezi cihazı veya CWH-1020 ventilatör ve beş lamba arasından seçim yapabilirsiniz. Cihazın açma düğmesi ve ışık şiddeti ayarı bağımsızdır. Masa modeli değiştiğinde aksesuarlar ve masa konumu yeni modelin başlangıç ayarlarına döner.
 - Masadaki kumandaya dokunarak öne getirin. Fare, dokunmatik ekran veya klavyede boşluk ya da Enter ile tuşu basılı tutun. Bıraktığınızda hareket durur. Ayak bölümü manuel olduğu için kumandada yer almaz. Kırmızı tuş masayı başlangıç konumuna döndürür. Aynı alanı kullanan el tutacakları ve kol destekleri birbirinin yerini alır.
-- Teklif bağlantısı cihaz adları, açık aksesuarlar ve sahne bağlantısıyla bir WhatsApp taslağı oluşturur. Paylaşım bağlantısı dil, cihazlar, aksesuarlar, masa konumu, anestezi cihazının durumu ve ışık düzeyini içerir. Konfigürasyon sunucuya kaydedilmez.
+- Cihaz kumandasında gösterimi açıp kapatabilir, animasyon hızını değiştirebilir ve parçaları yakından inceleyebilirsiniz. Lamba kumandası ışık şiddetini ve kolun açısını değiştirir. Bunlar yalnızca görsel simülasyon ayarlarıdır.
+- Anestezi ve lamba konfigüratörlerindeki teklif bağlantısı yalnızca seçilen modeli içerir. Oda görünümünde ise cihazlar ve açık masa aksesuarları birlikte WhatsApp taslağına eklenir. Gönderimi ziyaretçi yapar.
+- Paylaşım bağlantısı dil, cihazlar, aksesuarlar, masa konumu, cihazın açık veya kapalı oluşu, animasyon hızı, ışık düzeyi ve kol konumunu içerir. Önceki sürümün bağlantıları da açılır. Konfigürasyon sunucuya kaydedilmez.
 - Oda ve aksesuar yerleşimleri tanıtım amaçlıdır. Gerçek cihaz kontrolü, klinik kullanım talimatı veya doğrulanmış aksesuar uyumluluk listesi değildir.
 - `js/room.js` oda geometrisini, `js/theatre.js` kamerayı ve kumandayı yönetir. Aksesuarların bağlantıları `js/precision.js`, hareketler `js/rig.js` içindedir. Testler için `node tests/pages.cjs`, `node tests/locale.cjs` ve `node tests/rig.cjs` çalıştırın.
 

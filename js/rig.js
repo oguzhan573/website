@@ -44,6 +44,15 @@
      shifts.set('grip',V(0,.3,0));
      shifts.set('clamp',V(0,-.3,0));
    }
+   // Withdraw vertical posts along their bores before spreading the pads.
+   if([24,25,27,31,33].includes(i)){
+     const post=({24:'rod',25:'rod',27:'support',31:'base',33:'support'})[i];
+     shifts.set(post,V(0,.22,0));
+     shifts.set(i===27||i===33?'base':'clamp',V(0,-.45,0));
+     shifts.set('knob',V(0,-.45,.33));
+     if(i===24)shifts.set('base',V(0,.52,0));
+     if(i===25)shifts.set('cushion',V(.39,.22,0));
+   }
    if(i>=1&&i<=3){
      for(const [name,xyz] of Object.entries({
        base:[0,-.33,0],column:[0,-.08,0],lift:[0,.11,0],seat:[0,.45,0],
@@ -85,9 +94,12 @@
      if(gas){
        if(i===5||i===7){
          screen=display();
-         mesh(new T.PlaneGeometry((i===5?132:243)*scale,(i===5?68:143)*scale),null,i===5?local(175,400,73):local(-62,-39,152),screen.mat);
+         mesh(new T.PlaneGeometry((i===5?132:243)*scale,(i===5?68:143)*scale),null,i===5?local(169.36,400,73):local(-62,-39,152),screen.mat);
        }
-       if(i!==7)for(const x of i===5?[-28,-6,17]:[-56,-2])floats.push(mesh(new T.SphereGeometry(6.8*scale,16,10),0xf7bc41,local(x,110,i===5?68:90)));
+       if(i!==7)for(const x of i===5?[-39*.73,-8*.73,23*.73]:[-56,-2]){
+         const r=(i===5?5.2:6.8)*scale;
+         floats.push(mesh(new T.SphereGeometry(r,24,16),0xf7bc41,local(x,110,i===5?67:77)));
+       };
      }
      if(lamp){
        const mobile=i===9||i===11;
@@ -139,13 +151,13 @@
    meta.rig=(amount,key)=>{
      const demo=meta.demo||{},run=demo.mode==='run',time=demo.time||0;
      const pose=run&&demo.pose;
-     const state=[amount,demo.mode,time,demo.power,demo.axis,pose&&Object.values(pose)].join(':');
+     const state=[amount,demo.mode,time,demo.power,demo.angle,demo.axis,pose&&Object.values(pose)].join(':');
      if(previous===state)return;
      previous=state;
      if(run&&!ready)install();
      const cycle=.5-.5*Math.cos(time*1.13);
      const motion=axis=>pose?(pose[axis]||0):run&&(demo.axis===axis||!demo.axis||demo.axis==='all')?cycle:0;
-     const height=scale*116*motion('lift'),swing=demo.room&&run&&demo.power>0?.13*Math.sin(time*.68):.41*motion('arm');
+     const height=scale*116*motion('lift'),swing=demo.room?demo.angle??(run&&demo.power>0?.13*Math.sin(time*.68):0):.41*motion('arm');
      const tilt=motion(i<4?'trend':'tilt')*.115;
      // Roll around the long axis of the tabletop, before pitching the whole assembly.
      const lateral=pose?pose.lateral*(i===0?.38:.29):run&&i<4&&(demo.axis==='all'||demo.axis==='lateral')
@@ -154,8 +166,8 @@
        ?scale*(i===0?200:125)*Math.sin(time*1.13):0;
      extra.visible=run&&!demo.room;extra.position.setScalar(0);extra.quaternion.identity();
      if(piston)piston.position.y=local(0,(i===0?140:i===13?-618:-642)+282,0).y+height;
-     if(screen)screen.plot(time);
-     floats.forEach((m,j)=>m.position.y=local(0,170+49*Math.sin(time*1.8+j*1.6),0).y);
+     if(screen&&run)screen.plot(time);
+     floats.forEach((m,j)=>m.position.y=local(0,(i===5?196:170)+49*Math.sin(time*1.8+j*1.6),0).y);
      const power=run?(demo.power??.85):0;
      if(lamp&&ready){
        discs.forEach(m=>m.material.uniforms.power.value=power);
