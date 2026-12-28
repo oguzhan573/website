@@ -1,6 +1,6 @@
 const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
 const context={console};context.window=context;vm.createContext(context);
-for(const file of ['assets/lib/three.min','js/studio','js/parts','js/precision','js/model-kit','js/models','js/accessories','js/instruments','js/rig']){
+for(const file of ['assets/lib/three.min','js/studio','js/parts','js/precision','js/model-kit','js/models','js/accessories','js/instruments','js/room','js/rig']){
  vm.runInContext(fs.readFileSync(file+'.js','utf8'),context,{filename:file});
 }
 for(let i=0;i<60;i++){
@@ -61,7 +61,7 @@ for(let i=0;i<60;i++){
  if(i<4){
    const controls=context.smsTableOptions(root);
    assert.equal(controls.options.size,i===0?6:4);
-   const pose={lift:.6,back:.55,legs:.35,lateral:.35,slide:.65,trend:-.4};
+   const pose={lift:.6,back:.55,lateral:.35,slide:.65,trend:-.4};
    meta.demo={mode:'run',pose};
    for(const [name,option] of controls.options){
      const before=option.enabled;
@@ -91,6 +91,20 @@ for(let i=0;i<60;i++){
    }
    assert.ok(grip.geometry.boundingBox.min.y+grip.position.y>clamp.geometry.boundingBox.max.y+clamp.position.y);
  }
+ if(i>=8&&i<=12){
+   const scene=new context.THREE.Scene(),table=context.smsInstrument(1);
+   const lamp=context.smsSurgicalLight(scene,root,table);
+   assert.equal(scene.children.length,i===10||i===12?2:1,'optics '+i);
+   meta.demo={mode:'run',room:true,power:1,time:2};
+   meta.rig(0,key);lamp.update(1);
+   for(const beam of scene.children)assert.ok(beam.visible&&beam.scale.y>0);
+   assert.ok(root.children.some(m=>m.material?.emissiveIntensity===5));
+   lamp.update(0);
+   assert.ok(scene.children.every(m=>!m.visible));
+   lamp.dispose();
+   assert.equal(scene.children.length,0);
+   context.smsReleaseModel(table);
+ }
  if(i===8){
    const face=component('led');
    meta.demo={mode:'run',room:true,power:1,time:1};
@@ -114,6 +128,9 @@ for(let i=0;i<60;i++){
  }
  context.smsReleaseModel(root);
 }
+const trolley=context.smsVentilatorStand();
+assert.ok(trolley.children.every(m=>m.material&&m.geometry));
+context.smsReleaseModel(trolley);
 for(const rows of [5,6]){
  const hand=context.smsHandControl(rows);
  const size=new context.THREE.Box3().setFromObject(hand);
@@ -121,4 +138,22 @@ for(const rows of [5,6]){
  assert.ok(size.max.y<=.001&&size.min.y>=-hand.userData.height-40);
  context.smsReleaseModel(hand);
 }
-console.log('60 model transforms, surgical light and hand controls OK');
+context.document={querySelector:()=>null,addEventListener(){}};
+vm.runInContext(fs.readFileSync('js/theatre.js','utf8'),context);
+for(const axis of ['lift','back','trend','lateral','slide']){
+ const pose={lift:0,back:0,trend:0,lateral:0,slide:0};
+ let motor=false;
+ const drive=context.smsTableDrive(pose,on=>motor=on);
+ drive.start(axis,1,100);
+ drive.update(300);assert.equal(motor,true);
+ assert.ok(Math.abs(pose[axis]-.148)<1e-6);
+ drive.stop(600);assert.equal(motor,false);
+ drive.update(2100);
+ assert.ok(Math.abs(pose[axis]-.37)<1e-6,'stopped '+axis);
+ drive.start(axis,-1,2400);drive.update(5400);
+ assert.equal(pose[axis],axis==='lift'?0:-1);
+ assert.equal(motor,false);
+ drive.start('legs',1,5500);drive.stop(6200);
+ assert.ok(!('legs' in pose));
+}
+console.log('60 model transforms, five surgical lights and hold-to-move controls OK');

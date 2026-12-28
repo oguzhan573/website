@@ -140,3 +140,27 @@ html:has(#theatre[open]),body:has(#theatre[open]){overflow:hidden}
  .or-holder{height:calc(100dvh - 92px)}
  .or-devices{gap:4px;margin-top:6px;padding-top:6px}
 }
+
+/* The camera shortcut and the catalogue picker address the same device. */
+#theatre .or-sound{flex:none;margin-inline-start:auto;border:1px solid var(--edge);border-radius:24px;padding:7px 13px}
+#theatre .or-sound[aria-pressed=true] .muted,#theatre .or-sound[aria-pressed=false] .waves{display:none}
+#theatre .or-close{margin-inline-start:0}
+#theatre .or-panel{grid-template-columns:minmax(0,1fr)}
+.or-choice{display:grid;grid-template-columns:minmax(0,1fr);min-width:0;border:1px solid var(--edge);border-radius:15px;background:#081e33;overflow:hidden}
+#theatre .or-choice button{min-height:36px;border:none;border-radius:0;padding:8px 14px}
+#theatre .or-choice select{appearance:auto;color-scheme:dark;font:600 13px/1.35 Manrope,Arial,sans-serif;color:#e6f6ff;background:#081e33;cursor:pointer;min-width:0;width:100%;min-height:43px;padding:6px 10px;border:none;border-radius:0;text-overflow:ellipsis}
+#theatre .or-choice select:focus-visible{outline:2px solid var(--cyan);outline-offset:-3px}
+#theatre .or-choice select:hover{background:#143951}
+@media(max-width:760px) and (orientation:portrait){
+ #theatre .or-top{gap:7px}
+ #theatre .or-sound{font-size:11px;gap:4px;padding:5px 9px}
+ #theatre .or-tours{grid-template-columns:100%;gap:4px}
+ #theatre .or-choice{grid-template-columns:30% minmax(0,1fr);border-radius:11px}
+ #theatre .or-choice button{border-radius:0;overflow-wrap:anywhere;min-width:0;text-align:start}
+ #theatre .or-tours button::before{display:none}
+ #theatre .or-choice select{font-size:12px;padding-inline:6px;min-height:42px}
+ #theatre [data-page="room"]>p{display:none}
+}
+@media(max-height:560px) and (orientation:landscape){
+ #theatre .or-choice select{font-size:12px}
+}

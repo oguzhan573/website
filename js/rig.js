@@ -1,4 +1,5 @@
 // Normalised model coordinates. Each frame starts from the manufactured rest pose.
+window.smsBreathRate=id=>id===7?1.13:1.65;
 (()=>{
  function init(){
  if(!window.THREE)return;
@@ -143,7 +144,7 @@
      if(previous===state)return;
      previous=state;
      if(run&&!ready)install();
-     const cycle=.5-.5*Math.cos(time*1.13);
+     const cycle=.5-.5*Math.cos(time*(i===7?smsBreathRate(i):1.13));
      const motion=axis=>pose?(pose[axis]||0):run&&(demo.axis===axis||!demo.axis||demo.axis==='all')?cycle:0;
      const height=scale*116*motion('lift'),swing=demo.room&&run&&demo.power>0?.13*Math.sin(time*.68):.41*motion('arm');
      const tilt=motion(i<4?'trend':'tilt')*.115;
@@ -162,14 +163,15 @@
        bulbs.emissiveIntensity=power*(demo.room?5:3.5);
        if(demo.room){
          bulbs.color.setHex(power?0xf6fdff:0x627784);
-         bulbs.emissive.setHex(0xe5faff);
+         bulbs.emissive.setHex(i>=11?0xffdca3:0xe5faff);
        }
        if(i===8)turn(extra,next,Y,-swing*1.35);
        turn(extra,lampHinge,Y,swing);
      }
      for(const m of parts){
        const p=piece(m),a=m.userData;
-       m.material=run&&lamp&&a.shell===smsFinishMaterials.bulb?bulbs:a.shell;
+       const emitter=a.shell===smsFinishMaterials.bulb||(demo.room&&/^lens/.test(p)&&a.shell===smsFinishMaterials.clear);
+       m.material=run&&lamp&&emitter?bulbs:a.shell;
        m.position.copy(a.shift).multiplyScalar(amount);m.quaternion.identity();m.scale.setScalar(1);
        if(!run)continue;
        if(lift&&p!=='base'&&p!=='traction'){
@@ -194,7 +196,7 @@
          turn(m,lampHinge,Y,swing);
        }
        if(i===5&&p==='monitorBellows'){
-         m.scale.y=1-.65*(.5-.5*Math.cos(time*1.65));
+         m.scale.y=1-.65*(.5-.5*Math.cos(time*smsBreathRate(i)));
          m.position.y=groups.get(p).min.y*(1-m.scale.y);
        }
        if(i===7&&p==='bellows'){m.scale.y=1-.58*cycle;m.position.y=local(0,109,0).y*(1-m.scale.y)}

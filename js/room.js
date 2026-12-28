@@ -168,15 +168,17 @@ window.smsRoom=function(scene){
 
 // Keep the moving light local to this room. Shared catalogue materials stay unchanged.
 window.smsSurgicalLight=function(scene,light,table){
- const T=THREE,origin=new T.Vector3(),aim=new T.Vector3(),up=new T.Vector3(0,1,0);
- const led=light.children.find(m=>m.material===smsFinishMaterials.bulb);
- led.geometry.computeBoundingBox();
- const lens=led.geometry.boundingBox.getCenter(new T.Vector3());
- const uniforms={lampPos:{value:origin},lampAxis:{value:aim},lampPower:{value:0}};
- const finishes=new Map();
+ const T=THREE,up=new T.Vector3(0,1,0);
+ const optics=light.children.filter(m=>m.isMesh&&
+   (m.userData.shell===smsFinishMaterials.bulb||(/^lens/.test(m.userData.piece)&&m.userData.shell===smsFinishMaterials.clear)));
+ const lenses=optics.map(m=>m.geometry.boundingBox.getCenter(new T.Vector3()));
+ const positions=[new T.Vector3(),new T.Vector3()],axes=[new T.Vector3(),new T.Vector3()];
+ const uniforms={lampPos:{value:positions},lampAxis:{value:axes},lampCount:{value:optics.length},lampPower:{value:0}};
+ const finishes=new Map(),originals=new Map();
  table.traverse(m=>{
    if(!m.isMesh||!m.material.isMeshStandardMaterial)return;
    const original=m.material;
+   originals.set(m,original);
    if(!finishes.has(original)){
      const material=original.clone();
      material.onBeforeCompile=shader=>{
@@ -184,12 +186,12 @@ window.smsSurgicalLight=function(scene,light,table){
        Object.assign(shader.uniforms,uniforms);
        shader.vertexShader='varying vec3 lampSurface;\n'+shader.vertexShader.replace('#include <project_vertex>',
          '#include <project_vertex>\nlampSurface=(modelMatrix*vec4(transformed,1.)).xyz;');
-       shader.fragmentShader='varying vec3 lampSurface;uniform vec3 lampPos,lampAxis;uniform float lampPower;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',[
-         'vec3 ray=lampSurface-lampPos;',
-         'float radius=length(ray-lampAxis*dot(lampAxis,ray));',
+       shader.fragmentShader='varying vec3 lampSurface;uniform vec3 lampPos[2],lampAxis[2];uniform int lampCount;uniform float lampPower;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',[
+         'for(int j=0;j<2;j++){if(j>=lampCount)break;vec3 ray=lampSurface-lampPos[j];',
+         'float radius=length(ray-lampAxis[j]*dot(lampAxis[j],ray));',
          'float area=1.-smoothstep(.15,.59,radius);',
          'float incidence=max(0.,dot(inverseTransformDirection(normal,viewMatrix),-normalize(ray)));',
-         'outgoingLight+=lampPower*area*incidence*(diffuseColor.rgb*2.+vec3(.12,.15,.16));',
+         'outgoingLight+=lampPower*area*incidence*(diffuseColor.rgb*2.+vec3(.12,.15,.16));}',
          '#include <opaque_fragment>'
        ].join('\n'));
      };
@@ -203,21 +205,47 @@ window.smsSurgicalLight=function(scene,light,table){
    vertexShader:'varying float v;void main(){v=uv.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
    fragmentShader:'varying float v;uniform float lampPower;void main(){gl_FragColor=vec4(.76,.93,1.,lampPower*.067*smoothstep(.0,1.,v)*(.44+v));}'
  }));
- scene.add(haze);
+ const beams=optics.map((_,j)=>{const cone=j?haze.clone():haze;scene.add(cone);return cone});
+ const center=new T.Vector3();
  return {
    update(power){
-     led.updateWorldMatrix(true,false);
-     origin.copy(lens).applyMatrix4(led.matrixWorld);
-     const center=new T.Vector3(.08+(origin.x-.73)*.64,.81,.04+(origin.z+.36)*.7);
-     aim.subVectors(center,origin);
-     haze.position.copy(center).lerp(origin,.5);haze.scale.y=aim.length();aim.normalize();
-     haze.quaternion.setFromUnitVectors(up,aim.clone().negate());
      uniforms.lampPower.value=power;
-     haze.visible=light.visible&&power>0;
+     for(const [j,led] of optics.entries()){
+       led.updateWorldMatrix(true,false);
+       const origin=positions[j].copy(lenses[j]).applyMatrix4(led.matrixWorld);
+       center.set(optics.length===2?(j?.3:-.3):.06,.81,.04);
+       const aim=axes[j].subVectors(center,origin),beam=beams[j];
+       beam.position.copy(center).lerp(origin,.5);beam.scale.y=aim.length();aim.normalize();
+       beam.quaternion.setFromUnitVectors(up,aim.clone().negate());
+       beam.visible=light.visible&&power>0;
+     }
    },
    dispose(){
+     for(const beam of beams)scene.remove(beam);
+     for(const [mesh,mat] of originals){
+       mesh.material=mat;
+       if(mesh.userData.shell)mesh.userData.shell=mat;
+     }
      haze.geometry.dispose();haze.material.dispose();
      for(const mat of finishes.values())mat.dispose();
    }
  };
+};
+
+// A removable bedside trolley supports the standalone CWH-1020.
+window.smsVentilatorStand=function(){
+ const T=THREE,frame=new T.Group();
+ function mount(mat,g,x,y,z){
+   const m=new T.Mesh(g,mat);m.castShadow=m.receiveShadow=true;m.position.set(x,y,z);frame.add(m);
+ }
+ const {white,steel,rubber,teal}=smsFinishMaterials;
+ mount(white,new T.RoundedBoxGeometry(.73,.044,.54,2,.015),0,.808,0);
+ mount(teal,new T.RoundedBoxGeometry(.69,.02,.495,2,.009),0,.78,0);
+ mount(white,new T.RoundedBoxGeometry(.59,.07,.42,2,.014),0,.27,0);
+ for(const x of [-.25,.25])for(const z of [-.175,.175]){
+   mount(steel,new T.CylinderGeometry(.017,.017,.695,16),x,.43,z);
+   mount(rubber,new T.TorusGeometry(.035,.013,10,22),x,.048,z);
+   mount(steel,new T.CylinderGeometry(.022,.022,.025,16).rotateX(Math.PI/2),x,.048,z);
+ }
+ return frame;
 };
