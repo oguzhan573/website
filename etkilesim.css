@@ -1,6 +1,28 @@
 @import url('chat.css');
 /* Interaction controls use the same palette as the main site. */
-:root{--brand:#8de7ff;--ink:#071936}
+:root{
+  --canvas:#091b24;
+  --surface:#102b37;
+  --raised:#173845;
+  --accent:#90e1dc;
+  --text:#f0f7fa;
+  --secondary:#b8d0d9;
+  --rule:#acd3de40;
+  --brand:var(--accent);
+  --ink:var(--canvas);
+  --page-light:radial-gradient(ellipse 78% 76% at 8% 12%,#16445185,transparent 92%),
+               radial-gradient(ellipse 62% 82% at 100% 82%,#1b3c5080,transparent 88%);
+  background-color:var(--canvas);
+}
+::selection{color:var(--canvas);background:#afe9e6}
+@media(prefers-reduced-motion:no-preference){
+  ::view-transition-group(root){animation-duration:.24s;animation-timing-function:ease-in-out}
+  ::view-transition-old(root),::view-transition-new(root){animation-duration:.24s}
+}
+@media(prefers-reduced-motion:reduce){
+  html:root{scroll-behavior:auto}
+}
+@media print{html:root{background:white}}
 .tagline{text-transform:none;letter-spacing:.052em;max-width:95vw}
 .hint-parts{font-size:clamp(12px,1vw,15px);line-height:1.55;border-left:2px solid var(--brand);padding-left:12px;max-width:39ch;margin:17px 0 23px;color:#cfe0e7}
 .partNames{position:fixed;inset:0;z-index:3;pointer-events:none}
@@ -40,12 +62,12 @@ body:has(dialog[open]) .partNames{display:none}
 #results article{display:block}
 .model-title{display:flex;align-items:baseline;gap:2vw;padding-bottom:16px;border-bottom:1px solid var(--line)}
 .model-title small{white-space:nowrap}
-.model-title h2{margin:0}
+.model-title h2{margin:0;text-wrap:balance}
 .comparison{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:2vw;margin-top:26px}
 .comparison>div{min-width:0}
 .comparison h3{text-align:center;font:600 clamp(15px,1.4vw,21px)/1.3 Manrope,sans-serif;margin:0 0 16px}
 .comparison .stage,.photograph{height:clamp(280px,31vw,530px)}
-.photograph{display:grid;place-items:center;grid-template-rows:100%;padding:5%;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at center,#f6faff,#cedef1);border:1px solid var(--line);border-radius:14px}
+.photograph{display:grid;place-items:center;grid-template-rows:100%;padding:5%;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at center,#f5f8f9,#d7e4e8);border:1px solid var(--line);border-radius:14px}
 .photograph img{max-width:100%;object-fit:contain;mix-blend-mode:multiply}
 .comparison .tools{gap:6px;flex-wrap:wrap}
 .comparison .tools button{height:38px;min-width:38px}
@@ -100,22 +122,23 @@ body:not(.ready) #cnc .spread{display:block;max-width:650px}
 /* @bur4q grain layer, below the transparent Three.js scene. */
 
 body:has(#grain:not([hidden])) .ambient{display:none}
-#grain{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;background:#090909}
-#grain{opacity:.89;transition:opacity .45s ease}
-body.away #grain{opacity:.62}
-#grain:not([hidden])~#journey .tagline{text-shadow:0 1px 8px #051326,0 1px 18px #061020}
-#grain:not([hidden])+.grain-shade{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 36% 38% at 50% 50%,rgba(2,10,25,.49),transparent);transition:opacity .45s}
-body.away #grain:not([hidden])+.grain-shade{background:linear-gradient(90deg,#050d20a6 0%,#040a1d24 32%,#06102685 58%,#020b1fbb 83%,#08132e70)}
-@media(max-width:710px){body.away #grain:not([hidden])+.grain-shade{background:linear-gradient(180deg,#0611259c,#05091533 37%,#08132bb0 68%,#02081b96)}}
+#grain{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;background:var(--canvas);opacity:.72;transition:opacity .65s ease}
+body.away #grain{opacity:.43}
+#grain:not([hidden])~#journey .tagline{text-shadow:0 1px 8px #06141d,0 1px 18px #06141d}
+#grain:not([hidden])+.grain-shade{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 43% 46% at center,#0718219e,transparent)}
+.grain-shade:after{content:"";position:absolute;inset:0;opacity:0;background:linear-gradient(90deg,#0718218a,transparent 36%,#081b2466 65%,#081b2490);transition:opacity .65s ease}
+body.away .grain-shade:after{opacity:1}
+@media(max-width:710px){.grain-shade:after{background:linear-gradient(180deg,#07182196,transparent 35%,#091b2470 76%,#081a23b3)}}
+@media(prefers-reduced-motion:reduce){#grain,.grain-shade:after{transition:none}}
 
 #bize-yazin .spread{width:min(100%,1190px);grid-template-columns:.83fr 1.17fr;gap:7%}
 .write-intro h2{font-size:clamp(46px,5.7vw,85px)}
 .write-intro p{font:500 clamp(16px,1.3vw,21px)/1.65 Manrope,sans-serif;max-width:34ch;color:#d8e9ff;margin:24px 0}
 .write-intro a{font:600 clamp(16px,1.35vw,21px) var(--display);color:#a4e4ff;border-bottom:1px solid #88dfff77}
-#mail-form{padding:clamp(20px,2.7vw,38px);background:#06182dcc;border:1px solid #90dfff42;border-radius:22px;backdrop-filter:blur(15px);min-width:0}
+#mail-form{padding:clamp(20px,2.7vw,38px);background:#102b37e0;border:1px solid #90dfff42;border-radius:22px;backdrop-filter:blur(15px);min-width:0}
 #mail-form form{gap:16px}
 #mail-form label{color:#d6edff;gap:7px}
-#mail-form input,#mail-form textarea{background:#011023b3;border:1px solid #8dbfe951;color:#fff;font-size:16px}
+#mail-form input,#mail-form textarea{background:#081c26dc;border:1px solid #8dbfe951;color:#fff;font-size:16px}
 #mail-form :is(input,textarea):focus{outline:1px solid #9eeaff;border-color:#84d9ff}
 #mail-form p{font-size:13px;color:#bcd5ea;line-height:1.6}
 #mail-form .draft textarea{margin-top:10px;min-height:135px}
@@ -139,10 +162,10 @@ body.away #grain:not([hidden])+.grain-shade{background:linear-gradient(90deg,#05
  body.end:has(#mail-form :focus) :is(#sms-chat,.controls){visibility:hidden}
 }
 /* Production, service and editorial sections */
-.made,.journal,#iletisim>.contact-title,#iletisim>#bize-yazin{width:min(100%,1250px);min-width:0}
-.made>h2,.journal>h2,.contact-title{font-size:clamp(46px,6.7vw,110px);letter-spacing:-.045em;line-height:1.05;margin:.18em 0 .35em}
+.made,#iletisim>.contact-title,#iletisim>#bize-yazin{width:min(100%,1250px);min-width:0}
+.made>h2,.contact-title{font-size:clamp(46px,6.7vw,110px);letter-spacing:-.045em;line-height:1.05;margin:.18em 0 .35em}
 .made>p{max-width:44ch;font-size:clamp(18px,1.75vw,29px);line-height:1.5;color:#c5e4f6}
-.disciplines,.posts,.industries>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,2vw,40px);margin-top:44px}
+.disciplines,.industries>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,2vw,40px);margin-top:44px}
 .disciplines>div,.industries span{padding:19px 0 0;border-top:1px solid #76e8ff83;position:relative}
 .disciplines span,.industries span:before{font:600 14px 'Chakra Petch',sans-serif;color:#8be6fe;letter-spacing:.1em;display:block}
 .disciplines h3,.industries span{font-size:clamp(21px,2.1vw,34px);margin:16px 0 8px;line-height:1.2;letter-spacing:-.03em}
@@ -162,16 +185,16 @@ body.away #grain:not([hidden])+.grain-shade{background:linear-gradient(90deg,#05
 #teknik-servis .hotline{display:flex;align-items:center;gap:14px;color:#9aebff;font-size:clamp(18px,1.7vw,28px);letter-spacing:.04em}
 .hotline:before{content:"";width:10px;height:10px;border-radius:50%;background:#67efcd;box-shadow:0 0 0 6px #67efcd1c,0 0 20px #64ffcf88}
 #teknik-servis .phone{display:block;direction:ltr;font-size:clamp(26px,2.5vw,43px);font-weight:600;color:#f1fbff}
-.posts{grid-template-columns:repeat(3,minmax(0,1fr))}
-.posts button{width:100%;display:grid;align-items:start;grid-template-columns:1fr auto;gap:18px;text-align:start;font-size:clamp(21px,2vw,34px);line-height:1.25;font-weight:600;overflow:hidden;padding:0}
-.posts img{grid-column:1/-1;width:100%;aspect-ratio:1.36;border-radius:14px;object-fit:cover;filter:saturate(.7);transition:filter .35s}
-.posts article:first-child img{object-position:center 70%}
-.posts article:nth-child(2) img{object-position:center 18%}
-.posts button:hover img{filter:saturate(1.1) brightness(1.14)}
-.posts b{color:#9ceaff;transition:transform .25s;padding-right:4px}
-.posts button:hover b{transform:translate(3px,-3px)}
-.post-copy{line-height:1.75;font-size:clamp(16px,1.25vw,21px);color:#d8ebff;max-width:70ch;margin:1em auto 3em}
-.post-copy p{margin-bottom:1em}
+
+
+
+
+
+
+
+
+
+
 #iletisim{gap:40px;grid-template-columns:minmax(0,1fr);align-content:center;padding-bottom:150px}
 #iletisim .contact-title{margin-bottom:0}
 #iletisim .reach h3,#iletisim .write-intro h2{font-size:clamp(28px,3vw,50px);margin:0 0 22px;letter-spacing:-.03em}
@@ -188,9 +211,9 @@ body.away #grain:not([hidden])+.grain-shade{background:linear-gradient(90deg,#05
 }
 @media(max-width:850px){
  .disciplines,.industries>div{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px;margin-top:22px}
- .posts{grid-template-columns:1fr;gap:24px;margin-top:20px}
- .posts button{grid-template-columns:30% 1fr auto;font-size:clamp(16px,4.3vw,22px);align-items:center;gap:12px}
- .posts img{grid-column:auto;aspect-ratio:1}
+
+
+
  #teknik-servis .repair img{height:255px}
  #teknik-servis .repair figcaption{padding:70px 15px 16px}
  #iletisim{gap:24px}
@@ -198,9 +221,9 @@ body.away #grain:not([hidden])+.grain-shade{background:linear-gradient(90deg,#05
 }
 :lang(ar),:lang(zh){letter-spacing:normal!important}
 html[dir=rtl] :is(.mast,.product-wrap,.controls,.top,.machine-info dl,.tools,.contact-block,.partNames,.metrics,.contacts,header,.film,#steps,.brand){direction:ltr}
-html[dir=rtl] :is(.story,.product-copy,.nav a span,.nav button span,.profile,.contact-block .reach,.machine-info dt,.partNames span,.film .copy,.film-copy,.markets,.caption,.post-copy){direction:rtl;text-align:right}
+html[dir=rtl] :is(.story,.product-copy,.nav a span,.nav button span,.profile,.contact-block .reach,.machine-info dt,.partNames span,.film .copy,.film-copy,.markets,.caption){direction:rtl;text-align:right}
 html[dir=rtl] :is(.contacts a,.phone,.address,.tagline,.machine-info dd,.mapbox,.write-intro a){direction:ltr;unicode-bidi:isolate}
-html[dir=rtl] :is(h1,h2,h3,.small,.post-copy,.machine-info,.caption){line-height:1.4}
+html[dir=rtl] :is(h1,h2,h3,.small,.machine-info,.caption){line-height:1.4}
 html[dir=rtl] .product-copy{padding-left:0}
 html[dir=rtl] .contacts{text-align:left}
 html[dir=rtl] .product-copy p{margin-inline-start:0}

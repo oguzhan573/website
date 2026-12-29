@@ -51,12 +51,12 @@ const accessories={
   43:[[0,155,22],join,[20,-32,77],bag],
   44:[[0,35,-127],join,[-40,-99,0],'Maske kenarı|Mask rim|Ободок маски'],
   45:[[-39,141,37],'Artı kutup|Positive terminal|Плюсовая клемма',[100,-20,59],'Batarya gövdesi|Battery case|Корпус аккумулятора'],
-  46:[[-106,24,-89],'Sensör gövdesi|Sensor body|Корпус датчика',[177,-44,0],join],
+  46:[[119,-370,22],'Sensör gövdesi|Sensor body|Корпус датчика',[356,-311,-44],join],
   47:[[-245,-142,45],'Askı bağlantısı|Hanger joint|Шарнир',[0,-353,45],lock],
   51:[[0,62,110],'Ayar düğmesi|Control dial|Регулятор',[0,-103,139],'Alt gövde|Lower housing|Нижний корпус'],
   52:[[-29,117,-13],'Devre hortumu|Circuit hose|Шланг',[-76,-74,24],bag],
   53:[[-89,105,0],'Conta|Seal|Уплотнение',[0,-106,13],'Izgara|Grid|Решётка'],
-  54:[[-20,-33,13],'Esnek hortum|Flexible hose|Гибкая трубка',[35,-233,12],join],
+  54:[[257,-181,11],'Esnek hortum|Flexible hose|Гибкая трубка',[223,-370,12],join],
   55:[[0,54,52],'T bağlantı|T-piece|Тройник',[0,-121,9],'Y bağlantı|Y-piece|Тройник Y'],
   56:[[-175,-50,28],'Sap|Handle|Рукоятка',[80,-130,31],'Bıçak|Blade|Клинок'],
   57:[[-15,91,45],'Üst hazne|Upper chamber|Верхняя камера',[55,-58,122],join],
@@ -73,7 +73,7 @@ for(const [id,[p,a,q,b]] of Object.entries(accessories))smsParts[id]=[['',p,a],[
    0:{padHeadBack:[-.24,.71],deckHeadBack:[-.23,.18],padRight:[.15,.55,.18],padLeft:[.15,.73,-.18],hingeBack:[0,.04],standBack:[-.16,.44,-.21],leadBack:[-.73,-.29,.24],base:[-.13,-.42],column:[0,-.1],frame:[0,.04],carriage:[0,.04],deck:[0,.21],pad:[0,.64],rails:[.24,-.11,.25],near:[.49,.19,.28],far:[-.38,.31,-.28],pole:[-.35,.23],remote:[-.73,-.29,.24],pcb:[.43,-1.2]},
    5:{base:[0,-.32],frame:[0,.01],drawers:[.62,-.25],tray:[.46,.01,.25],screen:[.23,.39],monitorBellows:[.23,.39],flow:[-.7,.32],vapor:[.93,.2],absorber:[-.52,-.13],pcb:[-1.06,-.02]},
    8:{base:[.33,.36],arm:[-.19,.25],joint:[-.32,.07],head:[.06,.07],led:[.36,-.52],handle:[-.39,-.59,.19],pcb:[-.94,-.68]},
-   13:{base:[0,-.35],column:[.03,-.08],seat:[0,.39],foot:[-.51,.35],back:[.33,.3],deck:[-.18,.13],rails:[-.56,-.03,.21],pcb:[.93,-.48]},
+   13:{base:[0,-.35],column:[.03,-.08],seat:[0,.39],foot:[-.51,.35],footDeck:[-.51,.13],footRails:[-.66,-.03,.21],back:[.33,.3],deck:[-.18,.13],rails:[-.56,-.03,.21],pcb:[.93,-.48]},
    15:{top:[0,.51],deck:[0,.21],frame:[0,-.24],wheels:[0,-.52],scissors:[0,0],piston:[.29,.04],pedal:[.52,-.03]},
    22:{base:[.56,-.43],keys:[-.13,.87,.11],cord:[-.59,-.78],pcb:[-.78,.15]}
  };

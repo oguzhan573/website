@@ -8,7 +8,7 @@ window.smsInstrument=function(i){
   const precision=smsPrecision(i);
   if(precision)return precision;
   const T=THREE;
-  const {block:b,disc:d,rod:r,ring,rail,pipe:p,ball,grid,build,mix,turn,skin,rect,pivot,part}=smsModelKit(i);
+  const {block:b,disc:d,rod:r,ring,rail,pipe:p,ball,grid,build,mix,turn,skin,rect,pivot,part,push}=smsModelKit(i);
   const S=[-1,1], C='chrome', M='steel', W='white', B='leather', K='rubber', G='graphite', P='pearl';
   let model, pins, heading=.38,elevation=.23;
   function wheel(x,y,z,R=27){
@@ -39,12 +39,12 @@ window.smsInstrument=function(i){
       b('thread',...at(0,14,s*(width*.5-.3)),length-32,3,3,1,a);
       b('thread',...at(s*(length*.5-.3),14,0),3,3,width-32,1,a);
     }
-    if(i===13)part('deck');
+    if(i===13)part(x<0?'footDeck':'deck');
     const backPad=i<4&&x<-260;
     const headPad=backPad&&(i===3?y<-550:x<-900);
     if(backPad)part(headPad?'headPlateBack':'plateBack');
     b(M,...at(0,47,0),length-12,28,width-14,6,a);
-    if(i===13)part('rails');
+    if(i===13)part(x<0?'footRails':'rails');
     if(backPad)part(headPad?'headRailBack':'railBack');
     for(const s of S){
       if(i===1&&z*s<0)continue;
@@ -85,14 +85,19 @@ window.smsInstrument=function(i){
       });
       for(const side of S){
         b('slate',...back(276,-29,side*227),523,53,139,26,-.956);
-        b('slate',0,-25,side*234,491,40,119,19);
         d('trim',270,52,265*side,46,65);
         rail(M,[130,100,190*side],[374,-85,190*side],42);
-        rail(M,[-122,74,190*side],[-525,71,190*side],28);
         rail('trim',back(0,53,side*213),back(550,53,side*213),23);
       }
-      for(let j=0;j<7;j++)b('bluegrey',...back(38+j*72,-43,0),67,12,317,6,-.956);
-      for(let j=0;j<6;j++)b('bluegrey',-198+80*j,-31,0,74,13,344,6);
+      for(let j=0;j<6;j++)b('slate',...back(38+j*72,-46,0),69,15,317,7,-.956);
+      part('seat');
+      for(const side of S)b('slate',0,-25,side*234,491,40,119,19);
+      for(let j=0;j<6;j++)b('slate',-198+80*j,-32,0,77,15,344,7);
+      part('foot');
+      for(const side of S)b('slate',-443,-22,side*231,350,40,127,19);
+      for(let j=0;j<3;j++)b('slate',-554+111*j,-29,0,108,14,335,6);
+      part('footDeck');
+      for(const side of S)rail(M,[-250,74,190*side],[-525,71,190*side],28);
       pins=[back(275,-52,0),[0,390,187]];return;
     }
     b(G,0,732,0,814,40,404,17);
@@ -409,7 +414,7 @@ window.smsInstrument=function(i){
     heading=i===28?-.7:i===36?.75:-.36;
     if(i===28)elevation=.65;
     if(i===16){
-      p(C,[[0,422,0],[0,28,0],[20,1,0],[413,0,0],[439,-47,0]],8);
+      p(C,[[0,422,0],[0,55,0],[3,22,0],[19,4,0],[56,0,0],[365,0,0],[408,-3,0],[430,-17,0],[439,-47,0]],8,80,18);
       part('lock');b(M,0,333,0,44,53,44,5);dial(0,331,24,19);
       b(C,0,349,-31,54,8,28,2);bolt(0,351,24);
     }
@@ -439,9 +444,11 @@ window.smsInstrument=function(i){
       for(const s of S)for(const q of S)bolt(146*s,76*q,-30,-1);
     }else if(i===19){
       for(const s of S){
-        part('pad');const arc=u=>u*2.92+.11;
-        grid(B,64,18,(u,v)=>[(86+25*Math.cos(2*Math.PI*v))*Math.cos(arc(u)),s*(16+(86+25*Math.cos(2*Math.PI*v))*Math.sin(arc(u))),35*Math.sin(2*Math.PI*v)]);
-        for(const q of S)b(B,86*q,27*s,0,49,27,69,10);
+        part('pad');
+        const outer=[[-100,22],[-100,81],[-77,115],[77,115],[100,81],[100,22]];
+        const arch=Array.from({length:35},(_,j)=>[54*Math.cos(j*Math.PI/34),22+67*Math.sin(j*Math.PI/34)]);
+        const outline=new T.Shape([...outer,...arch].map(([x,y])=>new T.Vector2(x,y*s)));
+        push(B,new T.ExtrudeGeometry(outline,{depth:55,bevelThickness:6,bevelSize:6,bevelSegments:5}).translate(0,0,-27.5));
         part('mount');r(C,[0,116*s,0],[0,229*s,0],8);
         r(M,[0,180*s,0],[149,180*s,0],10);
         b(M,0,180*s,0,29,51,37,7);dial(0,s*180,22,11);

@@ -92,7 +92,7 @@ Ana menüde **Sanal ameliyathane** bağlantısından odayı açın. İlgili ür�
 
 ## Hakkımızda ve ihracat
 
-- Kurumsal menüsü Hakkımızda, Yerli üretim ve Blog bölümlerine gider. Üretim tesisimiz penceresinde beş aşama sırayla aydınlanır. Bir aşamaya dokunarak ayrıntıları okuyabilirsiniz. Ülke seçimi Ankara’dan temsili noktaya kuş uçuşu mesafeyi gösterir. Distribütörlük ve iş ortaklığı formları e-posta taslağı hazırlar.
+- Kurumsal menüsü Hakkımızda ve Yerli üretim bölümlerine gider. Üretim tesisimiz penceresinde beş aşama sırayla aydınlanır. Bir aşamaya dokunarak ayrıntıları okuyabilirsiniz. Ülke seçimi Ankara’dan temsili noktaya kuş uçuşu mesafeyi gösterir. Distribütörlük ve iş ortaklığı formları e-posta taslağı hazırlar.
 
 - Açıklamalar, sayaçlar ve ülkeler `js/about.js` içinde düzenlenebilir. 100+ satış değeri proje talebinde verilen örnektir. Yayına almadan önce gerçek sayıyı kontrol edin.
 - [Natural Earth](https://www.naturalearthdata.com/) kıyı çizgileri world-atlas 2 üzerinden alınmıştır. Küredeki konumlar ülkeleri temsilen seçilmiş şehirlerdir. Bunlar müşterilerin veya teslimat adreslerinin koordinatları değildir.

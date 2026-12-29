@@ -72,6 +72,12 @@
        shifts.set(s<0?'armL':'armR',V(s*.23,-.37,.25));
      }
    }
+   if(i>=37&&i<=41){
+     shifts.set('hose',V(0,0,0));
+     shifts.set('trap',V(i===39?-.3:.19,.36,.11));
+     shifts.set('trapB',V(.55,.13,.08));
+     shifts.set('cuff',V(.32,i<39?-.29:.25,.2));
+   }
    if(i===48){
      shifts.set('cup',V(-.25,.23,-.67));
      shifts.set('base',V(0,0,0));
@@ -194,9 +200,9 @@
      const height=scale*116*motion('lift'),swing=demo.room?demo.angle??(run&&demo.power>0?.13*Math.sin(time*.68):0):.41*motion('arm');
      const tilt=motion(i<4?'trend':'tilt')*.115;
      // Roll around the long axis of the tabletop, before pitching the whole assembly.
-     const lateral=pose?pose.lateral*(i===0?.38:.29):run&&i<4&&(demo.axis==='all'||demo.axis==='lateral')
+     const lateral=pose?motion('lateral')*(i===0?.38:.29):run&&i<4&&(demo.axis==='all'||demo.axis==='lateral')
        ?Math.sin(time*1.13)*Math.min(1,time)*(demo.axis==='all'?.12:i===0?.38:.29):0;
-     const slide=pose?pose.slide*scale*(i===0?200:125):run&&i<4&&(demo.axis==='all'||demo.axis==='slide')
+     const slide=pose?motion('slide')*scale*(i===0?200:125):run&&i<4&&(demo.axis==='all'||demo.axis==='slide')
        ?scale*(i===0?200:125)*Math.sin(time*1.13):0;
      extra.visible=run&&!demo.room;extra.position.setScalar(0);extra.quaternion.identity();
      if(piston)piston.position.y=local(0,(i===0?140:i===13?-618:-642)+282,0).y+height;
@@ -226,7 +232,7 @@
            m.position.y=min*(1-m.scale.y);
          }else{
            if(/Back$|^back$|^pole$|^remote$/.test(p))turn(m,back,Z,(i===13?-.48:i===3?.76:-.53)*motion('back'));
-           if(/Right$|Left$|^foot$/.test(p)){
+           if(/Right$|Left$|^foot(Deck|Rails)?$/.test(p)){
              const side=/Right$/.test(p)?1:/Left$/.test(p)?-1:0;
              if(i===0||i===1)turn(m,i===1?local(249,-55,side*147):feet,Y,-side*(i===1?.38:.22)*motion('legs'));
              turn(m,feet,Z,(i===3&&side===1?1.32:i===13?.24:-.23)*motion('legs'));

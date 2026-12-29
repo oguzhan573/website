@@ -409,6 +409,7 @@ const materials=window.smsFinishMaterials={
  opal:make(0xd7e4ef,.12,.28,{transparent:true,opacity:.65,depthWrite:false}),
  tint:make(0xc78b32,.2,.18,{transparent:true,opacity:.32,depthWrite:false}),
  smoke:make(0x545f70,.6,.12,{transparent:true,opacity:.56,depthWrite:false}),
+ mist:make(0xb6ccdc,.03,.39),circuitBlue:make(0x639edc,.025,.36),
  ice:make(0x7dcae6,.09,.42),
  aqua:make(0x39b8dc,.04,.44),sky:make(0x4d9cca,.04,.37),purple:make(0x663680,.1,.44),yellow:make(0xf2b71f,.15,.37)
 };

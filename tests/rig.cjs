@@ -51,6 +51,20 @@ for(let i=0;i<60;i++){
    }
  }
  const component=name=>root.children.find(m=>m.userData.piece===name);
+ if(i===13){
+   meta.demo={mode:'run',pose:{back:.6,legs:.75}};
+   meta.rig(0,key);root.updateMatrixWorld(true);
+   for(const p of ['footDeck','footRails'])assert.ok(component('foot').matrix.equals(component(p).matrix));
+   assert.notEqual(component('foot').quaternion.z,0);
+   assert.equal(component('seat').quaternion.z,0);
+ }
+ if(i>=37&&i<=41){
+   const parts=new Set(meta.callouts.map(c=>c.key));
+   assert.equal(parts.has('trap'),i<40);
+   assert.equal(parts.has('trapB'),i===38);
+   for(const p of ['hose','cuff'])assert.ok(parts.has(p));
+   for(const m of root.children)if(m.isMesh)assert.ok(m.geometry.attributes.position.array.every(Number.isFinite));
+ }
  if(i<4){
    for(const direction of [1,-1]){
      meta.demo={mode:'run',axis:'slide',time:direction===1?1.4:4.2};

@@ -80,6 +80,32 @@ window.smsModelKit = function(index){
     const curve=new T.CatmullRomCurve3(pts.map(vector));
     push(m,new T.TubeGeometry(curve,steps,r,sides,false));
   }
+  // Sweep a single pleated wall along the centreline instead of stacking
+  // cylinders. Ring spacing is measured by arc length, even in tight bends.
+  function corrugated(m,pts,radius){
+    const path=new T.CatmullRomCurve3(pts.map(vector));
+    path.arcLengthDivisions=640;
+    const length=path.getLength(),folds=Math.max(1,Math.round(length/(radius*.49)));
+    const steps=folds*4,sides=14;
+    const geo=new T.TubeGeometry(path,steps,radius,sides,false);
+    const pos=geo.attributes.position,nor=geo.attributes.normal;
+    const origin=new V(),normal=new V(),point=new V();
+    for(let j=0;j<=steps;j++){
+      const phase=j*Math.PI/2;
+      path.getPointAt(j/steps,origin);
+      const R=radius*(.91+.12*Math.cos(phase));
+      const tilt=radius*.12*folds*2*Math.PI/length*Math.sin(phase);
+      for(let k=0;k<=sides;k++){
+        const n=j*(sides+1)+k;
+        normal.fromBufferAttribute(nor,n);
+        point.copy(origin).addScaledVector(normal,R);
+        pos.setXYZ(n,point.x,point.y,point.z);
+        normal.addScaledVector(geo.tangents[j],tilt).normalize();
+        nor.setXYZ(n,normal.x,normal.y,normal.z);
+      }
+    }
+    push(m,geo);
+  }
   function ball(m,x,y,z,w,h=w,d=w){
     const g=new T.SphereGeometry(1,24,14);g.scale(w,h,d);g.translate(x,y,z);push(m,g);
   }
@@ -130,5 +156,5 @@ window.smsModelKit = function(index){
     }
     return group;
   }
-  return {mix,add,shift,center,skin,quad,rect,loft,block,rod,rail,pipe,ball,disc,ring,grid,build,turn,pivot,part};
+  return {mix,add,shift,center,push,skin,quad,rect,loft,block,rod,rail,pipe,corrugated,ball,disc,ring,grid,build,turn,pivot,part};
 };

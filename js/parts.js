@@ -110,7 +110,7 @@ water|Su haznesi|Water chamber|Водосборник`.split('\n').map(row=>{
    4:'gauges:gauge absorber:absorber',5:'flow:flow absorber:absorber',6:'gauges:gauge',7:'glass:tank',
    8:'base:ceiling handle:control',13:'rails:rail column:column',14:'wheels:wheel pedal:pedal',15:'wheels:wheel pedal:pedal',
    19:'base:shaft',20:'jaw:jaw',22:'base:body',24:'rod:shaft',25:'rod:shaft',26:'base:body',27:'knob:lock',28:'mount:clamp',
-   29:'roller:upper armL:lever',30:'base:body',33:'knob:lock',37:'cuff:port',38:'cuff:port',39:'cuff:port',45:'minus:minus',
+   29:'roller:upper armL:lever',30:'base:body',33:'knob:lock',37:'cuff:port',38:'cuff:port trapB:trap',39:'cuff:port',45:'minus:minus',
    51:'port:port tank:tank',52:'cuff:port',57:'gauge:gauge',59:'hose:hose'
  };
  for(const i of [9,10,11,12])additional[i]='handle'+(i===9?'L':'R')+':grasp '+(i%2?'arm'+(i===9?'L':'R')+':arm':'base:ceiling');
@@ -137,12 +137,12 @@ water|Su haznesi|Water chamber|Водосборник`.split('\n').map(row=>{
   22:{cord:[-105,-91,-10],keys:[-78,24,28],base:[145,46,18]},
   24:{rod:[192,55,10]},
   25:{rod:[-128,119,26]},
-  37:{hose:[74,115,-41],trap:[-160,-30,-28],cuff:[180,-47,0]},
-  38:{hose:[-79,148,39],trap:[162,-31,9],cuff:[-12,131,35]},
-  40:{hose:[-165,94,-18],cuff:[110,145,27]},41:{hose:[206,-88,0],cuff:[-169,157,0]}
+  37:{hose:[42,-157,11],trap:[377,-48,15],cuff:[384,-427,8]},
+  38:{hose:[128,-135,10],trap:[256,-39,18],trapB:[275,-115,-9],cuff:[404,-362,18]},
+  39:{hose:[221,-397,16],trap:[74,-66,21],cuff:[447,-170,12]},
+  40:{hose:[160,-327,40],cuff:[420,-55,28]},41:{hose:[424,-417,4],cuff:[311,-26,22]}
  };
  anchors[6]={...anchors[4],basket:[14,-312,115],mount:[-243,168,24]};
- anchors[39]=anchors[37];
  const maps=Object.fromEntries(Object.entries(designs).map(([id,row])=>[id,row.split(' ').map(s=>s.split(':'))]));
  window.smsPartNames=(i,lang)=>maps[i].map(([,name])=>description(name,lang));
  window.smsOverview=window.smsPartNames;

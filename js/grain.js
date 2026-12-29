@@ -11,10 +11,10 @@
 }
 @group(0) @binding(0) var<uniform> u: Uniforms;
 
-const HUE: f32 = 0.937203825;
-const HUE_SPREAD: f32 = -0.466894358;
+const HUE: f32 = 0.688;
+const HUE_SPREAD: f32 = -0.141;
 const HUE_TRAVEL: f32 = 2.4791739;
-const CHROMA: f32 = 0.138316095;
+const CHROMA: f32 = 0.084;
 const LIGHTNESS: f32 = 0.502264261;
 const COLOUR_CYCLE: f32 = 0.118569732;
 const THETA: f32 = 2.12304282;
@@ -140,7 +140,7 @@ fn blueNoise(p: vec2f, frame: f32) -> f32 {
 @group(0) @binding(1) var sceneSampler: sampler;
 @group(0) @binding(2) var tScene: texture_2d<f32>;
 
-const STRENGTH: f32 = 1.29438734;
+const STRENGTH: f32 = 0.43;
 const SCALE: f32 = 0.836619079;
 const SEED: f32 = 0.122964486;
 
@@ -489,7 +489,7 @@ precision highp float;
 precision highp int;
 uniform float time,pixelRatio;
 uniform vec2 resolution;
-const vec3 darkBackground=vec3(9./255.),lightBackground=vec3(1.);
+const vec3 darkBackground=vec3(9.,27.,36.)/255.,lightBackground=vec3(1.);
 const float lightMode=0.;
 out vec4 outColor;
 uvec3 pcg3d(uvec3 p) {
@@ -499,10 +499,10 @@ uvec3 pcg3d(uvec3 p) {
   v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y;
   return v;
 }
-const float HUE = 0.937203825;
-const float HUE_SPREAD = -0.466894358;
+const float HUE = 0.688;
+const float HUE_SPREAD = -0.141;
 const float HUE_TRAVEL = 2.4791739;
-const float CHROMA = 0.138316095;
+const float CHROMA = 0.084;
 const float LIGHTNESS = 0.502264261;
 const float COLOUR_CYCLE = 0.118569732;
 const float THETA = 2.12304282;
@@ -612,7 +612,7 @@ void main(){
   float size = max(1.,pixelRatio*1.6*0.836619079);
   vec2 n=vec3(pcg3d(uvec3(ivec3(floor(vec3(frag/size,time*24.)))+0x4000))).xy/4294967295.;
   float shade=clamp(dot(ink,vec3(.2126,.7152,.0722)),0.,1.);
-  ink+=(n.x+n.y-1.)*(.035+.4*shade*(1.-shade))*1.29438734;
+  ink+=(n.x+n.y-1.)*(.035+.4*shade*(1.-shade))*0.43;
   color=darkBackground+clamp(ink,0.,1.);
   color+=(blueNoise(frag,floor(time*24.))-.5)/255.;
   outColor=vec4(clamp(color,0.,1.),1.);
@@ -699,7 +699,7 @@ void main(){
     document.addEventListener("visibilitychange", refresh);
     try {
       if (!navigator.gpu) return fallback();
-      const gpu = await createShader(canvas, { theme: "dark", autoplay: false, onError: fallback });
+      const gpu = await createShader(canvas, { theme: "dark", background: { dark: "#091b24" }, autoplay: false, onError: fallback });
       if (!usingGL) {
         renderer = gpu;
         enable(true);

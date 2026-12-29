@@ -344,12 +344,6 @@
     showDialog(label('request'),true);
   });
 
-  all('[data-post]').forEach(button=>button.onclick=()=>{
-    const id=button.dataset.post;
-    const link=id==='cnc'?'cnc.html':'urunler.html?grup='+(id==='table'?'ameliyat-masalari':'lambalar');
-    content.innerHTML='<article class="post-copy"><p>'+label(id+'Article').split('~').join('</p><p>')+'</p><a class="action" href="'+link+'">'+label(id==='cnc'?'cncInspect':'view')+icon('arrow')+'</a></article>';
-    showDialog(label(id+'Post'));
-  });
   setPaused(reduced.matches);
   translate(new URLSearchParams(location.search).get('lang')||recall('smsmed-lang')||'tr');
   if($('#mail-form'))mountForm($('#mail-form'),false);

@@ -1,7 +1,8 @@
 *{box-sizing:border-box}
-:root{color-scheme:dark;--edge:max(5vw,calc((100vw - 1340px)/2));--cyan:#95e9ff;--line:#759ecc45;--display:'Chakra Petch',Manrope,sans-serif}
+:root{color-scheme:dark;--edge:max(5vw,calc((100vw - 1340px)/2));--cyan:var(--accent);--line:var(--rule);--display:'Chakra Petch',Manrope,sans-serif}
 html{scroll-behavior:smooth;scroll-padding-top:30px}
-#machining{color:#f0f6ff;background:radial-gradient(ellipse at 12% 15%,#0a3365aa,transparent 46%),radial-gradient(ellipse at 94% 68%,#30135066,transparent 44%),#030b1e;background-attachment:fixed;margin:0;font:500 15px/1.62 Manrope,sans-serif}
+#machining{color:var(--text);isolation:isolate;background:var(--canvas);margin:0;font:500 15px/1.62 Manrope,sans-serif}
+#machining:before{content:"";position:fixed;inset:0;pointer-events:none;background:var(--page-light);z-index:-1}
 .top,footer,main{margin:0 var(--edge)}
 .top,footer{display:flex;align-items:center;gap:clamp(18px,3vw,48px);padding:23px 0;border-bottom:1px solid var(--line);font-size:14px}
 .top img{width:102px;display:block}
@@ -13,7 +14,7 @@ button{font:inherit;background:none;border:0}
 button:focus-visible,a:focus-visible,canvas:focus-visible,summary:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
 h1,h2,p{margin:0}
 h1,h2{font:600 clamp(30px,4.8vw,77px)/1.06 var(--display);letter-spacing:-.038em}
-h1{margin:clamp(26px,3vw,48px) 0 12px;background:linear-gradient(110deg,#fff,#a5dbff 40%,#6096ff);background-clip:text;color:transparent}
+h1{margin:clamp(26px,3vw,48px) 0 12px;background:linear-gradient(110deg,#fff,#c4e3ed 40%,var(--cyan));background-clip:text;color:transparent}
 .introText,#description,details p{color:#c2d7ed;max-width:85ch}
 #parts{display:flex;gap:clamp(14px,3.3vw,50px);margin-top:26px;border-bottom:1px solid var(--line)}
 #parts button{border-bottom:2px solid transparent;padding:9px 0 12px;color:#acc2dc;display:flex;align-items:center;gap:12px;font-size:clamp(13px,1.2vw,18px);text-align:left}
@@ -26,7 +27,7 @@ h1{margin:clamp(26px,3vw,48px) 0 12px;background:linear-gradient(110deg,#fff,#a5
 #material{color:#afd2e8;letter-spacing:.02em;font:500 15px var(--display);text-align:right}
 .pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border:1px solid var(--line);overflow:hidden;border-radius:16px}
 .model,.drawing{position:relative;min-width:0;padding:20px;display:flex;flex-direction:column}
-.model{background:radial-gradient(ellipse at 51% 60%,#226d92a3,transparent 66%),linear-gradient(145deg,#12305b,#050f23 76%)}
+.model{background:radial-gradient(ellipse at 51% 60%,#38738894,transparent 66%),linear-gradient(145deg,#183b48,#0b202c 76%)}
 .model:before{content:"";position:absolute;inset:11% 7% 21%;background:repeating-radial-gradient(circle,transparent 0 51px,#b1ddff20 51px 52px,transparent 52px 81px);mask-image:radial-gradient(ellipse,black 16%,transparent 72%);pointer-events:none}
 .caption{text-transform:uppercase;font-size:12px}
 .caption b{font-weight:600}
@@ -99,12 +100,12 @@ h1{margin:clamp(26px,3vw,48px) 0 12px;background:linear-gradient(110deg,#fff,#a5
 #steps:before,#steps:after{content:"";position:absolute;left:calc(var(--node)/2 - 1px);width:2px;top:calc(var(--row)/2);bottom:calc(var(--row)/2);background:#25465f;z-index:-1}
 #steps:after{background:var(--cyan);box-shadow:0 0 12px #53cbff99;clip-path:inset(0 0 calc(100% - var(--progress)) 0);transition:clip-path .7s}
 #steps button{display:flex;align-items:center;gap:clamp(12px,1.5vw,21px);height:var(--row);width:100%;padding:0;color:#a4bad1;text-align:left;line-height:1.2}
-#steps button span{width:var(--node);height:var(--node);flex:none;display:grid;place-items:center;border:1px solid #365771;background:#071b32;border-radius:50%;font:600 14px var(--display);transition:background .3s,color .3s}
+#steps button span{width:var(--node);height:var(--node);flex:none;display:grid;place-items:center;border:1px solid #365771;background:var(--surface);border-radius:50%;font:600 14px var(--display);transition:background .3s,color .3s}
 #steps .done span{color:var(--cyan);border-color:#7dcad9}
 #steps [aria-pressed=true] span{background:var(--cyan);color:#07172c;box-shadow:0 0 0 5px #76ddff16,0 0 24px #76ddff40}
 #steps strong{font:500 clamp(15px,1.5vw,23px)/1.22 var(--display)}
 #steps button:is(:hover,[aria-pressed=true]){color:white}
-#station{background:linear-gradient(145deg,#0c2d48c9,#081630ce);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,2.3vw,36px);min-height:435px}
+#station{background:linear-gradient(145deg,#163845e8,#102b37df);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,2.3vw,36px);min-height:435px}
 .station-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
 #step-count{font:600 13px var(--display);color:var(--cyan);text-transform:uppercase;letter-spacing:.08em}
 #playRoad{font-size:13px;padding:0 14px;min-width:90px}
@@ -151,7 +152,7 @@ h1{margin:clamp(26px,3vw,48px) 0 12px;background:linear-gradient(110deg,#fff,#a5
 .film{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:space-between;min-height:clamp(420px,61svh,760px)}
 .film video,.film:before{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mask-image:linear-gradient(to bottom,#000 55%,#000e 68%,#0008 81%,#0002 93%,transparent 100%)}
 .film video{object-fit:cover;object-position:50% 39%;opacity:.84;z-index:-2}
-.film:before{content:"";z-index:-1;background:linear-gradient(90deg,#02091ec7,transparent 65%),linear-gradient(180deg,#021029d9,transparent 29%,#01112a22 52%,#030b1ef5)}
+.film:before{content:"";z-index:-1;background:linear-gradient(90deg,#06161ed9,transparent 65%),linear-gradient(180deg,#081922dc,transparent 29%,#091b2422 52%,#091b24f5)}
 .film .top{color:white;border-bottom-color:#bdddff30}
 .film-copy{margin:0 var(--edge);padding:95px 0 clamp(35px,6vh,82px);position:relative}
 .film h1{margin:0 0 16px;font-size:clamp(39px,5.4vw,90px);background:none;color:white;text-shadow:0 2px 24px #00122555}
@@ -174,7 +175,7 @@ footer{flex-wrap:wrap}
  #machines .tools .detail{order:5;height:33px;font-size:13px}
 }
 #machines .tools{flex-wrap:wrap}
-#machines .door{padding:0 16px;font-size:14px;background:#174463;color:#e6faff}
+#machines .door{padding:0 16px;font-size:14px;background:#225463;color:#e6faff}
 #machines .door:hover{background:#216183}
 #machines .area{height:clamp(300px,27vw,450px)}
 #machines .model:before{background:radial-gradient(ellipse 46% 12% at 50% 80%,#010614c9,transparent);inset:0;mask-image:none}
