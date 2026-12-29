@@ -24,7 +24,7 @@ window.smsShowcase=()=>{
    search.type='search';search.placeholder=pick('search');search.setAttribute('aria-label',search.placeholder);
    const family=document.createElement('select');family.setAttribute('aria-label',pick('category'));
    family.add(new Option(pick('catalog'),-1));
-   groups.forEach((g,j)=>family.add(new Option(smsLocale.pick(g.name),j)));
+   sections.forEach((name,j)=>family.add(new Option(smsLocale.pick(name),j)));
    const tools=document.createElement('div');tools.className='doc-tools';
    const kinds=document.createElement('div');kinds.className='doc-kinds';
    let sheets=false;
@@ -44,11 +44,11 @@ window.smsShowcase=()=>{
    const extra=items.map(item=>smsRecords.documents.filter(d=>d.product===item.id));
    function list(){
      results.replaceChildren();
-     family.querySelectorAll('option').forEach(o=>{if(+o.value!==-1)o.hidden=!sheets&&!docs.some(item=>Math.min(item.section,5)===+o.value&&(item.sheet||extra[item.i].length))});
+     family.querySelectorAll('option').forEach(o=>{if(+o.value!==-1)o.hidden=!sheets&&!docs.some(item=>item.section===+o.value&&(item.sheet||extra[item.i].length))});
      for(const item of docs){
        const i=item.i;
        if(!sheets&&!item.sheet&&!extra[i].length)continue;
-       if(+family.value!==-1&&Math.min(item.section,5)!==+family.value)continue;
+       if(+family.value!==-1&&item.section!==+family.value)continue;
        const labels=[name(i),...item.name];
        if(!sheets)for(const doc of extra[i])labels.push(...doc.title);
        if(!clean(labels.join(' ')).includes(clean(search.value)))continue;

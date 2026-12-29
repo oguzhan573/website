@@ -1,12 +1,27 @@
 (() => {
   const $=q=>document.querySelector(q);
-  const slug=new URLSearchParams(location.search).get('grup');
+  const params=new URLSearchParams(location.search);
+  const slug=params.get('grup');
   const single=items.findIndex(x=>x.id===document.body.dataset.product);
   const group=single>=0?Math.min(5,items[single].section):groups.findIndex(g=>g.slug===slug);
   const lang=smsLocale.initPage();
   let paused=matchMedia('(prefers-reduced-motion:reduce)').matches;
   const t=a=>smsLocale.pick(a,lang),label=k=>t(copy[k]);
-  const first=single>=0?single:group<0?0:items.findIndex(item=>item.id===groups[group].photo);
+  const spareGroups=[
+    {section:5,slug:'ameliyat-masasi',photo:groups[5].photo},
+    {section:6,slug:'anestezi',photo:'anestezi_aksesuar-15'}
+  ];
+  const spare=single<0&&group===5?(spareGroups.find(s=>s.slug===params.get('tur'))||spareGroups[0]):null;
+  const first=single>=0?single:group<0?0:items.findIndex(item=>item.id===(spare?.photo||groups[group].photo));
+  const language=params.has('lang')?smsLocale.codes[lang]:null;
+  function catalogHref(section){
+    const query=new URLSearchParams();
+    const part=spareGroups.find(s=>s.section===section);
+    if(section>=0)query.set('grup',groups[part?5:section].slug);
+    if(part)query.set('tur',part.slug);
+    if(language)query.set('lang',language);
+    return 'urunler.html'+(query.toString()?'?'+query:'')+(part?'#liste':'');
+  }
   const title=single>=0?t(items[single].name):group<0?label('catalog'):t(groups[group].name);
   const film=$('#product-film');
   const shot=groups[group]?.slug||'katalog';
@@ -27,7 +42,7 @@
   }).observe(film);
   document.addEventListener('visibilitychange',updateFilm);
   addEventListener('pageshow',updateFilm);
-  document.title=title+' | SMSMED';
+  document.title=(spare?t(sections[spare.section]):title)+' | SMSMED';
   $('#family').textContent='SMSMED  /  '+label('products');
   $('h1').textContent=title;
   $('#caption').textContent=t(items[first].name);
@@ -45,8 +60,23 @@
   search.placeholder=label('search');
   search.setAttribute('aria-label',search.placeholder);
   select.setAttribute('aria-label',label('category'));
-  [label('catalog'),...groups.map(g=>t(g.name)),...sections.slice(5).map(t)].forEach((s,i)=>select.add(new Option(s,i-1)));
-  select.value=group;
+  if(spare){
+    const nav=document.createElement('nav');
+    nav.className='spare-tabs';
+    nav.setAttribute('aria-label',title);
+    for(const part of spareGroups){
+      const link=document.createElement('a'),count=document.createElement('span');
+      link.href=catalogHref(part.section);
+      if(part===spare)link.setAttribute('aria-current','page');
+      count.textContent=items.filter(item=>item.section===part.section).length;
+      link.append(t(sections[part.section]),count);
+      nav.append(link);
+    }
+    $('#liste').prepend(nav);
+  }
+  const categories=spare?groups.map(g=>g.name):sections;
+  [label('catalog'),...categories.map(t)].forEach((s,i)=>select.add(new Option(s,i-1,i-1===group,i-1===group)));
+  addEventListener('pageshow',()=>{select.value=group});
   const reduce=matchMedia('(prefers-reduced-motion:reduce)');
   const T=window.THREE;
   const surface=document.createElement('canvas');
@@ -285,7 +315,7 @@
     if(moving)frame=requestAnimationFrame(render);
   }
   function clean(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('ı','i').replace(/[^\p{L}0-9]/gu,'')}
-  const urlFor=i=>'urun/'+items[i].id+'.html';
+  const urlFor=i=>'urun/'+items[i].id+'.html'+(language?'?lang='+language:'');
   function actions(article,i){
     const links=article.querySelector('.links');
     const add=(key,click,href)=>{
@@ -293,7 +323,7 @@
       if(href)el.href=href;else el.onclick=click;
       links.insertBefore(el,links.lastChild);
     };
-    add(single<0?'details':'catalog',null,single<0?urlFor(i):'urunler.html?grup='+groups[group].slug);
+    add(single<0?'details':'catalog',null,single<0?urlFor(i):catalogHref(items[i].section));
     add('print',()=>{
       const details=article.querySelector('details'),wasOpen=details.open;
       details.open=true;article.classList.add('printing');
@@ -308,10 +338,10 @@
   function filter(){
     for(const [el,v] of views)if(!v.hero){active.delete(el);observer.unobserve(el);layoutObserver.unobserve(el);views.delete(el)}
     const list=$('#results');list.replaceChildren();
-    const q=clean(search.value),key=+select.value;
+    const q=clean(search.value),key=spare?.section??group;
     const ids=single>=0?[single]:items.map((_,i)=>i).filter(i=>{
       const x=items[i];
-      return (key===-1||(key===5?x.section>=5:x.section===(key>5?key-1:key)))&&[...x.name,t(x.name)].some(n=>clean(n).includes(q));
+      return (key===-1||x.section===key)&&[...x.name,t(x.name)].some(n=>clean(n).includes(q));
     });
     if(ids.includes(first))ids.unshift(...ids.splice(ids.indexOf(first),1));
     clearTimeout(eviction);eviction=setTimeout(trimCache,1500);
@@ -358,10 +388,7 @@
     resume();
   });
   playback();filter();
-  select.onchange=()=>{
-    if(+select.value<6)location.href='urunler.html'+(+select.value<0?'':'?grup='+groups[+select.value].slug);
-    else{filter();scrollTo({top:$('.film').offsetHeight,behavior:'instant'})}
-  };
+  select.onchange=()=>{location.href=catalogHref(+select.value)};
   search.oninput=()=>{filter();scrollTo({top:$('.film').offsetHeight,behavior:'instant'})};
   addEventListener('motionchange',()=>{updateFilm();refresh()});addEventListener('resize',refresh);
   document.fonts.ready.then(refresh);
