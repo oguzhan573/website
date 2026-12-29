@@ -27,6 +27,7 @@ scissors|Makaslı mekanizma|Scissor lift|Подъёмник
 top|Tabla|Tabletop|Столешница
 xray|Röntgen tablası|X-ray tabletop|Рентген-стол
 lock|Sıkma düğmesi|Locking knob|Фиксатор
+upper|Üst minder|Upper pad|Верхняя подушка
 shaft|Destek mili|Support rod|Стержень
 frameArm|Çerçeve kolu|Frame arm|Рама
 clamp|Sabit mengene|Fixed clamp|Неподвижный зажим
@@ -109,12 +110,14 @@ water|Su haznesi|Water chamber|Водосборник`.split('\n').map(row=>{
    4:'gauges:gauge absorber:absorber',5:'flow:flow absorber:absorber',6:'gauges:gauge',7:'glass:tank',
    8:'base:ceiling handle:control',13:'rails:rail column:column',14:'wheels:wheel pedal:pedal',15:'wheels:wheel pedal:pedal',
    19:'base:shaft',20:'jaw:jaw',22:'base:body',24:'rod:shaft',25:'rod:shaft',26:'base:body',27:'knob:lock',28:'mount:clamp',
-   30:'base:body',33:'knob:lock',37:'cuff:port',38:'cuff:port',39:'cuff:port',45:'minus:minus',
+   29:'roller:upper armL:lever',30:'base:body',33:'knob:lock',37:'cuff:port',38:'cuff:port',39:'cuff:port',45:'minus:minus',
    51:'port:port tank:tank',52:'cuff:port',57:'gauge:gauge',59:'hose:hose'
  };
  for(const i of [9,10,11,12])additional[i]='handle'+(i===9?'L':'R')+':grasp '+(i%2?'arm'+(i===9?'L':'R')+':arm':'base:ceiling');
  for(const [i,extra] of Object.entries(additional))designs[i]+=' '+extra;
  const anchors={
+  29:{cushion:[-176,-1,223],base:[-230,-32,99],roller:[85,222,295],armL:[-154,-110,192]},
+  48:{cup:[-63,32,-55],ports:[36,-24,65]},
   0:{padHeadBack:[-1129,777,30],padBack:[-650,777,94],pad:[-70,778,0],padLeft:[681,775,-137],padRight:[661,775,137],
      rails:[70,707,276],railsRight:[571,707,275],deck:[-214,709,186],frame:[0,642,190],column:[118,376,176],base:[-305,119,135],
      hingeBack:[-969,690,270],near:[-167,792,411],nearBack:[-588,873,241],nearRight:[587,947,348],

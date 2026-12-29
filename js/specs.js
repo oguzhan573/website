@@ -109,6 +109,7 @@ window.smsSpecs=function(i,l=0){
   "24":["Kol minderi|Arm pad|Подушка","Sabit mengene|Fixed clamp|Неподвижный зажим"],
   "25":["Femur desteği|Femoral support|Опора бедра","Sabit mengene|Fixed clamp|Неподвижный зажим"],
   "28":["Bot kayışı|Boot strap|Ремешок","Taşıyıcı kol|Support arm|Опора"],
+  "29":["Üst minder|Upper pad|Верхняя подушка","Destek minderi|Support pad|Опорная подушка","Sıkma kolu|Tightening lever|Зажимной рычаг"],
   "48":["Hazne|Collector|Ёмкость","Bağlantı ucu|Connector|Штуцер"],
   "49":["Hazne|Collector|Ёмкость","Bağlantı ucu|Connector|Штуцер"],
   "50":["Hazne|Collector|Ёмкость","Bağlantı ucu|Connector|Штуцер"],
@@ -294,7 +295,7 @@ window.smsSpecs=function(i,l=0){
     // These are visible features, not measurements or a list of supplied parts.
     const pictured=smsParts[i]?.map(([,point,name])=>name)||labels;
     if(pictured.length){
-      const selected={16:[0],19:[0],21:[0],22:[0,2],23:[1],24:[0],25:[0],26:[1],29:[0],36:[0],53:[0]}[i];
+      const selected={16:[0],19:[0],21:[0],22:[0,2],23:[1],24:[0],25:[0],26:[1],36:[0],53:[0]}[i];
       const parts=selected?selected.map(k=>pictured[k]):pictured;
       row('@visible',parts.map(t).join(' · '));
     }

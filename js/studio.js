@@ -46,7 +46,6 @@ const accessories={
   17:[[-62,77,81],'Baş minderi|Head cushion|Подушка',[0,-198,65],lock],
   19:[[-86,43,33],'Diz minderi|Knee pad|Подушка колена',[149,-180,39],lock],
   26:[[-54,44,40],'2 × 5 tuş takımı|2 × 5 keypad|Клавиши 2 × 5',[205,0,12],'Kablo çıkışı|Cable outlet|Вывод кабеля'],
-  29:[[-80,122,44],'Üst minder|Upper pad|Верхняя подушка',[0,-198,65],lock],
   36:[[-65,13,89],'Destek minderi|Support pad|Подушка опоры',[0,-198,65],lock],
   42:[[-31,60,104],join,[0,-88,65],'Absorber haznesi|Absorber chamber|Камера абсорбера'],
   43:[[0,155,22],join,[20,-32,77],bag],

@@ -63,6 +63,21 @@
      shifts.set('grip',V(0,.3,0));
      shifts.set('clamp',V(0,-.3,0));
    }
+   if(i===29){
+     shifts.set('table',V(-.28,0,-.44));
+     shifts.set('roller',V(0,.46,.15));
+     shifts.set('base',V(0,0,0));
+     for(const s of [-1,1]){
+       shifts.set(s<0?'cushion':'saddleR',V(s*.26,.25,.44));
+       shifts.set(s<0?'armL':'armR',V(s*.23,-.37,.25));
+     }
+   }
+   if(i===48){
+     shifts.set('cup',V(-.25,.23,-.67));
+     shifts.set('base',V(0,0,0));
+     shifts.set('ports',V(.28,-.18,.66));
+     shifts.set('outlet',V(.29,.26,-.58));
+   }
    // Withdraw vertical posts along their bores before spreading the pads.
    if([24,25,27,31,33].includes(i)){
      const post=({24:'rod',25:'rod',27:'support',31:'base',33:'support'})[i];

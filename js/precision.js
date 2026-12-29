@@ -523,64 +523,191 @@ function boots(){
    rod(steel,[698,454,z],[720,408,z],4);
  }
 }
+// A pair of formed saddles on independently adjustable side arms. The
+// split table panels behind the kit give the rails their mounting surface.
+function proctology(){
+ const panel=make(0x777987,.015,.74,{roughnessMap:grain,bumpMap:grain,bumpScale:.04});
+ panel.userData.local=true;
+ const foam=pad.clone();
+ foam.color.set(0x30313a);foam.emissive.set(0x14151b);
+ foam.onBeforeCompile=pad.onBeforeCompile;foam.userData.local=true;
+ const saddle=()=>{
+   // Form the entire thickness around each trough, including the rounded
+   // lips. This keeps the underside continuous when viewed from below.
+   const g=new T.BoxGeometry(2,2,2,72,10,52),p=g.attributes.position;
+   for(let i=0;i<p.count;i++){
+     const u=p.getX(i),v=p.getY(i),w=p.getZ(i);
+     const x=100*u,z=126*w,dx=Math.max(0,Math.abs(x)-61),dz=Math.max(0,Math.abs(z)-84);
+     const d=Math.hypot(dx,dz),blend=Math.max(0,Math.abs(v)-.25)/.75;
+     const corner=Math.max(0,d-40)/Math.max(1,d);
+     const lip=(1-Math.sqrt(1-blend*blend))*5;
+     const across=(x-Math.sign(u)*dx*corner)*(1-lip/100);
+     const along=(z-Math.sign(w)*dz*corner)*(1-lip/126);
+     const t=along/126,a=across*.0126;
+     const radius=102+5*t-7*v;
+     const fall=38*Math.pow(Math.max(0,-t),3);
+     p.setXYZ(i,radius*Math.sin(a),103-radius*Math.cos(a)-fall+3*t,along);
+   }
+   g.computeVertexNormals();
+   return g;
+ };
+ const roller=new T.LatheGeometry([[0,-190],[23,-190],[28,-189],[31,-186],[32,-181],[32,181],[31,186],[28,189],[23,190],[0,190]].map(p=>new T.Vector2(...p)),72);
+ section='roller';
+ add(foam,roller.rotateZ(-pi/2),0,222,264);
+ for(const s of signs){
+   const x=s*111,side=s*230;
+   section='table';
+   box(panel,s*105,0,-49,205,550,81,19);
+   box(dark,s*105,-2,-93,200,525,13,5);
+   box(silver,s*105,-2,-101,187,506,5,2);
+   for(const ix of [-1,1])for(const y of [-229,0,229])screw(s*105+ix*76,y,-104,-1);
+   box(silver,side,2,-55,13,519,38,5);
+   for(const y of [-231,-105,109,221]){
+     X(steel,s*197,side,y,-55,12);
+     X(polished,side,side+s*8,y,-55,8);
+     rod(trim,[side+s*8,y,-55],[side+s*9,y,-55],3,3,6);
+   }
+   // Incline the backrest and its rail brackets as one assembly.
+   for(const y of [220,-50]){
+     box(steel,side,y,-38,26,32,38,5);
+     Z(dark,side,y,-21,-8,11);
+     Z(silver,side,y,-9,-4,10);
+   }
+   section='base';
+   tube(polished,[[side,216,-44],[side,221,219],[side,222,245],[s*224,222,258],[s*211,222,264],[s*192,222,264]],7.5,72,22);
+   section='roller';
+   X(welt,s*189,s*193,222,264,24);
+   X(silver,s*193,s*197,222,264,21,19);
+   X(polished,s*197,s*206,222,264,12,9);
+   section=s<0?'cushion':'saddleR';
+   add(foam,saddle(),x,-24,126);
+   add(welt,new T.RoundedBoxGeometry(57,7,85,4,3),x,-33,145);
+   box(steel,x,-38,145,51,5,78,2);
+   for(const offset of [-26,26])Y(polished,x,-43,-40,145+offset,5);
+   section=s<0?'armL':'armR';
+   const joint=s*102;
+   tube(polished,[[side,-51,1],[side,-34,112],[side,-32,148],[s*225,-35,161],[s*210,-40,166],[joint,-84,166]],6.8,64,20);
+   Y(silver,x,-52,-40,145,13,16);
+   rod(polished,[x,-48,145],[joint,-94,166],9);
+   rod(steel,[joint-4*s,-105,171],[joint+4*s,-66,156],16,17);
+   rod(silver,[joint-5*s,-109,173],[joint-4*s,-103,171],14,16);
+   Z(polished,joint,-99,172,195,9);
+   Z(trim,joint,-99,195,199,8);
+   Z(black,joint,-99,199,201,5);
+   const tip=[joint+53*s,-111,192];
+   rod(silver,[joint,-99,192],tip,3.5);
+   add(black,new T.SphereGeometry(7,24,14),...tip);
+ }
+ for(const parts of batches.values())for(const g of parts){
+   if(g.userData.section==='table')g.rotateX(-.17);
+ }
+}
 function dragerTrap(){
- // Thin moulded surfaces, with more visible edges at grazing angles.
- function resin(color,alpha,roughness){
-   const m=make(color,.055,roughness,{transparent:true,opacity:alpha,depthWrite:false});
-   m.userData.local=true;
+ // WaterLock2. The label and the three sockets face +Z. The translucent
+ // collector bows out behind the label, opposite the single blue outlet.
+ function resin(color,alpha,roughness,order){
+   const m=make(color,.035,roughness,{transparent:true,opacity:alpha,depthWrite:false});
+   m.userData.local=true;m.userData.order=order;
    m.onBeforeCompile=shader=>{
      shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',[
-       'float rim = pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 3.0);',
-       'diffuseColor.a = mix(diffuseColor.a, .82, rim);',
-       'outgoingLight += rim * vec3(.32, .36, .43);',
+       'float rim = pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 2.6);',
+       'diffuseColor.a = mix(diffuseColor.a, .81, rim);',
+       'outgoingLight += rim * vec3(.28,.32,.41);',
        '#include <opaque_fragment>'
      ].join('\n'));
    };
    return m;
  }
- const wall=resin(0xbac5d8,.22,.14),edge=resin(0xdde3ef,.42,.22),liner=resin(0x77859a,.38,.26);
- function turned(m,p,x,y,z,angle=0){
-   const g=new T.LatheGeometry(p.map(v=>new T.Vector2(...v)),80);
-   add(m,g.rotateZ(angle),x,y,z);
+ const wall=resin(0xc3d1ea,.32,.19,2),edge=resin(0xe3e8f4,.49,.21,3),inner=resin(0xbdcfe7,.44,.34,1);
+ const blue=make(0x03467a,.14,.26),azure=make(0x05649b,.08,.26),seal=make(0x142d51,.04,.42);
+ const white=make(0xf1e9de,.01,.33),ivory=make(0xc9bcaf,0,.48);
+ for(const m of [blue,azure,seal,white,ivory])m.userData.local=true;
+ const ring=(m,x,y,z,r,t)=>add(m,new T.TorusGeometry(r,t,12,64),x,y,z);
+ function fitting(m,x,y,z,dir,profile){
+   const g=new T.LatheGeometry(profile.map(p=>new T.Vector2(...p)),64);
+   add(m,g.rotateX(dir*pi/2),x,y,z);
  }
- const ring=(m,x,y,z,r,t)=>add(m,new T.TorusGeometry(r,t,10,80).rotateY(pi/2),x,y,z);
- const axial=(m,p,x,y,z)=>turned(m,p,x,y,z,-pi/2);
- // The flat backplate is hollow, with a rolled flange and an inset membrane.
- axial(wall,[[0,1],[118,1],[123,3],[125,7],[125,12],[124,14],[123,15],[122,36],[120,41],[113,44],[98,46],[0,46]],0,0,0);
- ring(edge,10,0,0,124,2.1);ring(edge,39,0,0,119,2.3);
- ring(wall,46,0,0,97,2);ring(edge,46,0,0,81,1.1);
- X(liner,30,31,0,0,95);
- for(let n=0;n<12;n++){
-   const a=tau*n/12;
-   box(wall,25,113*Math.cos(a),113*Math.sin(a),25,9,4,1);
+ // The reservoir has a narrower floor, swept rear wall and a moulded
+ // shoulder. Both the retaining ribs and the window follow the same bow.
+ function shell(m,x,y,z,w,h,d,r){
+   const g=new RoundedBoxGeometry(w,h,d,5,r).translate(x,y,z);
+   const p=g.attributes.position;
+   for(let j=0;j<p.count;j++){
+     const u=p.getX(j),v=p.getY(j),t=p.getZ(j),k=Math.max(0,-t/69);
+     const bend=1-((u+29)/72)**2;
+     p.setXYZ(j,u+(u+28)*(-.032*k),v*(1-.12*k),t-k*(14*bend+v*.22));
+   }
+   g.computeVertexNormals();add(m,g);
  }
  section='cup';
- // The bottom of the reservoir leans away from its socket.
- const cupProfile=[[0,-91],[26,-91],[31,-90],[35,-86],[36,-82],[39,-6],[40,3],[40,13],[37,13],[36,-5],[33,-81],[30,-86],[25,-87],[0,-87]];
- turned(wall,cupProfile,-24,-18,0,-.198);
- turned(liner,[[0,-86],[21,-86],[28,-84],[31,-81],[31,-79],[27,-81],[0,-82]],-24,-18,0,-.198);
- turned(edge,[[34,-87],[35,-86],[36,-82],[36,-81]],-24,-18,0,-.198);
- turned(wall,[[16,-67],[17,-67],[20,0],[17,0],[16,-67]],-24,-18,0,-.198);
+ shell(wall,-29,-1,-30,140,85,78,9);
+ shell(inner,-29,-3,-30,130,74,67,7);
+ shell(edge,-29,-2,-64,137,79,8,3);
+ shell(inner,-30,15,-62,132,13,8,2);
+ shell(edge,-30,22,-67,130,2,3,1);
+ shell(edge,-30,6,-67,130,2.5,3,1);
+ shell(edge,-28,-30,-62,128,3,8,1.4);
+ shell(wall,-64,34,-34,66,15,65,5);
+ for(let k=0;k<5;k++)shell(edge,6+k*8,41,-35,4,6,54,2);
+ box(edge,-14,-46,-15,52,8,43,3);
+ box(wall,-14,-50,-7,51,5,22,2);
+ for(const x of [-35,7])box(edge,x,-47,-10,3,8,33,1.2);
+ section='base';
+ box(blue,-34,3,13,131,71,22,7);
+ box(azure,-34,3,23,126,66,4,2);
+ box(blue,-75,33,-5,47,15,35,5);
+ box(blue,65,0,-1,66,88,24,8);
+ box(seal,58,0,10,76,82,8,4);
+ box(wall,0,0,14,202,94,20,9);
+ box(edge,0,0,6,203,95,7,3);
+ box(wall,67,1,-11,67,92,55,9);
+ box(blue,68,40,-14,58,11,44,4);
+ box(edge,67,-1,-37,63,83,6,3);
+ box(edge,-33,-39,19,126,5,8,2);
+ for(const x of [-94,95])for(const y of [-38,38])Z(edge,x,y,21,24,2.3);
+ // Keep only the product identification from the reference label. Batch,
+ // expiry and conformity markings are specific to the photographed unit.
+ box(white,-39,2,26,108,53,2,1);
+ if(typeof document!=='undefined'){
+   const c=document.createElement('canvas');c.width=1024;c.height=480;
+   const ctx=c.getContext('2d');
+   ctx.fillStyle='#f7f4ec';ctx.fillRect(0,0,1024,480);ctx.fillStyle='#161e28';
+   ctx.font='bold 84px Arial';ctx.fillText('WaterLock2',23,101);
+   ctx.font='bold 60px Arial';ctx.fillText('REF',38,200);ctx.strokeStyle='#242d39';ctx.lineWidth=5;
+   ctx.strokeRect(21,139,149,77);ctx.fillText('6872130',186,200);
+   ctx.fillText('ASCC-F004',645,200);
+   ctx.fillRect(25,253,972,4);
+   ctx.font='bold 105px Georgia';ctx.fillText('Dr\u00e4ger',23,402);
+   ctx.font='45px Arial';ctx.fillText('Water trap',747,395);
+   const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;
+   const print=make(0xffffff,0,.56,{map:tex});print.userData.local=true;
+   add(print,new T.PlaneGeometry(105,50),-39,2,27.1);
+ }
  section='ports';
- // Split socket, mould parting lines, and tapered bridge into the plate.
- turned(wall,[[38,-21],[42,-18],[45,-12],[45,40],[43,46],[0,46]],-25,18,0);
- for(const y of [18,27,36,45])add(edge,new T.TorusGeometry(45,1.35,9,80).rotateX(pi/2),-25,y,0);
- shape(wall,[[-47,59],[-7,116],[0,121],[12,121],[14,62]],-27,54,3);
- box(edge,-68,30,0,10,64,25,4);
- for(const s of signs){
-   const x=s>0?-130:-105;
-   axial(liner,[[8,0],[10,2],[11,7],[11,56],[13,64],[13,104],[8,104],[8,0]],x,75,s*31);
-   ring(edge,x+2,75,s*31,9.5,1.6);ring(wall,x+27,75,s*31,11,1);
+ // Distinct membrane housings, flanged collars and open, tapered spigots.
+ for(const [x,y,r,l] of [[64,17,26,36],[73,-23,17,32]]){
+   Z(ivory,x,y,13,25,r);
+   ring(wall,x,y,24,r+1,1.8);
+   ring(white,x,y,26,r-1.5,1.6);
+   Z(white,x,y,25,30,r-2,r-4);
+   ring(ivory,x,y,29.7,r-5,.65);
+   fitting(white,x,y,29,1,[[r-4,0],[r-6,2],[11,4],[10,6],[9.4,l-2],[9,l],[7,l],[6.8,l-1],[6.8,0],[r-4,0]]);
+   Z(ivory,x,y,29,31,6.9);
+   ring(white,x,y,29+l-1,9,.55);
  }
- axial(edge,[[14,0],[17,3],[17,11],[12,13],[12,17],[9,18],[9,42],[6,42],[6,0]],42,39,0);
- for(let k=0;k<3;k++)axial(wall,[[9,0],[13,1],[13,3],[9,9]],57+k*9,39,0);
- ring(edge,84,39,0,8,1.6);
- for(const parts of batches.values())for(const g of parts){
-   if(g.userData.section==='base')g.rotateZ(-.085);
+ for(const [x,y,z,dir,len] of [[36,-24,23,1,43],[77,8,-39,-1,30]]){
+   section=dir===1?'ports':'outlet';
+   Z(seal,x,y,z-dir*4,z+dir*3,12);
+   ring(edge,x,y,z,12,1.5);
+   fitting(blue,x,y,z,dir,[[11,0],[11.5,4],[10,6],[9,len-1],[8.5,len],[7,len],[6.5,len-1],[6.5,0],[11,0]]);
+   ring(azure,x,y,z+dir*(len-1),8.5,.8);
+   Z(azure,x,y,z,z+dir*3,6.6);
  }
+ section='base';
+ ring(edge,50,6,-40,8,1.5);
+ Z(inner,50,6,-42,-36,6);
 }
 function trap(i){
- if(i===48)return dragerTrap();
  const glass=make(0x8fa4bf,.55,.12,{transparent:true,opacity:.35,depthWrite:false,side:T.DoubleSide}),milk=make(0xb1bfce,.45,.2,{transparent:true,opacity:.53,depthWrite:false,side:T.DoubleSide});
  glass.userData.local=milk.userData.local=true;
  const first=i===49,R=first?70:84;
@@ -663,7 +790,8 @@ const designs={
  24:[armrest,.39,.245,[[-126,200,52],[172,4,0]]],
  25:[femur,-.37,.31,[[12,192,67],[-128,0,35]]],
  28:[boots,.47,.35,[[616,426,245],[318,147,245]]],
- 48:[()=>trap(48),.04,.235,[[-48,-67,33],[75,39,6]]],
+ 29:[proctology,.69,.092,[[-119,31,152],[-230,-32,99]]],
+ 48:[dragerTrap,-.36,.32,[[-57,28,-57],[36,-24,65]]],
  49:[()=>trap(49),-.42,.1,[[0,-86,65],[111,22,9]]],
  50:[()=>trap(50),-.43,.15,[[0,-86,82],[111,39,12]]],
  0:[table,.756,.116,[[-675,776,93],[106,374,172]]],
@@ -685,6 +813,7 @@ window.smsPrecision=function(i){
    const g=mergeGeometries(parts.map(a=>a.index?a.toNonIndexed():a));
    const mesh=new T.Mesh(g,m);
    mesh.castShadow=mesh.receiveShadow=!m.transparent;
+   mesh.renderOrder=m.userData.order||0;
    mesh.userData.piece=group;root.add(mesh);
    }
  }
