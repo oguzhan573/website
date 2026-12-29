@@ -665,24 +665,7 @@ function dragerTrap(){
  box(edge,67,-1,-37,63,83,6,3);
  box(edge,-33,-39,19,126,5,8,2);
  for(const x of [-94,95])for(const y of [-38,38])Z(edge,x,y,21,24,2.3);
- // Keep only the product identification from the reference label. Batch,
- // expiry and conformity markings are specific to the photographed unit.
  box(white,-39,2,26,108,53,2,1);
- if(typeof document!=='undefined'){
-   const c=document.createElement('canvas');c.width=1024;c.height=480;
-   const ctx=c.getContext('2d');
-   ctx.fillStyle='#f7f4ec';ctx.fillRect(0,0,1024,480);ctx.fillStyle='#161e28';
-   ctx.font='bold 84px Arial';ctx.fillText('WaterLock2',23,101);
-   ctx.font='bold 60px Arial';ctx.fillText('REF',38,200);ctx.strokeStyle='#242d39';ctx.lineWidth=5;
-   ctx.strokeRect(21,139,149,77);ctx.fillText('6872130',186,200);
-   ctx.fillText('ASCC-F004',645,200);
-   ctx.fillRect(25,253,972,4);
-   ctx.font='bold 105px Georgia';ctx.fillText('Dr\u00e4ger',23,402);
-   ctx.font='45px Arial';ctx.fillText('Water trap',747,395);
-   const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;
-   const print=make(0xffffff,0,.56,{map:tex});print.userData.local=true;
-   add(print,new T.PlaneGeometry(105,50),-39,2,27.1);
- }
  section='ports';
  // Distinct membrane housings, flanged collars and open, tapered spigots.
  for(const [x,y,r,l] of [[64,17,26,36],[73,-23,17,32]]){
