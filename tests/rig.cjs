@@ -42,15 +42,40 @@ for(let i=0;i<60;i++){
      }
      assert.ok(!get('near').matrix.equals(get('padBack').matrix));
    }
-   if(mode==='run'&&i===1){
-     const foot=side=>root.children.find(m=>m.userData.piece==='foot'+side);
-     assert.ok(foot('Right').quaternion.y*foot('Left').quaternion.y<0);
-   }
    if(mode==='normal')for(const m of root.children.filter(x=>x.isMesh)){
       assert.equal(m.position.length(),0);assert.equal(m.quaternion.w,1);assert.equal(m.material,m.userData.shell);
    }
  }
  const component=name=>root.children.find(m=>m.userData.piece===name);
+ if(i<4){
+   const foot=side=>component((['pad','foot','boot','foot'][i])+side);
+   const run=(axis,footLeft=0,footRight=0)=>{
+     meta.demo={mode:'run',time:2.5,axis,footLeft,footRight};
+     meta.rig(0,key);root.updateMatrixWorld(true);
+   };
+   const left=foot('Left'),right=foot('Right');
+   run('all');
+   for(const m of [left,right]){
+     if(i===2)assert.ok(m.matrix.equals(component('base').matrix));
+     else assert.ok(m.matrix.equals(component(i?'seat':'pad').matrix),'No automatic leg motor');
+   }
+   run('legs',-.8);
+   assert.ok(!left.matrix.equals(right.matrix));
+   assert.equal(right.position.length(),0);
+   const held=left.matrix.clone();
+   run('legs',-.8,i===1||i===0?-.3:.6);
+   assert.ok(left.matrix.equals(held));
+   assert.ok(!right.matrix.equals(component('base').matrix));
+   if(i===2){
+     for(const m of root.children.filter(m=>m.isMesh)){
+       if(m.userData.piece==='column')assert.ok(m.geometry.boundingBox.max.x<.1);
+     }
+     run('lift');
+     assert.ok(component('seat').position.y>0);
+     for(const m of root.children.filter(m=>/^(bootLeft|bootRight|traction)$/.test(m.userData.piece)))
+       assert.ok(m.matrix.equals(component('base').matrix),'No scaled traction fasteners');
+   }
+ }
  if(i===13){
    meta.demo={mode:'run',pose:{back:.6,legs:.75}};
    meta.rig(0,key);root.updateMatrixWorld(true);
@@ -115,7 +140,7 @@ for(let i=0;i<60;i++){
    21:[['grip','clamp',0,228,7,1],['grip','clamp',0,-228,7,-1]],
    24:[['rod','clamp',192,0,10,1]],25:[['rod','clamp',-128,16,10,1]],
    27:[['support','base',0,0,8,1]],31:[['base','clamp',0,0,7,-1]],
-   33:[['support','base',0,0,8,1]]
+   33:[['support','base',0,0,8,1]],36:[['rod','clamp',-114,-85,9,-1]]
  };
  if(joints[i]){
    const T=context.THREE;

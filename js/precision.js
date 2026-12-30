@@ -42,7 +42,7 @@ const polished=make(0xdce2e7,.967,.195,{roughnessMap:satin}),silver=make(0xd3d9d
 const pad=make(0x1d1f24,.02,.57,{roughnessMap:grain,bumpMap:grain,bumpScale:.064}),welt=make(0x101113,.02,.46);
 // Round the foam edges independently of the larger centre panels. Crown the
 // top a few millimetres while keeping the underside flush with the plate.
-window.smsCushion=function(w,h,d,r,up=1){
+window.smsCushion=function(w,h,d,r,up=1,recess=0){
  const ext=[w/2,h/2,d/2],radius=Math.min(r,...ext);
  const g=new T.BoxGeometry(w,h,d,22,10,20),p=g.attributes.position,n=g.attributes.normal;
  const at=new T.Vector3(),core=new T.Vector3(),normal=new T.Vector3();
@@ -60,9 +60,22 @@ window.smsCushion=function(w,h,d,r,up=1){
    if(normal.lengthSq()<1e-8)normal.fromBufferAttribute(n,i);
    normal.normalize();at.copy(core).addScaledVector(normal,radius);
    const top=Math.max(0,normal.y*up),x=at.x/ext[0],z=at.z/ext[2];
-   const lift=Math.min(5,h*.09);
-   at.y+=up*lift*(1-x*x)*(1-z*z)*top;
-   normal.x+=2*lift*x*(1-z*z)*top/ext[0];normal.z+=2*lift*z*(1-x*x)*top/ext[2];
+   if(recess){
+     // Elliptical trough, tapered into the rounded rim. Keep the mounting face flat.
+     const wide=w<d*2,xx=wide?x*x:x**8;
+     const inside=Math.max(0,1-1.38*z*z-(wide?1.1:.86)*xx);
+     const weight=(at.y*up/h+.5);
+     const slope=2*recess*inside*weight;
+     const ny=normal.y/(1-recess*inside*inside/h);
+     normal.x-=ny*up*slope*(wide?2.2*x:6.88*x**7)/ext[0];
+     normal.z-=ny*up*slope*2.76*z/ext[2];
+     normal.y=ny;
+     at.y-=up*recess*inside*inside*weight;
+   }else{
+     const lift=Math.min(5,h*.09);
+     at.y+=up*lift*(1-x*x)*(1-z*z)*top;
+     normal.x+=2*lift*x*(1-z*z)*top/ext[0];normal.z+=2*lift*z*(1-x*x)*top/ext[2];
+   }
    normal.normalize();p.setXYZ(i,at.x,at.y,at.z);n.setXYZ(i,normal.x,normal.y,normal.z);
  }
  return g;
@@ -332,8 +345,8 @@ function table(){
      const post=s*(x<0?313.5:312);postClamp(x,707,post,s,8);support(x,707,post,s);
    }
    box(steel,-71,750,411*s,568,19,151,6);
-   add(pad,smsCushion(578,44,160,18),-71,777,411*s);
-   box(welt,-66,778,411*s,62,49,164,7);
+   add(pad,smsCushion(578,44,160,18,1,18),-71,777,411*s);
+   armStrap(-66,777,411*s);
    for(const x of [-226,23])armBracket(x,707,276,s,411*s);
    section=s>0?'nearRight':'farLeft';postClamp(557,707,s*311.5,s,8);cup(557,750+s*36,s*311.5);
    section=s>0?'nearRight':'farLeft';Y(polished,839,659,699,s*233,4);
@@ -461,19 +474,33 @@ function handgrips(offset=228){
    rod(trim,[-37,391,z],[-40,395,z],7);
  }
 }
-function armrest(){
- add(pad,smsCushion(470,50,164,22,1),0,173,0);
- box(welt,0,149,0,454,5,150,2);
- box(steel,0,141,0,453,13,151,5);
- box(welt,9,173,0,38,63,170,10);
- // Broad woven restraint. Both edges follow the same arched centre line.
- const arch=new T.CatmullRomCurve3([[9,188,-81],[9,226,-70],[9,247,-35],[9,253,4],[9,244,48],[9,219,73],[9,188,81]].map(p=>V(...p)));
- const strap=new T.TubeGeometry(arch,60,2.9,24),ap=strap.attributes.position;
+function armStrap(x,y,z){
+ const arch=new T.CatmullRomCurve3([[-32,-66],[-18,-82],[0,-84],[53,-70],[74,-35],[80,4],[71,48],[46,73],[0,84],[-18,82],[-32,66]].map(([v,w])=>V(x,y+v,z+w)));
+ const strap=new T.TubeGeometry(arch,72,2.9,24),ap=strap.attributes.position;
  for(let j=0;j<ap.count;j++){
-   const dx=ap.getX(j)-9;
-   ap.setX(j,9+Math.sign(dx)*16.5*Math.pow(Math.abs(dx/2.9),.36));
+   const dx=ap.getX(j)-x;
+   ap.setX(j,x+Math.sign(dx)*16.5*Math.pow(Math.abs(dx/2.9),.36));
  }
  strap.computeVertexNormals();add(welt,strap);
+}
+function wideSupport(){
+ section='clamp';postClamp(-114,0,-85,-1,9);
+ section='rod';
+ Y(polished,-114,-74,204,-85,9);
+ X(steel,-136,-93,176,-85,17);
+ X(polished,-93,0,176,-85,10);
+ Z(steel,0,176,-97,-29,16);
+ screw(-114,176,-102,-1,9);
+ section='cushion';
+ box(steel,0,176,-30,170,142,8,4);
+ box(welt,0,176,-25,190,166,7,3);
+ add(pad,smsCushion(212,52,188,23,1,22).rotateX(pi/2),0,176,0);
+}
+function armrest(){
+ add(pad,smsCushion(470,50,164,22,1,23),0,173,0);
+ box(welt,0,149,0,454,5,150,2);
+ box(steel,0,141,0,453,13,151,5);
+ armStrap(9,173,0);
  for(const x of [-189,192]){
    Y(silver,x,128,135,0,17,22);
    Y(trim,x,125,129,0,13);
@@ -749,8 +776,8 @@ window.smsTableOptions=root=>{
      for(const s of signs){
        for(const x of [-115,84])armBracket(x,0,295.5,s,439*s);
        box(steel,-8,46,s*439,480,15,151,5);
-       add(pad,smsCushion(490,53,160,19),-8,79,s*439);
-       box(welt,-15,79,s*439,54,62,164,7);
+       add(pad,smsCushion(490,53,160,19,1,22),-8,79,s*439);
+       armStrap(-15,79,s*439);
      }
    });
    fitting('iv','seat',154,-52,()=>{postClamp(0,0,-331.5,-1,7);hook(0,0,-331.5)});
@@ -771,7 +798,8 @@ window.smsTableOptions=root=>{
 };
 const designs={
  21:[handgrips,-.6,.34,[[-25,375,228],[0,0,247]]],
- 24:[armrest,.39,.245,[[-126,200,52],[172,4,0]]],
+ 24:[armrest,.39,.45,[[-126,200,52],[172,4,0]]],
+ 36:[wideSupport,-.46,.22,[[68,209,20],[-114,0,-116]]],
  25:[femur,-.37,.31,[[12,192,67],[-128,0,35]]],
  28:[boots,.47,.35,[[616,426,245],[318,147,245]]],
  29:[proctology,.69,.092,[[-119,31,152],[-230,-32,99]]],

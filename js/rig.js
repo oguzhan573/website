@@ -85,19 +85,21 @@
      shifts.set('outlet',V(.29,.26,-.58));
    }
    // Withdraw vertical posts along their bores before spreading the pads.
-   if([24,25,27,31,33].includes(i)){
-     const post=({24:'rod',25:'rod',27:'support',31:'base',33:'support'})[i];
+   if([24,25,27,31,33,36].includes(i)){
+     const post=({24:'rod',25:'rod',27:'support',31:'base',33:'support',36:'rod'})[i];
      shifts.set(post,V(0,.22,0));
      shifts.set(i===27||i===33?'base':'clamp',V(0,-.45,0));
      shifts.set('knob',V(0,-.45,.33));
      if(i===24)shifts.set('base',V(0,.52,0));
      if(i===25)shifts.set('cushion',V(.39,.22,0));
+     if(i===36)shifts.set('cushion',V(.39,.22,.45));
    }
    if(i>=1&&i<=3){
      for(const [name,xyz] of Object.entries({
        base:[0,-.33,0],column:[0,-.08,0],lift:[0,.11,0],seat:[0,.45,0],
        back:[-.09,.5,0],headBack:[-.24,.6,0],railBack:[-.06,.2,.19],headRailBack:[-.22,.21,.19],
        plateBack:[-.09,.33,0],headPlateBack:[-.24,.34,0],traction:[.36,.03,0],
+       bootLeft:[.36,.41,-.19],bootRight:[.36,.41,.19],
        footLeft:[.25,.62,-.18],footRight:[.22,.36,.22]
      }))shifts.set(name,V(...xyz));
    }
@@ -191,7 +193,7 @@
    meta.rig=(amount,key)=>{
      const demo=meta.demo||{},run=demo.mode==='run',time=demo.time||0;
      const pose=run&&demo.pose;
-     const state=[amount,demo.mode,time,demo.power,demo.angle,demo.axis,pose&&Object.values(pose)].join(':');
+     const state=[amount,demo.mode,time,demo.power,demo.angle,demo.axis,demo.footLeft,demo.footRight,pose&&Object.values(pose)].join(':');
      if(previous===state)return;
      previous=state;
      if(run&&!ready)install();
@@ -225,7 +227,10 @@
        m.material=run&&lamp&&emitter?bulbs:a.shell;
        m.position.copy(a.shift).multiplyScalar(amount);m.quaternion.identity();m.scale.setScalar(1);
        if(!run)continue;
-       if(lift&&p!=='base'&&p!=='traction'){
+       if(i===2&&/^boot(Left|Right)$/.test(p)){
+         // Traction shoes slide independently inside stationary sleeves.
+         m.position.y+=scale*103*(p==='bootLeft'?demo.footLeft||0:demo.footRight||0);
+       }else if(lift&&p!=='base'&&p!=='traction'){
          if(p==='column'){
            const min=groups.get(p).min.y;
            m.scale.y=1+height/(groups.get(p).max.y-min);
@@ -234,8 +239,10 @@
            if(/Back$|^back$|^pole$|^remote$/.test(p))turn(m,back,Z,(i===13?-.48:i===3?.76:-.53)*motion('back'));
            if(/Right$|Left$|^foot(Deck|Rails)?$/.test(p)){
              const side=/Right$/.test(p)?1:/Left$/.test(p)?-1:0;
-             if(i===0||i===1)turn(m,i===1?local(249,-55,side*147):feet,Y,-side*(i===1?.38:.22)*motion('legs'));
-             turn(m,feet,Z,(i===3&&side===1?1.32:i===13?.24:-.23)*motion('legs'));
+             // Operating-table leaves are manual. Never drive them with the motor cycle.
+             const manual=side>0?demo.footRight:demo.footLeft;
+             const travel=i===3?(side>0?1.54:1.35):.92;
+             turn(m,feet,Z,i===13?.24*motion('legs'):travel*(manual||0));
            }
            if(p!=='frame'&&p!=='lift')m.position.x+=slide;
            if(lateral)turn(m,pivot,X,lateral);

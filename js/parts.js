@@ -73,7 +73,7 @@ water|Su haznesi|Water chamber|Водосборник`.split('\n').map(row=>{
  const designs={
    0:'padBack:back remote:remote',
    1:'back:back column:plate',
-   2:'back:back traction:traction',
+   2:'back:back bootRight:traction',
    4:'flow:flow vapor:vapor',
    5:'screen:screen vapor:vapor',
    6:'flow:flow vapor:vapor',
@@ -89,7 +89,7 @@ water|Su haznesi|Water chamber|Водосборник`.split('\n').map(row=>{
    26:'keys:keys cord:cord',27:'support:support base:clamp',
    28:'straps:straps arm:bracket',
    29:'cushion:support base:shaft',30:'knob:lock lever:lever',
-   31:'base:hook clamp:clamp',32:'base:strap buckle:buckle',
+   31:'base:hook clamp:clamp',32:'base:strap buckle:buckle',36:'cushion:support clamp:clamp',
    37:'hose:hose trap:trap',40:'hose:hose cuff:port',
    42:'port:port tank:tank',43:'port:port base:bag',44:'port:port rim:rim',
    45:'plus:plus base:battery',46:'cuff:sensor hose:hose',
@@ -99,7 +99,7 @@ water|Su haznesi|Water chamber|Водосборник`.split('\n').map(row=>{
    55:'base:port branch:branch',56:'base:grasp blades:blade',57:'tank:tank port:port',
    58:'port:port base:water',59:'bag:bag mask:mask'
  };
- for(const [i,j] of [[3,1],[33,27],[34,32],[35,18],[36,29],[38,37],[39,37],[41,40],[50,49]])designs[i]=designs[j];
+ for(const [i,j] of [[3,1],[33,27],[34,32],[35,18],[38,37],[39,37],[41,40],[50,49]])designs[i]=designs[j];
  for(const i of [9,10,11,12]){
    const side=i===9?'L':'R';
    designs[i]='lamp'+side+':light '+(i%2?'base:mobile':'armL:arm');
@@ -123,7 +123,7 @@ water|Su haznesi|Water chamber|Водосборник`.split('\n').map(row=>{
      hingeBack:[-969,690,270],near:[-167,792,411],nearBack:[-588,873,241],nearRight:[587,947,348],
      pole:[-999,1240,222],standBack:[-877,1253,-315],remote:[-445,639,366],leadBack:[-361,255,346]},
   1:{back:[-580,28,110],column:[52,-385,166],headBack:[-1012,30,0],seat:[0,30,106],footLeft:[672,30,-147],footRight:[672,30,147],railBack:[-520,-52,278],base:[287,-681,206]},
-  2:{back:[-562,28,111],traction:[1180,132,242],headBack:[-967,29,0],column:[62,-389,166],railBack:[-562,-52,295]},
+  2:{back:[-562,28,111],bootRight:[1180,132,242],headBack:[-967,29,0],column:[62,-389,166],railBack:[-562,-52,295]},
   3:{back:[-420,330,165],headBack:[-610,670,60],column:[58,-388,166],footLeft:[592,-5,-144],footRight:[348,-369,144],railBack:[-441,320,295]},
   4:{flow:[-56,141,75],vapor:[100,207,119],gauges:[-106,-49,132],tray:[103,-110,203],drawers:[0,-272,157],absorber:[-262,-246,57],base:[166,-506,164]},
   5:{frame:[310,221,-33],tray:[91,-40,247],drawers:[126,-233,109],base:[290,-479,163]},

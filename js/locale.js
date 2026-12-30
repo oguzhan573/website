@@ -75,7 +75,7 @@ E-posta açılmadıysa*|如邮件应用未打开，请复制内容并发送至 i
 Üretim Hattımız|生产线|خط الإنتاج|Notre atelier|Unsere Fertigung|Nuestra planta
 CNC çözümlerini incele|查看数控加工方案|استكشف حلول التصنيع الرقمي|Découvrir nos solutions CNC|CNC-Lösungen ansehen|Ver soluciones CNC
 Yeşil kontrol kartı*|绿色控制板为示意图。|لوحة التحكم الخضراء توضيحية.|La carte de commande verte est une illustration.|Die grüne Steuerplatine dient der Veranschaulichung.|La placa de control verde es ilustrativa.
-Elektronik kart onarımı*|电路板维修与软件支持|إصلاح اللوحات الإلكترونية ودعم البرمجيات|Réparation de cartes électroniques et assistance logicielle|Reparatur von Leiterplatten und Software-Support|Reparación de placas electrónicas y asistencia de software
+Kart tasarım|电路板设计|تصميم اللوحات الإلكترونية|Conception de circuits imprimés|Leiterplattendesign|Diseño de placas de circuito impreso
 Ürünlerimizle ilgili*|请告诉我们您的产品问题或数控加工项目需求。|شاركنا سؤالك عن المنتجات أو تفاصيل مشروعك.|Posez-nous vos questions sur nos produits ou présentez-nous votre projet CNC.|Stellen Sie uns Ihre Produktfrage oder beschreiben Sie Ihr CNC-Projekt.|Envíenos sus preguntas sobre nuestros productos o los detalles de su proyecto CNC.
 Yol tarifi al|获取路线|الاتجاهات|Itinéraire|Route planen|Cómo llegar
 360° İncele|360° 查看|عرض 360°|Vue à 360°|360°-Ansicht|Vista 360°

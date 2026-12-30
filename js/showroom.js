@@ -147,7 +147,7 @@
     const canvas=el.querySelector('canvas');
     const v={i,hero,canvas,ctx:canvas.getContext('2d'),photo,yaw:0,pitch:0,zoom:1,hold:!hero,tags:[...el.querySelectorAll('.tag')],lines:el.querySelectorAll('polyline'),dots:el.querySelectorAll('circle')};
     if(!hero)v.demo=smsControls(el.parentElement,i,refresh);
-    v.detail=-1;v.mix=0;v.centre=new T.Vector3();
+    v.detail=-1;v.mix=0;v.centre=new T.Vector3();v.footView=0;
     const detail=j=>{
       v.detail=j;v.lastDraw=performance.now();
       if(j>=0){
@@ -257,7 +257,11 @@
       if(dest)v.centre.lerp(dest,step);
       const tracking=Math.abs(v.mix-end)>.001||(dest&&v.centre.distanceToSquared(dest)>.000001);
       if(!tracking){v.mix=end;if(dest)v.centre.copy(dest)}
-      const animated=running||tracking;
+      // Look from the foot end, keeping any rotation made by the visitor.
+      const legView=v.i<4&&v.demo?.axis==='legs'?1:0;
+      v.footView+=(legView-v.footView)*step;
+      if(Math.abs(legView-v.footView)<.001)v.footView=legView;
+      const animated=running||tracking||v.footView!==legView;
       if(animated||(!v.hold&&!paused))moving=true;
       else if(!dirty&&!v.wasAnimating)continue;
       v.wasAnimating=animated;
@@ -281,7 +285,9 @@
       model.userData.focusLight=v.mix;
       model.userData.sweep=hero?.33+.25*Math.cos(time*.84):v.mix*.46;
       model.userData.inspectionMix=v.mix;model.userData.inspectionPoint=v.centre;
-      const camera=draw(model,W,H,(1-([0,1,2,3,5,10,12].includes(v.i)?.45:.37)*model.userData.explode)*Math.min(W*.9/Math.max(w,diameter*.85),H*(hero?.87:.69)/Math.max(h,diameter*.67))*v.zoom*dolly*(1+v.mix*1.18),v.yaw+v.mix*.075,elevation+v.pitch);
+      const orbit=v.footView*(-.93-model.userData.heading);
+      const pitch=elevation+v.pitch+v.footView*(.36-elevation);
+      const camera=draw(model,W,H,(1-([0,1,2,3,5,10,12].includes(v.i)?.45:.37)*model.userData.explode)*Math.min(W*.9/Math.max(w,diameter*.85),H*(hero?.87:.69)/Math.max(h,diameter*.67))*v.zoom*dolly*(1+v.mix*1.18),v.yaw+v.mix*.075+orbit,pitch);
       ctx.clearRect(0,0,X,Y);ctx.drawImage(surface,0,0);
       const pins=v.tags.map((tag,j)=>{
         const {pin,target}=model.userData.callouts[j];

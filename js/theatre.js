@@ -23,7 +23,7 @@ playback|Animasyon hızı|Playback speed|Скорость анимации|演�
 direction|Kol açısı|Arm angle|Угол поворота|悬臂角度|زاوية الذراع|Angle du bras|Armwinkel|Ángulo del brazo
 unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|Требуется WebGL 2.|需要 WebGL 2。|يلزم WebGL 2.|WebGL 2 est requis.|WebGL 2 erforderlich.|Se requiere WebGL 2.`;
  const words=Object.fromEntries(strings.split('\n').map(row=>{const [name,...a]=row.split('|');return [name,a]}));
- const t=k=>words[k]?smsLocale.pick(words[k]):smsText(k);
+ const t=k=>words[k]?smsLocale.pick(words[k]):smsText(k==='lift'?'upDown':k);
  const paths={
    switch:'M12 2v10M6.4 5.6a9 9 0 1 0 11.2 0',
    room:'M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10',

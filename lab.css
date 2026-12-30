@@ -10,6 +10,9 @@
 .lab small:before{display:none!important}.lab small{letter-spacing:normal;text-transform:none;color:#b7cce2;font-size:11px;text-align:center}
 .lab label{display:flex;align-items:center;gap:14px}
 .lab input{accent-color:#a7eaff;width:126px;cursor:pointer;padding:0}
+.lab .lab-feet{display:grid;gap:2px;width:min(100%,340px);padding:4px 14px;border:1px solid #92bee347;border-radius:16px;background:#102b3794}
+.lab-feet label{display:grid;grid-template-columns:minmax(5.6em,auto) minmax(0,1fr);min-height:36px}
+.lab-feet input{width:100%;min-width:0;min-height:32px;margin:0;touch-action:pan-y;accent-color:var(--accent)}
 .links button{padding:13px 21px;border-color:var(--line);background:none}
 .work-dialog{color:#eff8ff;background:#051127;border:1px solid #93d5fb4d;width:min(1040px,96vw);max-width:96vw;max-height:92dvh;border-radius:22px;padding:0 clamp(14px,3vw,38px) 26px;overscroll-behavior:contain;margin:auto;overflow:auto}
 .work-dialog::backdrop{background:#01081ccd;backdrop-filter:blur(10px)}

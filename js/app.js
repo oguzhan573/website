@@ -40,7 +40,7 @@
   copy.line=['Üretim Hattımız','Our production line','Производственная линия'];
   copy.cncInspect=['CNC çözümlerini incele','Explore CNC solutions','Подробнее о ЧПУ'];
   Object.assign(copy,smsLocale.content);
-  copy.boards=['Elektronik kart onarımı ve yazılım desteği','Circuit board repair and software support','Ремонт плат и поддержка ПО'];
+  copy.boards=['Kart tasarım','Circuit board design','Проектирование печатных плат'];
   copy.messageIntro=['Ürünlerimizle ilgili sorunuzu veya CNC projenizin ayrıntılarını paylaşın.','Tell us about your CNC project or ask a question about our products.','Расскажите о вашем проекте ЧПУ или задайте вопрос о продукции.'];
   copy.route=['Yol tarifi al','Get directions','Проложить маршрут'];
   copy.inspect=['360° İncele','360° View','Обзор 360°'];

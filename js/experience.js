@@ -5,6 +5,10 @@ parts|Parçalarına ayır|Explode|Разобрать|分解|تفكيك|Vue écla
 run|Çalıştır|Run demo|Демонстрация|演示|تشغيل|Démonstration|Vorführen|Demostración
 all|Otomatik|Auto|Авто|自动|تلقائي|Auto|Auto|Auto
 lift|Yükseklik|Height|Высота|高度|الارتفاع|Hauteur|Höhe|Altura
+upDown|Up-Down|Up-Down|Вверх-вниз|升降|رفع وخفض|Montée-descente|Auf-Ab|Subir y bajar
+manualLegs|Ayaklar · Manuel|Legs · Manual|Ножные секции · Вручную|手动调节腿板|الأرجل · يدوي|Jambières · Manuel|Beinteile · Manuell|Piernas · Manual
+footLeft|Sol ayak|Left leg|Левая нога|左腿|الساق اليسرى|Jambe gauche|Linkes Bein|Pierna izquierda
+footRight|Sağ ayak|Right leg|Правая нога|右腿|الساق اليمنى|Jambe droite|Rechtes Bein|Pierna derecha
 back|Sırtlık|Backrest|Спинка|靠背|الظهر|Dossier|Rücken|Respaldo
 legs|Ayaklar|Legs|Ножные секции|腿板|الأرجل|Jambières|Beinteile|Piernas
 tilt|Eğim|Tilt|Наклон|倾斜|الميل|Inclinaison|Neigung|Inclinación
@@ -43,23 +47,34 @@ compact.addEventListener('change',()=>{
  samples=total=slow=0;
 });
 const reduce=matchMedia('(prefers-reduced-motion:reduce)');
+// The mask, batteries, water traps and loose instrument sets have no disassembly demo.
+const inspectionOnly=new Set([44,45,48,49,50,53,55,56,58]);
 window.smsControls=(host,index,refresh)=>{
+ if(inspectionOnly.has(index))return {mode:'normal',amount:0,tick:()=>false,reset:refresh};
  const table=index<4||index===13,lamp=index>=8&&index<13;
- const state={mode:'normal',axis:'all',power:.85,time:0,amount:0};
+ const manual=index<4;
+ const state={mode:'normal',axis:'all',power:.85,time:0,amount:0,footLeft:0,footRight:0};
  const panel=document.createElement('div');panel.className='lab';
- const buttons=keys=>keys.map(key=>'<button type="button" data-mode="'+key+'">'+tr(key)+'</button>').join('');
+ const caption=k=>manual&&k==='lift'?'upDown':manual&&k==='legs'?'manualLegs':k;
+ const buttons=keys=>keys.map(key=>'<button type="button" data-mode="'+key+'">'+tr(caption(key))+'</button>').join('');
+ const feet=manual?'<div class="lab-feet" hidden>'+['footLeft','footRight'].map(side=>{
+   const [min,max]=index===2?[-100,100]:index===3&&side==='footRight'?[0,100]:[-100,0];
+   return '<label>'+tr(side)+'<input type="range" data-foot="'+side+'" min="'+min+'" max="'+max+'" value="0" dir="ltr"></label>';
+ }).join('')+'</div>':'';
  panel.innerHTML='<div class="lab-modes">'+buttons(['normal','parts',...(index<14?['run']:[])])+'</div>'+
- '<div class="lab-motion" hidden>'+(table?buttons(['all','lift','back',...(index===2?[]:['legs']),...(index<4?['trend','slide','lateral']:['tilt'])]):lamp?'<label>'+tr('power')+' <input type="range" min="0" max="100" value="85"></label>':'')+'</div>'+
+ '<div class="lab-motion" hidden>'+(table?buttons(['all','lift','back','legs',...(manual?['trend','slide','lateral']:['tilt'])]):lamp?'<label>'+tr('power')+' <input type="range" min="0" max="100" value="85"></label>':'')+'</div>'+feet+
  '<small hidden>'+tr('demo')+'</small>';
  host.append(panel);
  const update=()=>{
    panel.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String([state.mode,state.axis].includes(b.dataset.mode))));
    panel.querySelector('.lab-motion').hidden=state.mode!=='run'||!(table||lamp);
+   if(manual)panel.querySelector('.lab-feet').hidden=state.mode!=='run'||state.axis!=='legs';
    panel.querySelector('small').hidden=state.mode==='normal';
    refresh();
  };
  panel.onclick=e=>{
    const k=e.target.dataset.mode;if(!k)return;
+   if(k==='normal')resetFeet();
    if(['normal','parts','run'].includes(k)){state.mode=k;state.axis='all'}
    else state.axis=k;
    state.suspended=false;state.time=0;update();
@@ -70,14 +85,23 @@ window.smsControls=(host,index,refresh)=>{
        window.scrollBy({top:top-margin,behavior:reduce.matches?'instant':'smooth'});
    }
  };
- panel.oninput=e=>{state.power=e.target.value/100;refresh()};
- state.reset=()=>{state.time=0;state.mode='normal';state.axis='all';state.amount=0;update()};
+ panel.oninput=({target})=>{
+   const key=target.dataset.foot;
+   if(key==='footLeft'||key==='footRight')state[key]=Number(target.value)/100;
+   else state.power=target.value/100;
+   refresh();
+ };
+ function resetFeet(){
+   state.footLeft=state.footRight=0;
+   panel.querySelectorAll('[data-foot]').forEach(input=>input.value='0');
+ }
+ state.reset=()=>{state.time=0;state.mode='normal';state.axis='all';state.amount=0;resetFeet();update()};
  state.tick=(dt,stop)=>{
    // Reduced motion applies to automatic transitions. "Run" is a direct user action.
    const end=Number(state.mode==='parts'),still=stop||reduce.matches;
    if(Math.abs(end-state.amount)>.001&&!still)state.amount+=(end-state.amount)*(1-Math.exp(-dt*7));
    else state.amount=end;
-   const running=state.mode==='run'&&!state.suspended;
+   const running=state.mode==='run'&&!state.suspended&&!(manual&&state.axis==='legs');
    if(running)state.time+=dt;
    return state.amount!==end||running;
  };
