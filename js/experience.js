@@ -49,6 +49,8 @@ compact.addEventListener('change',()=>{
 const reduce=matchMedia('(prefers-reduced-motion:reduce)');
 // The mask, batteries, water traps and loose instrument sets have no disassembly demo.
 const inspectionOnly=new Set([44,45,48,49,50,53,55,56,58]);
+// Shared travel limits. The right EM-4F leaf starts folded down.
+window.smsFootLimits=(index,side)=>index===2?[-100,100]:index===3&&side==='footRight'?[0,100]:[-100,0];
 window.smsControls=(host,index,refresh)=>{
  if(inspectionOnly.has(index))return {mode:'normal',amount:0,tick:()=>false,reset:refresh};
  const table=index<4||index===13,lamp=index>=8&&index<13;
@@ -58,7 +60,7 @@ window.smsControls=(host,index,refresh)=>{
  const caption=k=>manual&&k==='lift'?'upDown':manual&&k==='legs'?'manualLegs':k;
  const buttons=keys=>keys.map(key=>'<button type="button" data-mode="'+key+'">'+tr(caption(key))+'</button>').join('');
  const feet=manual?'<div class="lab-feet" hidden>'+['footLeft','footRight'].map(side=>{
-   const [min,max]=index===2?[-100,100]:index===3&&side==='footRight'?[0,100]:[-100,0];
+   const [min,max]=smsFootLimits(index,side);
    return '<label>'+tr(side)+'<input type="range" data-foot="'+side+'" min="'+min+'" max="'+max+'" value="0" dir="ltr"></label>';
  }).join('')+'</div>':'';
  panel.innerHTML='<div class="lab-modes">'+buttons(['normal','parts',...(index<14?['run']:[])])+'</div>'+

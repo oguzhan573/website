@@ -25,6 +25,7 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
  const words=Object.fromEntries(strings.split('\n').map(row=>{const [name,...a]=row.split('|');return [name,a]}));
  const t=k=>words[k]?smsLocale.pick(words[k]):smsText(k==='lift'?'upDown':k);
  const paths={
+   manualLegs:'M3 4h7v13H3zM14 4h7v16h-7zM3 8h7m4 0h7',
    switch:'M12 2v10M6.4 5.6a9 9 0 1 0 11.2 0',
    room:'M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10',
    remote:'M6 3h12v18H6zM10 7h4m-4 4h.1m3.9 0h.1M10 15h.1m3.9 0h.1',
@@ -36,7 +37,8 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
    lateral:'M3 9l16-5 2 5-16 5ZM6 18q6 5 12-1m-4-1 4 1-1 4'
  };
  const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[k]+'"/></svg>';
- const modes=['room','remote'];
+ const modes=['room','remote','manualLegs'];
+ const sides=['footLeft','footRight'];
  const modeButton=(key,i,label=key,symbol=key)=>'<button type="button" data-or-mode="'+key+'" data-model="'+i+'">'+icon(symbol)+'<span>'+t(label)+'</span></button>';
  function links(host,i){
    const entry=document.createElement('div');entry.className='or-links';
@@ -48,13 +50,15 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
  const kitKeys=['arms','iv','arch','grips','knees','side'];
  const setupAxes=Object.keys(neutral());
  function parseSetup(value){
-   if(!/^(?:v1(?:\.-?\d{1,4}){11}|v2(?:\.-?\d{1,4}){13})$/.test(value))return null;
+   if(!/^(?:v1(?:\.-?\d{1,4}){11}|v2(?:\.-?\d{1,4}){13}|v3(?:\.-?\d{1,4}){15})$/.test(value))return null;
    const [table,gas,light,kit,power,level,...values]=value.split('.').slice(1).map(Number);
    const axes=values.slice(0,5),[speed=100,angle=99]=values.slice(5);
    if(speed<0||speed>150||(angle!==99&&Math.abs(angle)>35))return null;
    if(table<0||table>3||gas<4||gas>7||light<8||light>12||kit<0||kit>(table?15:63)||(kit&9)===9||
      power<0||power>1||level<0||level>100||axes[0]<0||axes.some(x=>Math.abs(x)>1000))return null;
-   return {table,gas,light,kit,power,level,axes,speed,arm:angle===99?null:angle};
+   const feet=values.slice(7);
+   if(feet.some((v,j)=>{const [lo,hi]=smsFootLimits(table,sides[j]);return v<lo||v>hi}))return null;
+   return {table,gas,light,kit,power,level,axes,speed,arm:angle===99?null:angle,feet};
  }
  function open(i,mode,setup=null){
    if(!modes.includes(mode)||document.querySelector('#theatre'))return;
@@ -86,6 +90,10 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
      '<div class="or-key or-foot" style="top:'+(height-80)*100/boxH+'%"><button class="or-zero" aria-label="'+t('reset')+'" title="'+t('reset')+'">'+icon('reset')+'</button></div><img alt="" src="assets/brand.svg" style="top:'+(height-37)*100/boxH+'%"></div></div><output class="or-readout" aria-live="polite">'+name+'</output></div>'+
      '</div>';
    const desk=smsDesk;
+   const footControl=side=>'<label class="or-leg"><span>'+t(side)+'</span><span class="or-slide" dir="ltr"><b aria-hidden="true">↓</b><input type="range" data-foot="'+side+'" aria-label="'+t(side)+'" value="0"><b aria-hidden="true">↑</b></span></label>';
+   dlg.querySelector('.or-panel').insertAdjacentHTML('beforeend',
+     '<div data-page="manualLegs" hidden><div class="or-adjust">'+sides.map(footControl).join('')+
+     '</div><button type="button" class="or-restore or-leg-reset">'+icon('reset')+t('reset')+'</button></div>');
    // Each panel uses the same device state as the complete operating room.
    const range=(key,label,min,max,unit)=>'<label class="or-range"><span>'+t(label)+'</span><output></output><input dir="ltr" type="range" min="'+min+'" max="'+max+'" data-setting="'+key+'" data-unit="'+unit+'" aria-label="'+t(label)+'"></label>';
    const hint=document.createElement('button');
@@ -112,6 +120,21 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
    let alive=true,frame=0,render,dispose=()=>{},pressed,clock=0,prev=0,dragTime=0,active='home';
    let gasTime=0;
    const pose=neutral(),drive=smsTableDrive(pose);
+   // The handset only adjusts the motorised axes, including when resetting.
+   const feet={footLeft:0,footRight:0};
+   function setFeet(values=[]){
+     sides.forEach((side,j)=>{
+       const input=$('[data-foot="'+side+'"]');
+       const [min,max]=smsFootLimits(i,side);
+       input.min=min;input.max=max;input.value=values[j]??0;
+       feet[side]=input.valueAsNumber/100;
+     });
+   }
+   for(const input of all('[data-foot]'))input.oninput=()=>{
+     feet[input.dataset.foot]=input.valueAsNumber/100;
+     quotation();dirty();
+   };
+   $('.or-leg-reset').onclick=()=>{setFeet();quotation();dirty()};
    const stop=()=>{
      if(!pressed)return;
      drive.stop(performance.now());pressed.classList.remove('down');
@@ -141,6 +164,7 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
      hint.disabled=key==='home';
      hint.textContent=desk.t(({home:'chooseDevice',gas:'moveGas',light:'moveLight',table:'moveTable'})[key]);
      if(key!=='home')device=key;
+     $('.or-tabs [data-or-mode="manualLegs"]').hidden=key!=='home'&&key!=='table';
      for(const b of all('[data-part]'))b.setAttribute('aria-pressed',+b.dataset.part===part);
      target={
        home:plan.home.slice(),
@@ -149,6 +173,7 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
        light:[.08,2.54,-.76,-.32,-.33,2.66]
      }[key];
      if(key==='table'&&i===3)target[1]=.79;
+     if(mode==='manualLegs')target=i===2?[.91,.58,0,1.12,.34,1.98]:[i===3?.47:.56,.56,0,1.39,.53,2.06];
      if(key==='light'&&[9,11].includes(selected.light))target=[plan.lamp[0],1.08,plan.lamp[1],.1,.08,2.88];
      if(key==='gas'&&selected.gas===7)target=[gx,1.19,gz,turn,.09,1.66];
      if(mode!=='room'&&key!=='table'&&inspect)target=inspect(key,part);
@@ -157,6 +182,7 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
      dirty();
    };
    function page(key){
+     if(key==='manualLegs')device='table';
      mode=key;stop();dlg.dataset.mode=key;
      dlg.dataset.device=device;
      $('.or-top span').textContent=key==='room'?t('room'):modelName(selected[device]);
@@ -254,7 +280,8 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
    function configuration(){
      const kit=kitKeys.reduce((mask,k,n)=>hardware.options.get(k)?.enabled?mask|(1<<n):mask,0);
      const url=desk.url('index.html');
-     url.searchParams.set('setup',['v2',selected.table,selected.gas,selected.light,kit,+gasOn,Math.round(intensity*100),...setupAxes.map(k=>Math.round(pose[k]*1000)),speed,arm??99].join('.'));
+     const legs=sides.map(side=>Math.round(feet[side]*100));
+     url.searchParams.set('setup',['v3',selected.table,selected.gas,selected.light,kit,+gasOn,Math.round(intensity*100),...setupAxes.map(k=>Math.round(pose[k]*1000)),speed,arm??99,...legs].join('.'));
      url.hash='ameliyathane';
      return url.href;
    }
@@ -364,6 +391,7 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
      function buildTable(){
        name=modelName(i);$('.or-readout').textContent=name;
        Object.assign(pose,neutral());
+       setFeet();
        table=addModel(i,0,0);
        hardware=smsTableOptions(table);
        const panelHand=smsHandControl(axes.length);
@@ -491,6 +519,7 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
          if(!!(setup.kit&(1<<kitKeys.indexOf(k)))!==v.enabled)hardware.toggle(k);
        }
        setupAxes.forEach((k,j)=>pose[k]=setup.axes[j]/1000);
+       setFeet(setup.feet);
        sync();
      }
      for(const b of all('.or-send button'))b.disabled=false;
@@ -535,9 +564,10 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
        gas.visible=!isolated||device==='gas';
        light.visible=isolated?device==='light':active!=='table'||camera.position.y<1.83;
        surgicalLight.update(light.visible?intensity:0);
+       Object.assign(table.userData.demo,feet);
        table.userData.rig(0,key);hardware.sync();
        mount.position.copy(joint.position);mount.quaternion.copy(joint.quaternion);
-       mount.visible=table.visible&&mode!=='remote';
+       mount.visible=table.visible&&mode==='room';
        for(const m of table.children)if(m.userData.piece==='leadBack')m.visible=mount.visible;
        if(mount.visible){
          camera.updateMatrixWorld();
@@ -546,7 +576,7 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
          pin.hidden=active==='light'||active==='gas'||Math.abs(handPoint.x)>.96||Math.abs(handPoint.y)>.95||Math.abs(handPoint.z)>1;
          pin.style.left=sourcePoint.x+'px';pin.style.top=sourcePoint.y+'px';
        }else pin.hidden=true;
-       const revision=[mode,device,table.visible,gas.visible,...Object.values(pose),...[...hardware.options.values()].map(v=>v.enabled)].join('/');
+       const revision=[mode,device,table.visible,gas.visible,...Object.values(pose),feet.footLeft,feet.footRight,...[...hardware.options.values()].map(v=>v.enabled)].join('/');
        key.shadow.needsUpdate=shadowState!==revision;shadowState=revision;
        renderer.render(scene,camera);load.hidden=true;
      };

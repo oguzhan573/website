@@ -7,6 +7,10 @@ for(const reduce of [true,false]){
  let panel;
  page.document={createElement:()=>({querySelectorAll:()=>[],querySelector:()=>({})})};
  vm.runInNewContext(read('experience'),page);
+ for(const [i,left,right] of [[0,[-100,0],[-100,0]],[1,[-100,0],[-100,0]],[2,[-100,100],[-100,100]],[3,[-100,0],[0,100]]]){
+   assert.deepEqual([...page.smsFootLimits(i,'footLeft')],left);
+   assert.deepEqual([...page.smsFootLimits(i,'footRight')],right);
+ }
  const host={append:p=>{panel=p},querySelector:()=>null};
  const press=mode=>panel.onclick({target:{dataset:{mode}}});
  for(let id=0;id<14;id++){
