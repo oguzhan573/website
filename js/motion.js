@@ -2,19 +2,58 @@
   const body=document.body;
   const title=document.querySelector('.intro h1');
   const heroLogo=title.querySelector('.brand');
+  const tagline=title.querySelector('.tagline');
+  const corner=document.querySelector('.corner-brand');
+  const language=document.querySelector('.mast-start .language');
   const story=document.querySelector('#hakkimizda .spread');
 
   const clamp=x=>Math.min(1,Math.max(0,x));
+  const smooth=x=>x*x*(3-2*x);
+  const mix=(a,b,t)=>a+(b-a)*t;
+  const journey=window.smsJourney;
+  // The leading edge docks first. The trailing edge catches up as the
+  // wordmark settles, so reversing the scroll retraces the same geometry.
+  function dock(p,still){
+    const t=still?+(p>=.38):clamp(p/.46);
+    const settled=t===1;
+    journey.dock=t;
+    journey.stretch=0;
+    if(t>0&&!settled){
+      const from=title.getBoundingClientRect(),to=corner.getBoundingClientRect();
+      const h=heroLogo.offsetHeight,top=from.top+heroLogo.offsetTop;
+      const lead=1-(1-clamp(t/.8))**3;
+      const tail=smooth(clamp((t-.045)/.955));
+      const rise=1-(1-t)**1.7;
+      const left=mix(from.left,to.left,lead);
+      const right=mix(from.right,to.right,tail);
+      const w=right-left,height=mix(h,to.height,mix(rise,tail,.32));
+      const dx=(left+right-from.left-from.right)/2;
+      const dy=mix(top,to.top,rise)-top+(height-h)/2;
+      journey.stretch=(lead-tail)*.86;
+      // Make room for the end of the word before it reaches the language selector.
+      const gap=journey.compactMenu.matches?14:22;
+      const leadIn=smooth(clamp((t-.28)/.37));
+      const extra=Math.min(innerWidth*.09,(right-to.right)*.66);
+      language.style.transform='translateX('+leadIn*(to.width+gap+extra)+'px)';
+      heroLogo.style.transform='translate('+dx+'px,'+dy+'px) scale('+w/from.width+','+height/h+')';
+      tagline.style.transform='translate('+dx+'px,'+(dy+(height-h)/2)+'px) scale('+height/h+')';
+    }else{
+      language.style.transform='';
+      heroLogo.style.transform=tagline.style.transform='';
+    }
+    title.style.visibility=settled?'hidden':'';
+    tagline.style.opacity=1-smooth(clamp(t/.54));
+    body.classList.toggle('show-corner',settled);
+  }
   function track(){
-    const position=window.smsJourney.position(),p=clamp(position);
+    const p=clamp(journey.position());
     const still=body.classList.contains('paused');
-    title.style.transform=still?'none':'translateY('+(-2.5-53*p*p)+'vh) scale('+(1+.55*p*p)+')';
-    title.style.opacity=still?1:clamp((.85-p)*4);
-    body.classList.toggle('show-corner',heroLogo.getBoundingClientRect().bottom<=0 || p>=.85);
+    dock(p,still);
     story.style.opacity=still?1:clamp((p-.38)*2.3);
     story.style.transform=still?'none':'translateY('+(-innerHeight*(1-p)*.43)+'px)';
   }
-  for(const type of ['scroll','resize','motionchange'])addEventListener(type,track,{passive:true});
+  for(const type of ['scroll','resize','motionchange','pageshow'])addEventListener(type,track,{passive:true});
+  document.fonts.ready.then(track);
   track();
 
   // Tapered light threads follow the actual pointer trail and decay at rest.

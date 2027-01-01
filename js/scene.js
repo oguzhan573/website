@@ -179,6 +179,7 @@
   }
   const logo = new T.Group();
   const metalVertex=`
+    uniform float stretch;
     varying float face;
     varying vec3 norm;
     varying vec3 pos;
@@ -186,7 +187,12 @@
       face=normal.z;
       norm=normalize(normalMatrix*normal);
       pos=position;
-      gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+      // Bend the extruded faces and bevels together, keeping both ends fixed.
+      vec3 bent=position;
+      float u=position.x/384.;
+      bent.x-=384.*stretch*u*(1.-u);
+      bent.y+=(position.y+103.)*stretch*(u-.5);
+      gl_Position=projectionMatrix*modelViewMatrix*vec4(bent,1.);
     }`;
   const metalFragment=`
     varying float face;
@@ -231,7 +237,7 @@
       return geo;
     });
     const mesh=new T.Mesh(T.mergeGeometries(geometries),new T.ShaderMaterial({
-      uniforms:{...uniforms,signet:{value:+isSymbol}},vertexShader:metalVertex,fragmentShader:metalFragment
+      uniforms:{...uniforms,stretch:{value:0},signet:{value:+isSymbol}},vertexShader:metalVertex,fragmentShader:metalFragment
     }));
     mesh.position.set(-192,89,-6);
     logo.add(mesh);
@@ -243,6 +249,13 @@
   const dial=document.getElementById('mobile-menu');
   const badge=logo.clone();
   const corner=logo.clone();
+  // Keep the two small logos rigid while sharing geometry and lighting.
+  const stretch={value:0};
+  for(const mesh of logo.children){
+    const rigid=mesh.material;
+    mesh.material=rigid.clone();
+    mesh.material.uniforms={...rigid.uniforms,stretch};
+  }
   const cornerAnchor=document.querySelector('.corner-brand');
   const foreground=new T.Scene();
   foreground.add(badge,corner);
@@ -434,14 +447,16 @@
     uniforms.progress.value=progress;
     uniforms.time.value=t;
     const rect=brand.getBoundingClientRect();
-    logo.visible = view.index===-1 && rect.bottom>-20 && progress<1;
+    const dock=window.smsJourney?.dock??0;
+    logo.visible = view.index===-1 && dock<1 && rect.bottom>-20 && progress<1;
     badge.visible=view.index===-1 && document.body.classList.contains('docked');
     corner.visible=view.index===-1 && document.body.classList.contains('show-corner');
+    const dockX=cursor.y*.22,dockY=.46*Math.sin(t*1.55)+cursor.x*.38;
     if(corner.visible){
       const b=cornerAnchor.getBoundingClientRect();
       corner.position.set(b.left+b.width/2-width/2,height/2-b.top-b.height/2,0);
       corner.scale.setScalar(b.width/384);
-      corner.rotation.set(cursor.y*.22,.46*Math.sin(t*1.55)+cursor.x*.38,0);
+      corner.rotation.set(dockX,dockY,0);
     }
     if(badge.visible){
       const b=dial.getBoundingClientRect();
@@ -451,8 +466,11 @@
     }
     if(logo.visible){
       logo.position.set(rect.x+rect.width/2-width/2,height/2-rect.y-rect.height/2,0);
-      logo.scale.setScalar(rect.width/384);
-      logo.rotation.set( .025*Math.sin(t*.6)+cursor.y*.42,.036*Math.sin(t*.55)+cursor.x*1.02,0);
+      stretch.value=window.smsJourney?.stretch??0;
+      logo.scale.set(rect.width/384,rect.height/178,rect.height/178);
+      const settle=smooth(dock),free=1-settle;
+      logo.rotation.set(free*(.025*Math.sin(t*.6)+cursor.y*.42)+settle*dockX,
+        free*(.036*Math.sin(t*.55)+cursor.x*1.02)+settle*dockY,0);
     }
     if(window.smsModel) products(progress);
     renderer.clear();
