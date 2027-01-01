@@ -9,11 +9,12 @@ for(const file of ['js/catalog','js/locale','js/desk']){
 }
 const {smsLocale:locale,smsDesk:desk}=page;
 const ids=vm.runInContext('items.map(item=>item.id)',page);
-assert.equal(ids.length,60);
+assert.equal(ids.filter(Boolean).length,59);
 for(const [i,lang] of locale.codes.entries()){
   locale.apply(i);
   assert.ok(desk.t('share')&&desk.t('package'));
   for(const [j,id] of ids.entries()){
+    if(j===17){assert.equal(id,null);continue}
     const url=new URL(desk.product(j));
     assert.equal(url.pathname,'/urun/'+id+'.html');
     assert.equal(url.searchParams.get('lang'),lang);
@@ -25,4 +26,4 @@ for(const [i,lang] of locale.codes.entries()){
   assert.equal(draft.host,'wa.me');
   assert.equal(draft.searchParams.get('text'),lines.join('\n'));
 }
-console.log('480 localized product URLs and quote drafts OK');
+console.log('472 localized product URLs and quote drafts OK');

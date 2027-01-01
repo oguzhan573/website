@@ -347,7 +347,7 @@
     const q=clean(search.value),key=spare?.section??group;
     const ids=single>=0?[single]:items.map((_,i)=>i).filter(i=>{
       const x=items[i];
-      return (key===-1||x.section===key)&&[...x.name,t(x.name)].some(n=>clean(n).includes(q));
+      return !x.retired&&(key===-1||x.section===key)&&[...x.name,t(x.name)].some(n=>clean(n).includes(q));
     });
     if(ids.includes(first))ids.unshift(...ids.splice(ids.indexOf(first),1));
     clearTimeout(eviction);eviction=setTimeout(trimCache,1500);

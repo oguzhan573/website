@@ -162,7 +162,6 @@ CWH-1020 Ventilatör|CWH-1020 呼吸机|جهاز تنفس CWH-1020|Respirateur C
 Veteriner Cerrahi Masası|兽医手术台|طاولة جراحة بيطرية|Table de chirurgie vétérinaire|Veterinär-OP-Tisch|Mesa de cirugía veterinaria
 Veteriner Röntgen Masası|兽医X光检查台|طاولة أشعة بيطرية|Table de radiologie vétérinaire|Veterinär-Röntgentisch|Mesa de radiología veterinaria
 Anestezi Çerçevesi|麻醉屏架|إطار حاجز التخدير|Arceau d’anesthésie|Narkosebügel|Arco de anestesia
-Baş Desteği|头托|مسند الرأس|Appui-tête|Kopfstütze|Reposacabezas
 Çocuk Baş Simidi|儿童头圈|حلقة رأس للأطفال|Anneau de tête pédiatrique|Kopfring für Kinder|Anillo cefálico pediátrico
 Diz Desteği|膝托|مسند الركبة|Appui-genou|Kniestütze|Soporte de rodilla
 Ayarlı Klemp · 304 Paslanmaz Döküm Kelepçe|可调夹具 · 304不锈钢铸造|مشبك قابل للضبط من فولاذ 304 المصبوب المقاوم للصدأ|Pince réglable · Acier inoxydable moulé 304|Verstellbare Klemme · Edelstahlguss 304|Abrazadera ajustable · Acero inoxidable fundido 304
@@ -336,7 +335,7 @@ Bıçak|镜片|شفرة|Lame|Spatel|Pala
 Su haznesi|集水容器|خزان الماء|Réservoir d’eau|Wasserbehälter|Depósito de agua
 İç halka|内圈|حلقة داخلية|Anneau intérieur|Innenring|Anillo interior
 Kemer|绑带|حزام|Sangle|Gurt|Correa
-Toka|搭扣|إبزيم|Boucle|Schnalle|Hebilla
+Dikiş|缝线|خياطة|Couture|Naht|Costura
 ← Ana sayfa|← 首页|← الرئيسية|← Accueil|← Startseite|← Inicio
 Üretim süreci|生产流程|مراحل الإنتاج|Processus de fabrication|Fertigungsprozess|Proceso de fabricación
 İletişim ↗|联系我们 ↗|تواصل معنا ↗|Contact ↗|Kontakt ↗|Contacto ↗

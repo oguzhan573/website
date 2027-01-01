@@ -1,7 +1,8 @@
 // Fittings, circuits and respiratory accessories. Local Y runs down.
 window.smsAccessory=function(i){
  const T=THREE;
- const {block:b,disc:d,rod:r,ring,rail,pipe:p,corrugated,ball,grid,build,turn,skin,rect,part}=smsModelKit(i);
+ const kit=smsModelKit(i);
+ const {block:b,disc:d,rod:r,ring,rail,pipe:p,corrugated,ball,grid,build,turn,skin,rect,part}=kit;
  const S=[-1,1], C='chrome', M='steel', W='white', B='leather', K='rubber', G='graphite', P='pearl',A='clear',O='opal';
  let heading=.38,elevation=.23;
  function port(x,y,z,X,Y,Z,R,m=K){
@@ -110,7 +111,8 @@ window.smsAccessory=function(i){
      limb(b,[[420,154,2],[438,213,2],[406,268,2],[335,301,2],[220,305,2],[129,287,2],[85,230,2],[95,171,2]],[116,136,2]);
      limb([253,115,-3],[[206,136,-3],[142,168,-3],[117,214,-3],[154,266,-3],[270,287,-29],[366,262,-29],[407,209,-29],[395,158,-29],[328,115,-29],[242,85,-29],[124,113,-29],[60,164,-29],[50,226,-29],[107,298,-29],[249,351,0]],h);
      part('hose');r(A,[253,115,-3],[281,104,-3],10.3);r(A,[116,136,2],[130,114,2],10);
-     elbow(l,h,[322,404,0],[393,433,0],[431,415,0]);
+     // The terminal cuff turns a quarter turn in the plane of the two hoses.
+      elbow(l,h,[322,404,0],[397,429,0],[412,384,0]);
    }else if(i===40){
      const l=[370,89,28],h=[402,119,28];
      limb(l,[[337,121,28],[239,232,28],[163,285,28],[98,279,26],[55,220,0],[68,130,-20],[126,56,-23],[193,75,-23],[291,236,-23],[346,386,-23]],[352,428,-23]);
@@ -210,15 +212,17 @@ window.smsAccessory=function(i){
       part('grid');d(O,0,106,0,54,24);ring(P,0,106,13,52,2);d(W,109,115,0,20,12);
       for(let j=-6;j<=6;j++)b(P,j*7,106,13,1,Math.sqrt(54**2-(j*7)**2)*2,1);
     }else if(i===45){
-      for(const s of S){
-        const x=s*102,h=s<0?229:134;
-        part('base');b(G,x,0,0,178,h,119,6);b(K,x,-h/2,0,182,26,123,4);
-        for(const k of S){
-          part(k===1?'plus':'minus');b(k===1?'red':K,x+k*63,-h/2-14,31,24,8,28,3);
-          b(M,x+63*k,-h/2-21,31,15,13,4,1);
-          b(C,x+63*k,-h/2-27,36,15,3,14);
-        }
-        part('base');b(K,x,h/2-4,0,179,8,119,2);
+      heading=-.17;elevation=.33;
+      part('base');
+      b(G,0,0,0,178,134,119,6);
+      b(K,0,-67,0,182,26,123,4);
+      b(K,0,63,0,179,8,119,2);
+      b('bezel',0,-50,0,181,4,121,2);
+      for(const k of S){
+        part(k===1?'plus':'minus');
+        b(k===1?'red':K,k*63,-81,31,24,8,28,3);
+        b(M,63*k,-88,31,15,13,4,1);
+        b(C,63*k,-94,36,15,3,14);
       }
     }else if(i===55){
       elevation=.48;
@@ -255,16 +259,8 @@ window.smsAccessory=function(i){
         ball('bulb',...at(.8,-9,-8),4);
       }
     }else if(i===51){
-      b('sand',0,5,0,197,294,155,17);b('trim',0,-141,0,203,16,159,8);
-      r(M,[0,-148,0],[0,-181,0],18);b(M,19,-181,0,76,23,31,5);
-      part('dial');d(C,0,-62,78,73,12);
-      d(skin(K,1,(x,y)=>[242+1.08*x,176+.82*(y+62)]),0,-62,85,69,3);
-      d(M,0,-62,91,40,13);b('purple',0,-62,104,21,64,17,8);
-      part('tank');r('sand',[0,46,89],[0,156,89],53);
-      r(M,[0,27,89],[0,47,89],29);
-      b('purple',0,97,142,59,22,3,1);
-      p(K,[[0,29,90],[34,4,114],[69,46,102],[54,75,95],[24,52,80]],2);
-      part('port');for(const s of S)port(s*56,114,-69,0,0,-31,15,M);
+      heading=-.23;elevation=.28;
+      smsVaporizer(kit);
     }else if(i===57){
       b(G,0,61,0,210,93,147,7);
       for(const s of S){
@@ -280,19 +276,8 @@ window.smsAccessory=function(i){
       part('gauge');r('amber',[75,10,0],[75,-66,0],11);gauge(78,-79,7,37);
       p(K,[[48,4,0],[48,-88,0],[14,-173,0],[-14,-168,0]],7);
     }else if(i===42){
-      b(G,0,-72,0,186,98,139,8);b(K,0,-121,0,179,9,135,3);
-      for(const s of S){
-        part('port');port(s*89,-70,0,42*s,0,0,18,M);
-        port(s*31,-60,66,0,0,38,22,C);
-        part('base');r(C,[s*78,-29,0],[s*78,138,0],5);
-        for(const k of S)d(C,s*76,-72+k*34,71,4,3);
-      }
-      part('tank');for(const y of [-26,48,115]){
-        r(K,[0,y,0],[0,y+17,0],72);
-        r(M,[0,y+17,0],[0,y+21,0],68);
-        if(y<115){r(A,[0,y+13,0],[0,y+77,0],65);r(P,[0,y+17,0],[0,y+76,0],54)}
-      }
-      r(G,[0,131,0],[0,152,0],37);
+      heading=-.11;elevation=.66;
+      smsAbsorber(kit);
     }else if(i===58){
       heading=-.39;elevation=.29;
       // Wide flat flange and straight-sided transparent cup.

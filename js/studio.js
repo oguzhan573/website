@@ -42,17 +42,16 @@ window.smsParts={
 // Two fixed points on each smaller accessory, in the same coordinate system.
 const lock='Sıkma düğmesi|Locking knob|Фиксатор',join='Bağlantı ucu|Connector|Штуцер',bag='Balon gövdesi|Bag body|Мешок';
 const accessories={
-  16:[[209,0,0],'Çerçeve kolu|Frame arm|Рама',[0,-331,41],lock],
-  17:[[-62,77,81],'Baş minderi|Head cushion|Подушка',[0,-198,65],lock],
+  16:[[215,0,0],'Çerçeve kolu|Frame arm|Рама',[0,-333,70],'Sabit mengene|Fixed clamp|Неподвижный зажим'],
   19:[[-86,43,33],'Diz minderi|Knee pad|Подушка колена',[149,-180,39],lock],
   26:[[-54,44,40],'2 × 5 tuş takımı|2 × 5 keypad|Клавиши 2 × 5',[205,0,12],'Kablo çıkışı|Cable outlet|Вывод кабеля'],
   36:[[-65,13,89],'Destek minderi|Support pad|Подушка опоры',[0,-198,65],lock],
-  42:[[-31,60,104],join,[0,-88,65],'Absorber haznesi|Absorber chamber|Камера абсорбера'],
+  42:[[-68,68,119],join,[0,-88,65],'Absorber haznesi|Absorber chamber|Камера абсорбера'],
   43:[[0,155,22],join,[20,-32,77],bag],
   44:[[0,35,-127],join,[-40,-99,0],'Maske kenarı|Mask rim|Ободок маски'],
-  45:[[-39,141,37],'Artı kutup|Positive terminal|Плюсовая клемма',[100,-20,59],'Batarya gövdesi|Battery case|Корпус аккумулятора'],
+  45:[[63,94,37],'Artı kutup|Positive terminal|Плюсовая клемма',[4,-20,59],'Batarya gövdesi|Battery case|Корпус аккумулятора'],
   46:[[119,-370,22],'Sensör gövdesi|Sensor body|Корпус датчика',[356,-311,-44],join],
-  47:[[-245,-142,45],'Askı bağlantısı|Hanger joint|Шарнир',[0,-353,45],lock],
+  47:[[96,-166,64],'Askı bağlantısı|Hanger joint|Шарнир',[187,-201,4],lock],
   51:[[0,62,110],'Ayar düğmesi|Control dial|Регулятор',[0,-103,139],'Alt gövde|Lower housing|Нижний корпус'],
   52:[[-29,117,-13],'Devre hortumu|Circuit hose|Шланг',[-76,-74,24],bag],
   53:[[-89,105,0],'Conta|Seal|Уплотнение',[0,-106,13],'Izgara|Grid|Решётка'],
@@ -64,7 +63,7 @@ const accessories={
   59:[[-45,76,69],bag,[132,-94,12],join]
 };
 for(const [id,r] of [[18,52],[35,68]])accessories[id]=[[-r,r*.47,0],'Baş minderi|Head cushion|Подушка',[r*.58,r*.35,0],'İç halka|Inner ring|Внутренний ободок'];
-for(const [id,w] of [[32,107],[34,194]])accessories[id]=[[0,80,8],'Kemer|Strap|Ремень',[w-21,-44,25],'Toka|Buckle|Пряжка'];
+for(const [id,w] of [[32,107],[34,194]])accessories[id]=[[0,80,8],'Kemer|Strap|Ремень',[w*.707,43,17],'Dikiş|Stitching|Строчка'];
 for(const [id,[p,a,q,b]] of Object.entries(accessories))smsParts[id]=[['',p,a],['',q,b]];
  if(!T)return;
  const V=(...p)=>new T.Vector3(...p);

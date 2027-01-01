@@ -80,6 +80,50 @@ window.smsCushion=function(w,h,d,r,up=1,recess=0){
  }
  return g;
 };
+// Shared across both table coordinate systems. The foot end is always +X.
+function plan(points,height,bevel,round){
+ const path=new T.Shape();
+ points.forEach(([x,z],j)=>{
+   const toward=k=>{
+     const [a,b]=points[(j+k+points.length)%points.length];
+     const t=Math.min(.48,round/Math.hypot(a-x,b-z));
+     return [x+t*(a-x),z+t*(b-z)];
+   };
+   path[j?'lineTo':'moveTo'](...toward(-1));
+   path.quadraticCurveTo(x,z,...toward(1));
+ });
+ path.closePath();
+ const depth=height-2*bevel;
+ return new T.ExtrudeGeometry(path,{depth,bevelSize:bevel,bevelThickness:bevel,bevelSegments:5,curveSegments:6})
+   .translate(0,0,-depth/2).rotateX(pi/2);
+}
+window.smsTableBase=(length,width,span,height,edge)=>{
+ const a=length/2-edge,b=width/2-edge,c=span/2-edge,t=a-length*.19;
+ return plan([[-a,-b],[t,-b],[t,-c],[a,-c],[a,c],[t,c],[t,b],[-a,b]],height,edge,7);
+};
+window.smsLeaf=(kind,length,width,h,bevel,inset=0)=>{
+ const a=length/2-bevel-inset,b=width/2-bevel-inset;
+ // A straight back panel with two short clips at the head end only.
+ if(kind==='back'){
+   return plan([[-a+35,-b],[a,-b],[a,b],[-a+35,b],[-a,b-29],[-a,-b+29]],h,bevel,9);
+ }
+ const cut=kind==='head'?24:32;
+ const points=[[-a+cut,-b],[a-cut,-b],[a,-b+cut]];
+ if(kind==='seat'){
+   // Curved perineal recess, also cut into the backing plate.
+   for(let k=0;k<=16;k++){
+     const t=k*pi/16;
+     points.push([a-63*Math.sin(t),-108*Math.cos(t)]);
+   }
+ }
+ points.push([a,b-cut],[a-cut,b],[-a+cut,b],[-a,b-cut],[-a,-b+cut]);
+ if(Math.abs(kind)===1){
+   // Mirror only the inner, proximal corner of each leg.
+   points[0][0]=-a+149;points[points.length-1][1]=-b+104;
+   if(kind<0)for(const p of points)p[1]*=-1;
+ }
+ return plan(points,h,bevel,kind==='seat'?14:18);
+};
 const black=make(0x16171a,.13,.28),paint=make(0xe5e7e8,.105,.33),lead=make(0xd1ccc1,.04,.46),trim=make(0x68696a,.7,.34),red=make(0xb22019,.13,.4);
 // Suppress mirror-like grazing glare on the textured, matte upholstery.
 for(const m of [rubber,welt,black,pad]){
@@ -149,18 +193,30 @@ function knob(x,y,z,s){
  }
  Z(black,x,y,z+s*41,z+s*44,18,12);
 }
-function fixed(x=0,y=0,z=0){
- const path=[[-36,-55],[-36,-12],[-22,-8],[-22,39],[-20,42],[20,42],[22,39],[22,-8],[36,-12],[36,-49],[22,-49],[22,-32],[-22,-32],[-22,-47],[-18,-47],[-18,-55]];
- shape(paint,path.map(([a,b])=>[x+a,y+b]),z-12,24,1.5);
- if(!x&&!y&&!z)section='knob';thread(x,y+42,z,'y',13,5.8,2.2);
- Y(black,x,y+52,y+62,z,36,32);Y(black,x,y+62,y+69,z,32,25);Y(black,x,y+69,y+75,z,25,15);
- for(let i=0;i<6;i++){
-  const a=tau*i/6;
-  Y(black,x+31*Math.cos(a),y+52,y+61,z+31*Math.sin(a),7,4);
+// Build the catalogue clamp once in its upright frame. X is the post axis,
+// the rail is centred on Y=-36, and the hand wheel turns along Y.
+function fixed(r=8,split=true){
+ const bodySection=section;
+ const profile=new T.Shape([[-26,-16],[26,-16],[26,36],[24,40],[20,41],[-20,41],[-24,40],[-26,36]].map(p=>new T.Vector2(...p)));
+ const bore=new T.Path();bore.absarc(0,0,r+1.6,0,tau,true);profile.holes.push(bore);
+ add(paint,new T.ExtrudeGeometry(profile,{depth:48,curveSegments:28,bevelSize:1.2,bevelThickness:1.2,bevelSegments:4})
+   .translate(0,0,-24).rotateY(pi/2));
+ for(const side of signs)add(steel,new T.TorusGeometry(r+1.1,.85,10,48).rotateY(pi/2),side*25.3,0,0);
+ // Return hook, broad shoe and rounded neck of the white casting.
+ shape(paint,[[-40,-53],[-40,-20],[-38,-17],[-24,-14],[24,-14],[38,-17],[40,-20],[40,-46],[37,-49],[19,-49],[19,-29],[-19,-29],[-19,-43],[-16,-43],[-16,-53]],-26,52,1.7);
+ if(split)section='knob';
+ thread(0,41,0,'y',16,6,2.3);
+ add(black,new T.LatheGeometry([[0,55],[36,55],[37,56],[35,62],[31,69],[24,73],[15,75],[0,75]].map(p=>new T.Vector2(...p)),64));
+ for(let j=0;j<8;j++){
+   const a=tau*j/8;
+   Y(black,31*Math.cos(a),55,67,31*Math.sin(a),7,3);
  }
- if(!x&&!y&&!z)section='lever';thread(x+35,y-40,z,'x',17,5.5,2.1);
- X(steel,x+50,x+80,y-40,z,8);box(steel,x+71,y-22,z,14,48,6,3,.18);
- screw(x+76,y-40,z+8,1,2);
+ if(split)section='lever';
+ thread(14,-36,0,'x',40,4.3,2);
+ X(steel,51,82,-36,0,7.6);
+ box(steel,74,-18,0,16,51,7,3.4,.19);
+ screw(78,-36,7,1,2.4);
+ section=bodySection;
 }
 function clamp(){
  // Open cross bore in a solid round barrel. Keep the inner wall visible at grazing angles.
@@ -184,21 +240,107 @@ function clamp(){
   grid(1,88,(u,v)=>at(s*(hole+u*(s===1?10:21)),v*tau));
   tube(polished,Array.from({length:73},(_,j)=>{const a=tau*j/72;return [hole*Math.cos(a),hole*Math.sin(a),s*Math.sqrt(radius*radius-(hole*Math.sin(a))**2)]}),.65,78);
  }
- grid(72,1,(u,v)=>[hole*Math.cos(tau*u),hole*Math.sin(tau*u),(v*2-1)*Math.sqrt(radius*radius-(hole*Math.sin(tau*u))**2)]);
- X(steel,-39,-37,0,0,34,36);X(polished,-45,-39,0,0,26,28);
- section='lever';thread(-65,0,0,'x',21,11,2.4);
- X(steel,-87,-64,0,0,11,11.5);X(polished,-89,-87,0,0,9,11);
- box(silver,-98,-37,0,17,92,6,3,-.44);Z(trim,-82,3,-12,12,2.1);
- section='jaw';X(trim,26,29,0,0,36);
- for(let j=0;j<58;j++){
-    const a=tau*j/58;
-    X(steel,25.9,30,35.6*Math.cos(a),35.6*Math.sin(a),1.34);
+ // Cut the axial socket all the way into the transverse post bore.
+ // Keep the thread and both annular mouths on the casting, never on the bolt.
+ const socket=12.45,alpha=Math.asin(socket/hole);
+ const boreWall=(a,t)=>[hole*Math.cos(a),hole*Math.sin(a),(2*t-1)*Math.sqrt(radius**2-(hole*Math.sin(a))**2)];
+ grid(112,1,(u,v)=>boreWall((2*u-1)*(pi-alpha),v));
+ for(const side of signs)grid(64,1,(u,v)=>{
+   const y=socket*Math.sin(pi*(u-.5)),z=Math.sqrt(Math.max(0,socket**2-y*y));
+   return [-Math.sqrt(hole**2-y*y),y,side*(z+v*(Math.sqrt(radius**2-y*y)-z))];
+ });
+ grid(1,96,(u,v)=>{
+   const y=socket*Math.sin(tau*v);
+   return [-45+u*(45-Math.sqrt(hole**2-y*y)),y,socket*Math.cos(tau*v)];
+ });
+ const revolve=profile=>add(silver,new T.LatheGeometry(profile.map(p=>new T.Vector2(...p)),96).rotateZ(-pi/2));
+ revolve([[socket,-45],[25,-45],[26,-44],[28,-39],[34,-39],[36,-37]]);
+ function helix(x,y,axis,length,R,pitch){
+   const count=Math.ceil(28*length/pitch);
+   tube(steel,Array.from({length:count+1},(_,n)=>{
+     const h=length*n/count,a=pi+tau*h/pitch;
+     return axis==='x'?[x+h,R*Math.sin(a),R*Math.cos(a)]:[x+R*Math.sin(a),y+h,R*Math.cos(a)];
+   }),.52,count,8);
  }
- X(steel,29,36,0,0,36,48);X(polished,36,37,0,0,48);
- shape(silver,[[36,-48],[65,-48],[65,-36],[45,-36],[45,27],[57,27],[57,21],[63,21],[63,33],[46,33],[46,37],[65,37],[65,48],[36,48]],-19,38,1);
- section='screw';thread(52,-69,0,'y',42,5.7,2.6);Y(polished,52,-30,-26,0,9);
- Y(steel,52,-105,-67,0,8,9);Y(polished,52,-107,-105,0,6,8);
- box(silver,82,-96,0,67,21,6,3);Z(trim,52,-97,-9,9,2);
+ helix(-44,0,'x',27,socket,2.4);
+ section='lever';thread(-65,0,0,'x',48,11,2.4);
+ X(steel,-87,-64,0,0,11,11.5);X(polished,-89,-87,0,0,9,11);
+ box(silver,-99,-39,0,17,98,6,3,-.44);Z(trim,-82,3,-12,12,2.1);
+
+ // Matching radial teeth on the two mating faces. A face stays with
+ // its parent when the joint opens along the barrel axis.
+ const tooth=(a,t)=>27.5+(1.42*Math.cos(52*a))*t;
+ for(const s of signs){
+   section=s<0?'base':'jaw';
+   const edge=s<0?26:29;
+   grid(208,1,(u,v)=>at(edge*(1-v)+tooth(u*tau,1)*v,u*tau));
+   grid(208,1,(u,v)=>{
+     const a=tau*u;
+     return [tooth(a,v),36*v*Math.cos(a),36*v*Math.sin(a)];
+   });
+ }
+ section='jaw';
+ revolve([[36,29],[38,30],[49,37],[51,39],[51,41],[50,42]]);
+ // Blend the round flange into a broad flat seat. The sides curve out
+ // across the casting instead of ending in a rectangular spine.
+ const flare=z=>{
+   const t=Math.min(1,Math.max(0,(Math.abs(z)-14)/32));
+   return 49-7*t*t*(3-2*t);
+ };
+ grid(112,32,(u,v)=>{
+   const a=tau*u,y=v*50*Math.cos(a),z=v*50*Math.sin(a);
+   return [flare(z),y,z];
+ });
+ grid(112,1,(u,v)=>{
+   const a=tau*u,z=50*Math.sin(a);
+   return [42+(flare(z)-42)*v,50*Math.cos(a),z];
+ });
+ // Both ends of the rail shoe broaden into the cap. Round their outer
+ // corners to the flange radius; leave the return lip under the upper jaw.
+ function roundRoot(g){
+   const p=g.attributes.position;
+   for(let j=0;j<p.count;j++){
+     const y=p.getY(j),z=p.getZ(j);
+     const limit=Math.sqrt(Math.max(0,51*51-y*y));
+     if(Math.abs(z)>12&&limit<38){
+       const sign=Math.sign(z);
+       p.setZ(j,sign*(12+(Math.abs(z)-12)*Math.max(.1,(limit-12)/26)));
+     }
+   }
+   g.computeVertexNormals();
+   add(silver,g);
+ }
+ // Shape the upper shoulder in plan as well. The two rail lips have
+ // parallel faces to give the slot a constant width across the casting.
+ const upper=new T.Shape();
+ upper.moveTo(39,-36);
+ upper.bezierCurveTo(50,-23,54,-17,73,-17);
+ upper.quadraticCurveTo(76,-17,76,-14);upper.lineTo(76,14);
+ upper.quadraticCurveTo(76,17,73,17);
+ upper.bezierCurveTo(54,17,50,23,39,36);upper.closePath();
+ roundRoot(new T.ExtrudeGeometry(upper,{depth:17,steps:24,curveSegments:24,bevelSegments:5,bevelSize:1.15,bevelThickness:1.15})
+   .rotateX(-pi/2).translate(0,31,0));
+ box(silver,73,25,0,8,17,31,1.3);
+ shape(silver,[[45,21],[61,21],[61,16],[66,16],[66,26],[45,26]],-14.5,29,1);
+
+ // Lower lug in plan. Its bore goes through both faces; the fillets spread
+ // outwards from the threaded seat into the round shoulder.
+ const shoe=new T.Shape();
+ shoe.moveTo(39,-36);
+ shoe.bezierCurveTo(50,-26,55,-18,69,-16);
+ shoe.quadraticCurveTo(77,-15,77,-8);shoe.lineTo(77,8);
+ shoe.quadraticCurveTo(77,15,69,16);
+ shoe.bezierCurveTo(55,18,50,26,39,36);shoe.closePath();
+ const tap=new T.Path();tap.absarc(63,0,8.4,0,tau,true);shoe.holes.push(tap);
+ const lug=new T.ExtrudeGeometry(shoe,{depth:17,steps:24,curveSegments:24,bevelSegments:5,bevelSize:1.15,bevelThickness:1.15})
+   .rotateX(-pi/2).translate(0,-48,0);
+ roundRoot(lug);
+ helix(63,-47,'y',15,7.28,2.6);
+ // Captive annular seat with an unobstructed opening after extraction.
+ add(polished,new T.LatheGeometry([[7.25,-30],[10,-30],[8,-26],[7.25,-26],[7.25,-30]].map(p=>new T.Vector2(...p)),64),63,0,0);
+ section='screw';thread(63,-71,0,'y',46,5.7,2.6);
+ Y(steel,63,-105,-67,0,8,9);Y(polished,63,-107,-105,0,6,8);
+ box(silver,93,-96,0,67,21,6,3);Z(trim,63,-97,-9,9,2);
 }
 function hook(x,y,z){
  Y(polished,x,y-174,y+236,z,7);Y(polished,x,y+237,y+543,z,5.4);
@@ -212,29 +354,58 @@ function support(x,y,z,s,shoulder=false){
  Z(steel,x,y+165,z-17,z+17,15);
  X(polished,x-20,x+18,y+165,z,10);
  const q=z-81*s;
- if(shoulder)box(pad,x,y+165,q,103,189,64,18);
- else {
-  const g=new RoundedBoxGeometry(101,171,63,6,22),v=g.attributes.position;
-  for(let j=0;j<v.count;j++){
-   const t=Math.max(0,v.getY(j)/85);
-   v.setZ(j,v.getZ(j)+s*25*t*t);
-  }
-  g.computeVertexNormals();add(pad,g,x,y+165,q);
+ // Rolled upper edge. Shoulder faces point toward the foot of the table.
+ const g=smsCushion(shoulder?110:101,63,shoulder?182:171,19).rotateX(-pi/2),v=g.attributes.position;
+ for(let j=0;j<v.count;j++){
+   const t=Math.max(0,v.getY(j)/90),bend=34*t*t*t;
+   v.setZ(j,v.getZ(j)-s*bend);
  }
+ g.computeVertexNormals();
+ if(shoulder)g.rotateY(-s*1.04);
+ add(pad,g,x,y+165,q);
  Z(trim,x,y+165,q+s*32,q+s*48,12);
 }
 function cup(x,y,z){
- Y(polished,x,y-177,y+68,z,8);
- tube(polished,[[x,y+68,z],[x,y+88,z],[x+12,y+116,z],[x+32,y+136,z]],8);
- Z(steel,x+32,y+137,z-20,z+20,13);
- X(polished,x+32,x+91,y+130,z,4);
+ // U section in the transverse plane. Both rolled lips descend along
+ // the leg towards the open end. The support meets the low point below.
+ Y(polished,x,y-177,y+98,z,7.5);
+ tube(polished,[[x,y+95,z],[x,y+122,z],[x+3,y+135,z],[x+10,y+147,z]],7.5);
+ Z(steel,x+10,y+147,z-13,z+13,11);
+ Y(steel,x+10,y+149,y+157,z,12,23);
  if(x===0)section='cup';
  const path=new T.Shape();
- path.moveTo(-102,0);path.bezierCurveTo(-98,-147,98,-147,102,0);
- path.lineTo(87,0);path.bezierCurveTo(71,-103,-71,-103,-87,0);path.closePath();
- const shell=new T.ExtrudeGeometry(path,{depth:145,bevelSegments:6,bevelThickness:7,bevelSize:6,curveSegments:42});
- shell.rotateY(pi/2);add(pad,shell,x-41,y+252,z);
- box(welt,x+28,y+255,z,42,6,229,3);
+ path.moveTo(-98,29);
+ path.bezierCurveTo(-95,-47,-57,-89,0,-89);
+ path.bezierCurveTo(57,-89,95,-47,98,29);
+ path.bezierCurveTo(98,41,82,42,81,29);
+ path.bezierCurveTo(75,-36,47,-69,0,-69);
+ path.bezierCurveTo(-47,-69,-75,-36,-81,29);
+ path.bezierCurveTo(-82,42,-98,41,-98,29);path.closePath();
+ const shell=new T.ExtrudeGeometry(path,{depth:176,steps:36,bevelSegments:6,bevelThickness:5,bevelSize:3.5,curveSegments:24});
+ const pos=shell.attributes.position;
+ for(let j=0;j<pos.count;j++){
+   const u=pos.getZ(j)/176;
+   pos.setX(j,pos.getX(j)*(.92+.12*u));
+   // Roll the back of the cradle up, with a shallower leading rim.
+   const high=1-u,weight=Math.max(0,(32-pos.getY(j))/121);
+   pos.setY(j,pos.getY(j)+30-60*u-12*u*u+29*high**4*weight);
+ }
+ shell.computeVertexNormals();
+ shell.rotateY(pi/2);
+ const foam=pad.clone();foam.color.set(0x2e3036);foam.onBeforeCompile=pad.onBeforeCompile;
+ foam.userData.local=true;
+ add(foam,shell,x-78,y+246,z);
+ // Stitched webbing near the high end. The sides wrap over the lips.
+ const web=new T.BoxGeometry(26,5,2,1,1,52),v=web.attributes.position;
+ function at(dx,t,dy){
+   const end=Math.max(0,Math.abs(t)-.84)/.16;
+   const bend=end*pi/2;
+   return [x-49+dx,y+309-.36*dx+dy-20*(1-Math.cos(bend))-5*(1-t*t),z+Math.sign(t)*(Math.min(.84,Math.abs(t))*95+17*Math.sin(bend))];
+ }
+ for(let j=0;j<v.count;j++)v.setXYZ(j,...at(v.getX(j),v.getZ(j),v.getY(j)));
+ web.computeVertexNormals();add(welt,web);
+ for(const side of signs)for(let j=-16;j<16;j++)
+   rod(rubber,at(side*10,j/17,2.6),at(side*10,(j+.62)/17,2.6),.65,.65,6);
 }
 // Seat rail to arm board. The post sits in the bore throughout travel.
 function armBracket(x,y,rail,s,outer){
@@ -253,23 +424,17 @@ function table(){
  };
  
  const end=make(0x3c3d3e,.9,.3);end.userData.local=plinth.userData.local=true;
- // Low T-shaped base, rubber skirt, pedal and recessed power socket.
- const foot=new T.Shape([[-581,-194],[274,-194],[337,-335],[548,-335],[548,335],[337,335],[274,194],[-581,194]].map(p=>new T.Vector2(...p)));
- const footgeo=new T.ExtrudeGeometry(foot,{depth:109,bevelSize:4,bevelThickness:4,bevelSegments:4});
- footgeo.rotateX(-pi/2);add(plinth,footgeo,0,10,0);
- box(rubber,-41,6,0,1060,12,346,4);box(rubber,440,6,0,187,12,625,4);
- box(plinth,-382,135,0,378,25,355,7);
- box(plinth,-382,150,0,340,5,330,1);
- box(trim,-587,65,106,4,65,54,2);X(rubber,-597,-587,65,106,19);
- for(const z of [99,113])X(polished,-598,-594,65,z,3);
- rod(polished,[-532,122,-164],[-509,188,-176],5);
- box(black,-506,188,-177,38,57,19,9,-.34);
+ // Flat plinth, single crossbar under the leg leaves.
+ add(plinth,smsTableBase(1129,388,670,117,4),-16.5,64.5,0);
+ add(rubber,smsTableBase(1117,376,658,10,2),-16.5,5,0);
+ box(trim,-582,65,106,4,65,54,2);X(rubber,-592,-582,65,106,19);
+ for(const z of [99,113])X(polished,-593,-589,65,z,3);
  for(const s of signs){
    for(const x of [-508,508])Y(trim,x,123,124,s*164,5);
    for(const x of [359,524])for(const y of [29,103])screw(x,y,s*339,s,4);
  }
  section='column';// Brushed lift sleeves, seams, bellows.
- box(plinth,5,198,0,365,141,336,8);box(trim,5,250,0,366,9,337,3);
+ box(plinth,5,196,0,365,150,336,8);box(trim,5,250,0,366,9,337,3);
  box(steel,5,365,0,375,247,349,11);
  box(trim,5,486,0,381,6,352,2);box(polished,5,491,0,382,6,353,2);
  box(rubber,5,535,0,287,101,274,14);
@@ -298,7 +463,7 @@ function table(){
  for(const s of signs){
    box(silver,-118,418,s*176,59,115,6,3);
    for(let j=0;j<5;j++)for(const k of signs)Z(black,-118+12*k,461-21*j,s*179,s*181,6);
-   for(let n=0;n<7;n++)box(end,85,380+n*9,s*175,79,4,2,1);
+
    for(const x of [-156,165])for(const y of [259,475])screw(x,y,s*175,s,4);
  }
  for(const list of batches.values())for(const g of list)g.translate(115,0,0);
@@ -314,35 +479,40 @@ function table(){
  function deck(x,len,w,z){
    const leaf=x<-969?'HeadBack':x<-330?'Back':x>210?(z>0?'Right':'Left'):'';
    section='deck'+leaf;
-   box(dark,x,709,z,len-9,25,w-10,5);
-   section='pad'+leaf;box(welt,x,725,z,len-3,10,w-5,4);
-   add(pad,smsCushion(len,53,w,15),x,752,z);
+   const kind=z?Math.sign(z):leaf==='HeadBack'?'head':leaf==='Back'?'back':'seat';
+   add(dark,smsLeaf(kind,len,w,25,3,7),x,709,z);
+   section='pad'+leaf;
+   add(welt,smsLeaf(kind,len,w,10,2,4),x,725,z);
+   add(pad,smsLeaf(kind,len,w,53,11),x,752,z);
    for(const s of signs){
+     if(z&&s*z<0)continue;
      section='rails'+leaf;const q=z+s*(w/2+11);
-     box(polished,x,707,q,len-35,27,10,2);
+     const trim=kind==='back'?18:0;
+     box(polished,x+trim/2,707,q,len-35-trim,27,10,2);
      for(const k of signs){
-       const xx=x+k*(len/2-52);
+       const xx=x+k*(len/2-(k<0&&kind==='back'?60:52));
        Z(steel,xx,707,q-s*22,q+s*4,12);
        screw(xx,707,q+5*s,s,7);
      }
    }
  }
- deck(-1129,310,548,0);deck(-650,625,533,0);deck(-62,530,530,0);
+ deck(-1129,310,410,0);deck(-650,625,533,0);deck(-62,530,530,0);
  for(const s of signs){
    deck(571,710,255,137*s);
-   section='frameBack';box(steel,-744,679,188*s,786,23,44,5);
+   section='frameBack';box(steel,-744,679,158*s,786,23,44,5);
    section='carriage';box(steel,-60,677,161*s,510,33,49,5);
    section=s>0?'frameRight':'frameLeft';box(steel,441,675,161*s,465,33,49,5,.042);
    for(const x of [-969,-333,211]){
      section=x===-969?'hingeBack':'carriage';
-     Z(dark,x,690,214*s,255*s,24);
-     Z(silver,x,690,255*s,271*s,18);
-     screw(x,690,s*271,s,8);
+     const z=(x===-969?190:271)*s;
+     Z(dark,x,690,z-57*s,z-16*s,24);
+     Z(silver,x,690,z-16*s,z,18);
+     screw(x,690,z,s,8);
    }
    section=s>0?'near':'far';
    for(const x of [-588,101]){
      section=(s>0?'near':'far')+(x<-333?'Back':'');
-     const post=s*(x<0?313.5:312);postClamp(x,707,post,s,8);support(x,707,post,s);
+     const post=s*(x<0?313.5:312);postClamp(x,707,post,s,8);support(x,707,post,s,x<0);
    }
    box(steel,-71,750,411*s,568,19,151,6);
    add(pad,smsCushion(578,44,160,18,1,18),-71,777,411*s);
@@ -353,8 +523,8 @@ function table(){
    Y(black,839,631,659,s*233,8,6);
  }
  section='standBack';hook(-877,707,-313.5);postClamp(-877,707,-313.5,-1,7);
- section='pole';postClamp(-1000,707,-321,-1,9);
- tube(polished,[[-1000,519,-321],[-1000,866,-321],[-1000,1012,-321],[-999,1120,-297],[-999,1146,-249],[-999,1247,266],[-999,1265,308],[-999,1290,340]],9,88);
+ section='pole';postClamp(-1000,707,-252,-1,9);
+ tube(polished,[[-1000,519,-252],[-1000,866,-252],[-1000,1012,-252],[-999,1120,-228],[-999,1146,-180],[-999,1247,266],[-999,1265,308],[-999,1290,340]],9,88);
  section='remote';// Handset and spiral lead.
  box(steel,-445,705,296,83,24,64,6);
  box(paint,-445,639,343,78,171,36,11);
@@ -379,7 +549,7 @@ function table(){
   pts.push(v.addScaledVector(m,r*Math.cos(a)).addScaledVector(n,r*Math.sin(a)).toArray());
  }
  section='leadBack';tube(lead,pts,5,850,8);
- section='base';Y(polished,-201,151,168,80,10);
+ section='base';Y(polished,-201,121,168,80,10);
 }
 function handset(){
  box(paint,0,0,0,374,123,42,17);
@@ -414,6 +584,8 @@ function handset(){
 
 const materials=window.smsFinishMaterials={
  chrome:polished,steel,brushed:dark,zinc:silver,pewter:trim,graphite:make(0x36373c,.43,.35),
+ ivory:make(0xe4dfd1,.24,.38),champagne:make(0xd3b378,.67,.29),
+ valve:make(0xf4d49a,.15,.18,{transparent:true,opacity:.4,depthWrite:false}),
  white:paint,pearl:make(0xd8dfe4,.12,.34),grey:make(0xa3a9af,.23,.35),cream:make(0xf0e0b9,.14,.36),trim:lead,sand:make(0xd3c6ab,.14,.52),
  rubber,leather:pad,slate:make(0x303c4b,.025,.65,{roughnessMap:grain,bumpMap:grain,bumpScale:.07}),thread:welt,
  blue,bluegrey:make(0x344860,.12,.55),bezel:black,glass:make(0x94abb6,.28,.16),amber:make(0x936433,.48,.25),
@@ -431,38 +603,17 @@ for(const m of Object.values(materials))m.side=T.DoubleSide;
 // The shaft centre is also the origin of the bore. The locking screw
 // runs along Z, at right angles to the Y post. Both jaws face the rail.
 function postClamp(x,y,z,side,r,splitKnob=false){
- const bodySection=section;
- const outline=new T.Shape([[-17,-20],[17,-20],[20,-17],[20,17],[17,20],[-17,20],[-20,17],[-20,-17]].map(v=>new T.Vector2(...v)));
- const bore=new T.Path();
- bore.absarc(0,0,r+1.45,0,tau,true);
- outline.holes.push(bore);
- const collar=new T.ExtrudeGeometry(outline,{depth:40,curveSegments:24,bevelThickness:1.2,bevelSize:1.2,bevelSegments:3});
- collar.translate(0,0,-20).rotateX(-pi/2);
- add(paint,collar,x,y,z);
- for(const end of [-1,1]){
-   for(const [mat,radius,thickness] of [[steel,r+1.55,1.35],[trim,r+.52,.46]])
-     add(mat,new T.TorusGeometry(radius,thickness,10,48).rotateX(pi/2),x,y+end*21,z);
+ const previous=batches,parent=section;
+ batches=new Map();
+ fixed(r,splitKnob);
+ const hardware=batches;
+ batches=previous;
+ const axes=new T.Matrix4().makeBasis(V(0,-1,0),V(0,0,side),V(-side,0,0));
+ for(const [mat,geos] of hardware)for(const g of geos){
+   section=g.userData.section==='lever'?parent:g.userData.section;
+   add(mat,g.applyMatrix4(axes),x,y,z);
  }
- const at=d=>z+side*d;
- // U-shaped rail shoe with a return lip and a captive lower screw.
- box(paint,x,y+20,at(-30),42,11,26,2);
- box(paint,x,y-21,at(-30),42,12,26,2);
- box(paint,x,y,at(-46),42,51,8,2);
- box(steel,x,y+14.5,at(-36),36,1.6,14,.5);
- thread(x,y-47,at(-36),'y',33,5.1,2.35);
- Y(polished,x,y-15,y-13,at(-36),7);
- Y(steel,x,y-54,y-44,at(-36),7,8);
- box(trim,x+13,y-50,at(-36),35,7,8,3);
- X(polished,x+25,x+37,y-50,at(-36),5,4);
- if(splitKnob)section='knob';
- Z(steel,x,y,at(20),at(24),10);
- Z(polished,x,y,at(24),at(35),6);
- for(let d=25;d<33;d+=2)Z(trim,x,y,at(d),at(d+.85),6.35);
- // Turned, radiused hand wheel with a recessed centre.
- const profile=[[0,32],[26,32],[27,33],[26,37],[23,42],[17,46],[10,48],[7,48],[6,47],[0,47]];
- add(black,new T.LatheGeometry(profile.map(p=>new T.Vector2(...p)),64).rotateX(side*pi/2),x,y,z);
- Z(trim,x,y,at(47),at(47.5),5.8);
- section=bodySection;
+ section=parent;
 }
 function handgrips(offset=228){
  for(const s of signs){
@@ -494,7 +645,10 @@ function wideSupport(){
  section='cushion';
  box(steel,0,176,-30,170,142,8,4);
  box(welt,0,176,-25,190,166,7,3);
- add(pad,smsCushion(212,52,188,23,1,22).rotateX(pi/2),0,176,0);
+ const cushion=smsCushion(212,52,188,23,1,22).rotateX(pi/2);
+ const pos=cushion.attributes.position;
+ for(let j=0;j<pos.count;j++)pos.setZ(j,pos.getZ(j)+17*Math.max(0,pos.getY(j)/94)**2);
+ cushion.computeVertexNormals();add(pad,cushion,0,176,0);
 }
 function armrest(){
  add(pad,smsCushion(470,50,164,22,1,23),0,173,0);
@@ -796,7 +950,14 @@ window.smsTableOptions=root=>{
    }
  };
 };
+function screenFrame(){
+ tube(polished,[[0,-422,0],[0,-220,0],[0,-55,0],[3,-22,0],[19,-4,0],[56,0,0],[365,0,0],[408,3,0],[430,17,0],[439,47,0]],8,112,24);
+ Y(steel,0,-423,-420,0,7.5,8);
+ rod(steel,[438.4,45,0],[439.3,48,0],8,7.5);
+ section='clamp';postClamp(0,-333,0,1,8);
+}
 const designs={
+ 16:[screenFrame,-.36,.19,[[215,0,0],[0,-333,70]]],
  21:[handgrips,-.6,.34,[[-25,375,228],[0,0,247]]],
  24:[armrest,.39,.45,[[-126,200,52],[172,4,0]]],
  36:[wideSupport,-.46,.22,[[68,209,20],[-114,0,-116]]],
@@ -807,12 +968,12 @@ const designs={
  49:[()=>trap(49),-.42,.1,[[0,-86,65],[111,22,9]]],
  50:[()=>trap(50),-.43,.15,[[0,-86,82],[111,39,12]]],
  0:[table,.756,.116,[[-675,776,93],[106,374,172]]],
- 20:[clamp,.28,.07,[[-5,25,26],[90,-94,2]]],
- 30:[fixed,.27,.17,[[-10,67,26],[69,-31,5]]],
+ 20:[clamp,-.34,.21,[[-5,25,26],[-99,-42,2]]],
+ 30:[fixed,.51,.18,[[-10,67,26],[69,-31,5]]],
  27:[()=>{postClamp(0,0,0,1,8,true);section='support';support(0,0,0,1,true)},1.02,.17,[[0,192,-51],[0,6,20]]],
  33:[()=>{postClamp(0,0,0,1,8,true);section='support';support(0,0,0,1)},.95,.21,[[0,199,-50],[0,4,21]]],
  31:[()=>{hook(0,0,0);section='clamp';postClamp(0,0,0,-1,7)},.26,.11,[[-115,496,0],[0,0,-20]]],
- 23:[()=>cup(0,0,0),-1.17,.27,[[31,254,33],[0,-34,0]]],
+ 23:[()=>cup(0,0,0),-1.39,.44,[[74,189,56],[0,-34,0]]],
  22:[handset,.24,.21,[[34,24,28],[-105,-91,-10]]]
 };
 window.smsPrecision=function(i){

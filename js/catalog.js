@@ -115,6 +115,7 @@ const sections = [
 const items = [];
 function register(section, file, titles, docs = []) {
   titles.forEach((name, index) => {
+    if(!name){items.push({id:null,retired:true});return}
     const id = file + '-' + (index+1);
     const sheet = docs[index] ? 'assets/docs/' + id + '.' + docs[index] : null;
     items.push({id, section, name, sheet, image:'assets/products/'+id+'.webp'});
@@ -149,7 +150,7 @@ register(4,'veteriner_masasi',[
 ], ['pdf','pdf']);
 register(5,'yedek_parca',[
   ['Anestezi Çerçevesi','Anaesthesia Screen Frame','Рамка для анестезии'],
-  ['Baş Desteği','Head Support','Подголовник'],
+  null, // Retired. Preserve the following model IDs and file numbers.
   ['Çocuk Baş Simidi','Paediatric Head Ring','Детское подголовное кольцо'],
   ['Diz Desteği','Knee Support','Опора для колена'],
   ['Ayarlı Klemp · 304 Paslanmaz Döküm Kelepçe','Adjustable Clamp · 304 Stainless Steel Clamp','Регулируемый зажим · Нержавеющая сталь 304'],

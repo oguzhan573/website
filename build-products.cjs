@@ -11,6 +11,7 @@ const origin=new URL(domain).origin;
 const links=['index.html','urunler.html','cnc.html'];
 fs.mkdirSync('urun',{recursive:true});
 for(const [i,item] of items.entries()){
+ if(item.retired)continue;
  const path='urun/'+item.id+'.html',url=origin+'/'+path;
  const group=groups[Math.min(5,item.section)],name=item.name[0],{rows:specs,source}=w.smsSpecs(i,0);
  const description=name+' · '+specs.slice(0,3).map(pair=>pair.join(' ')).join(' · ')+'. '+group.name[0]+' / SMSMED Medikal';
@@ -31,7 +32,7 @@ for(const [i,item] of items.entries()){
  links.push(path);
 }
 fs.writeFileSync('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+links.map(p=>'  <url><loc>'+origin+'/'+p+'</loc></url>').join('\n')+'\n</urlset>\n');
-console.log(items.length+' product pages and sitemap ready');
+console.log(items.filter(x=>!x.retired).length+' product pages and sitemap ready');
 
 // Static hosting caches scripts independently of HTML. Refresh the URL of
 // each changed script and stylesheet across both homepage and product pages.

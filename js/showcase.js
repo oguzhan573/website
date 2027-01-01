@@ -39,7 +39,7 @@ window.smsShowcase=()=>{
    tools.append(kinds,search,family);
    body.append(tools,results);
    const clean=s=>s.toLocaleLowerCase(document.documentElement.lang).normalize('NFD').replace(/[^\p{L}\p{N}]/gu,'').replaceAll('ı','i');
-   const docs=items.map((item,i)=>({...item,i}));
+   const docs=items.map((item,i)=>({...item,i})).filter(item=>!item.retired);
    docs.sort((a,b)=>Number(b.i===selected)-Number(a.i===selected));
    const extra=items.map(item=>smsRecords.documents.filter(d=>d.product===item.id));
    function list(){

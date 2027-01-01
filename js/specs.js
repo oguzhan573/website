@@ -167,7 +167,7 @@ window.smsSpecs=function(i,l=0){
     row(lateral,eh?'±30°':'±20°');
     row('Trendelenburg','30°');
     row('@reverse',eh?'30°':'25°');
-    row('Opsiyonel kaydırma|Optional slide|Сдвиг (опция)',eh?'400 mm':'250 mm');
+    if(i!==3)row('Opsiyonel kaydırma|Optional slide|Сдвиг (опция)',eh?'400 mm':'250 mm');
     row('@kidney','125°');
     if(eh){
       row('Flex / Reflex','125 mm × 215 mm');

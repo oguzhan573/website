@@ -48,31 +48,6 @@
     }
     where.after(section);
   }
-  function enquiry(kind,market){
-    const {t,modal}=smsDesk;
-    const {body,open}=modal(t(kind),'partner-sheet');
-    const form=document.createElement('form');
-    const fields=['country','firm','interest'];
-    for(const k of fields){
-      const label=document.createElement('label'),field=document.createElement('input');
-      field.name=k;field.required=true;field.maxLength=120;
-      if(k==='country')field.value=market;
-      if(k==='firm')field.autocomplete='organization';
-      label.textContent=t(k);label.append(field);form.append(label);
-    }
-    const send=document.createElement('button');send.className='sheet-primary';send.textContent=t('email')+' ↗';
-    form.append(send);body.append(form);
-    const draft=document.createElement('textarea');draft.readOnly=true;draft.hidden=true;draft.rows=6;
-    draft.setAttribute('aria-label',t(kind));body.append(draft);
-    form.onsubmit=e=>{
-      e.preventDefault();
-      const lines=fields.map(k=>t(k)+' — '+form.elements.namedItem(k).value.trim());
-      const text=[t(kind),'',...lines].join('\n');
-      draft.hidden=false;draft.value='info@smsmedikal.com.tr\n'+text;
-      location.href='mailto:info@smsmedikal.com.tr?subject='+encodeURIComponent(t(kind))+'&body='+encodeURIComponent(text);
-    };
-    open();
-  }
   window.smsAbout=function(l){
     language=l;
     const word=(...a)=>smsLocale.pick(a,l);
@@ -118,13 +93,6 @@
     canvas.tabIndex=0;
     canvas.setAttribute('aria-label',smsText('route')+' · '+smsLocale.pick(['Sürükleyerek döndür','Drag to rotate','Проведите для вращения']));
     root.querySelector('.places').insertAdjacentHTML('beforebegin','<p class="route-info" aria-live="polite" hidden></p>');
-    const links=document.createElement('div');links.className='reach-market';
-    for(const kind of ['distributor','partner']){
-      const b=document.createElement('button');b.type='button';b.textContent=smsDesk.t(kind)+' ↗';
-      b.onclick=()=>enquiry(kind,selected<0?'':smsLocale.pick(destinations[selected],l));
-      links.append(b);
-    }
-    root.querySelector('.places').after(links);
     buttons.forEach((b,i)=>{
       b.onclick=()=>{if(selected===i)choose(-1);else{choose(i);pointAt(i)}};
     });

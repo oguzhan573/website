@@ -22,11 +22,6 @@ codeStep|Cihaz yazılımı, kumanda komutlarını hareket mekanizmasına iletir.
 fitStep|Gövde, hareketli parçalar ve kontrol kartı birleştirilir.|The frame, moving parts and control board are assembled.|Корпус, подвижные элементы и плату соединяют.|将机架、运动部件和控制板组装起来。|يُجمّع الهيكل والأجزاء المتحركة ولوحة التحكم.|Le châssis, les pièces mobiles et la carte sont assemblés.|Gehäuse, bewegliche Teile und Steuerplatine werden montiert.|Se ensamblan el chasis, las piezas móviles y la placa.
 finalStep|Ölçüler, mekanik bağlantılar ve kumanda hareketleri kontrol edilir.|Dimensions, mechanical connections and control movements are checked.|Проверяются размеры, соединения и движения по командам пульта.|检查尺寸、机械连接和控制动作。|تُفحص الأبعاد والوصلات الميكانيكية وحركات التحكم.|Les cotes, les fixations et les mouvements commandés sont vérifiés.|Maße, Verbindungen und gesteuerte Bewegungen werden geprüft.|Se comprueban las medidas, las uniones y los movimientos del mando.
 market|SMSMED ihracat pazarı|SMSMED export market|Рынок экспорта SMSMED|SMSMED 出口市场|سوق تصدير SMSMED|Marché d’exportation SMSMED|SMSMED-Exportmarkt|Mercado de exportación SMSMED
-partner|Uluslararası iş ortaklığı|International partnership|Международное партнёрство|国际合作|شراكة دولية|Partenariat international|Internationale Partnerschaft|Colaboración internacional
-distributor|Distribütörlük başvurusu|Distributor application|Заявка дистрибьютора|申请成为经销商|طلب موزع|Devenir distributeur|Vertriebspartner werden|Solicitud de distribución
-country|Ülke|Country|Страна|国家|الدولة|Pays|Land|País
-firm|Firma|Company|Компания|公司|الشركة|Entreprise|Firma|Empresa
-interest|İlgilendiğiniz ürünler|Products of interest|Интересующие товары|意向产品|المنتجات المطلوبة|Produits souhaités|Gewünschte Produkte|Productos de interés
 overview|Genel görünüm|Overview|Общий вид|概览|نظرة عامة|Vue d’ensemble|Gesamtansicht|Vista general
 library|Teknik belgeler|Technical documents|Документы|技术文档|المستندات الفنية|Documents techniques|Technische Dokumente|Documentos técnicos
 files|Broşürler|Brochures|Брошюры|产品手册|الكتيبات|Brochures|Broschüren|Folletos
@@ -38,8 +33,7 @@ moveGas|Anestezi cihazını kontrol etmek için buraya dokunun|Tap here to contr
 moveLight|Lambayı yönlendirmek için buraya dokunun|Tap here to adjust the light|Нажмите здесь для регулировки лампы|点此调整手术灯|اضغط هنا لتوجيه المصباح|Touchez ici pour orienter la lampe|Hier tippen, um die Leuchte auszurichten|Toque aquí para orientar la lámpara
 adjustGas|Cihazı açın ve körük hızını kaydırıcıyla ayarlayın.|Switch on and adjust playback with the slider.|Включите аппарат и настройте скорость ползунком.|开启设备并拖动滑块调节速度。|شغّل الجهاز واضبط السرعة بشريط التمرير.|Allumez l’appareil et réglez la vitesse avec le curseur.|Gerät einschalten und Geschwindigkeit mit dem Regler einstellen.|Encienda el equipo y ajuste la velocidad con el deslizador.
 adjustLight|Lambanın yönünü ve ışık şiddetini kaydırarak ayarlayın.|Slide to adjust arm direction and brightness.|Настройте направление и яркость ползунками.|滑动调节方向和亮度。|اضبط اتجاه المصباح وسطوعه بشريطي التمرير.|Faites glisser les curseurs pour régler l’orientation et l’intensité.|Richtung und Helligkeit mit den Reglern einstellen.|Ajuste la orientación y la intensidad con los deslizadores.
-projects|Müşteri projeleri|Customer projects|Проекты клиентов|客户项目|مشاريع العملاء|Projets clients|Kundenprojekte|Proyectos de clientes
-email|E-posta taslağı oluştur|Create email draft|Создать черновик|创建邮件草稿|إنشاء مسودة بريد|Préparer un e-mail|E-Mail-Entwurf erstellen|Preparar correo`;
+projects|Müşteri projeleri|Customer projects|Проекты клиентов|客户项目|مشاريع العملاء|Projets clients|Kundenprojekte|Proyectos de clientes`;
  const words=Object.fromEntries(rows.split('\n').map(r=>{const [k,...v]=r.split('|');return [k,v]}));
  const t=k=>smsLocale.pick(words[k]);
  const name=i=>smsLocale.pick(items[i].name);

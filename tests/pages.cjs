@@ -3,7 +3,8 @@ const read=f=>fs.readFileSync(f,'utf8');
 for(const f of fs.readdirSync('js').filter(n=>n.endsWith('.js')))new vm.Script(read('js/'+f),{filename:f});
 const products=fs.readdirSync('urun').filter(n=>n.endsWith('.html')).map(n=>'urun/'+n);
 const sitemap=read('sitemap.xml');
-assert.equal(products.length,60);
+assert.equal(products.length,59);
+assert.ok(!products.includes('urun/yedek_parca-2.html')&&!sitemap.includes('/yedek_parca-2.html'));
 for(const f of ['index.html','cnc.html','arka-plan-taslak.html','urunler.html',...products]){
  const html=read(f);
  for(const m of html.matchAll(/(?:src|href)="((?:js|assets)\/[^"?]+|[a-z-]+\.css)(?:\?v=([a-f0-9]+))?"/g)){

@@ -15,7 +15,38 @@ for(const up of [-1,1]){
  }
  g.dispose();
 }
+// The base flares only at the foot end. Both leg cuts must face the gap.
+for(const [length,width,span] of [[1129,388,670],[924,408,620]]){
+ const g=context.smsTableBase(length,width,span,100,4),v=g.attributes.position;
+ const extent=[0,0];
+ for(let j=0;j<v.count;j++){
+   const side=+(v.getX(j)>0);
+   extent[side]=Math.max(extent[side],Math.abs(v.getZ(j)));
+ }
+ assert.deepEqual(extent,[width/2,span/2]);
+}
+for(const side of [-1,1]){
+ const g=context.smsLeaf(side,710,255,53,11),v=g.attributes.position;
+ let outer=false;
+ for(let j=0;j<v.count;j++)if(v.getX(j)<-340){
+   assert.ok(side*v.getZ(j)>-56);
+   if(side*v.getZ(j)>75)outer=true;
+ }
+ assert.ok(outer);
+}
+// The head-side corners of the back cushion narrow toward the headrest.
+for(const [length,width] of [[625,533],[625,530],[590,565],[625,565]]){
+ const g=context.smsLeaf('back',length,width,55,11),v=g.attributes.position;
+ let shoulder=0;
+ for(let j=0;j<v.count;j++)if(v.getX(j)<-length/2+5)shoulder=Math.max(shoulder,Math.abs(v.getZ(j)));
+ assert.ok(shoulder>width/2-43&&shoulder<width/2-14);
+ // The seat end retains full width, without a second pair of diagonal cuts.
+ let seatCorner=false;
+ for(let j=0;j<v.count;j++)if(v.getX(j)>length/2-7&&v.getZ(j)>width/2-9)seatCorner=true;
+ assert.ok(seatCorner);
+}
 for(let i=0;i<60;i++){
+ if(i===17){assert.equal(context.smsInstrument(i),null);continue}
  const root=context.smsInstrument(i),meta=root.userData,key={shadow:{}};
  assert.ok(meta.diameter>0&&meta.w>0&&meta.h>0,i);
  const states=['normal','parts',...(i<14?['run']:[]),'normal'];
@@ -33,6 +64,17 @@ for(let i=0;i<60;i++){
    }
    if(mode==='run'&&i>=4&&i<=7){
      const extra=root.children.find(m=>m.isGroup);
+     if(i===4){
+       assert.equal(extra.children.length,3);
+       for(const time of [0,1.5,3]){
+         meta.demo.time=time;meta.rig(0,key);
+         extra.children.forEach((ball,j)=>{
+           const pos=ball.position.clone().divideScalar(meta.scale).add(meta.center);
+           assert.ok(Math.abs(pos.x-(-153+28*j))<.01&&Math.abs(pos.z-118)<.01);
+           assert.ok(pos.y>62&&pos.y<190);
+         });
+       }
+     }
      assert.ok(!extra.children.some(m=>m.geometry.type==='TubeGeometry'||m.material.color.getHex()===0x89fff6));
    }
    if(mode==='run'&&i===0){
@@ -47,6 +89,19 @@ for(let i=0;i<60;i++){
    }
  }
  const component=name=>root.children.find(m=>m.userData.piece===name);
+ if(i===14){
+   const top=new context.THREE.Box3();
+   for(const m of root.children)if(m.userData.piece==='top')top.union(m.geometry.boundingBox);
+   assert.ok(top.max.y/meta.scale+meta.center.y<=21,'shallow veterinary rim');
+ }
+ if(i===45){
+   const t=root.children.filter(m=>m.userData.piece==='plus');
+   const bounds=new context.THREE.Box3();
+   for(const m of t)bounds.union(m.geometry.boundingBox);
+   assert.ok(bounds.max.y/meta.scale+meta.center.y<100,'only the low battery');
+   assert.ok((bounds.max.x-bounds.min.x)/meta.scale<25,'one terminal');
+ }
+ if(i===51)assert.ok(!root.children.some(m=>m.material===context.smsFinishMaterials.purple));
  if(i<4){
    const foot=side=>component((['pad','foot','boot','foot'][i])+side);
    const run=(axis,footLeft=0,footRight=0)=>{
@@ -67,6 +122,10 @@ for(let i=0;i<60;i++){
    assert.ok(left.matrix.equals(held));
    assert.ok(!right.matrix.equals(component('base').matrix));
    if(i===2){
+     const carrier=new context.THREE.Box3();
+     for(const m of root.children)if(m.userData.piece==='traction')carrier.union(m.geometry.boundingBox);
+     assert.ok(carrier.min.x/meta.scale+meta.center.x>462,'traction starts beyond the T plinth');
+     assert.ok(Math.abs(carrier.min.y/meta.scale+meta.center.y+801)<1,'traction wheels reach the floor');
      for(const m of root.children.filter(m=>m.isMesh)){
        if(m.userData.piece==='column')assert.ok(m.geometry.boundingBox.max.x<.1);
      }
@@ -95,7 +154,12 @@ for(let i=0;i<60;i++){
      meta.demo={mode:'run',axis:'slide',time:direction===1?1.4:4.2};
      meta.rig(0,key);
      const top=component(i===0?'pad':'seat');
-     assert.ok(top.position.x*direction>0);
+     if(i===3){
+       assert.equal(top.position.x,0);
+       meta.demo.pose={slide:direction};meta.rig(0,key);
+       assert.equal(top.position.x,0);
+       delete meta.demo.pose;
+     }else assert.ok(top.position.x*direction>0);
      assert.equal(component(i===0?'padBack':'back').position.x,top.position.x);
      if(i===0)assert.equal(component('carriage').position.x,top.position.x);
      for(const p of ['base','column',i===0?'frame':'lift'])assert.equal(component(p).position.length(),0);
@@ -134,49 +198,75 @@ for(let i=0;i<60;i++){
    }
    controls.toggle('arms');assert.equal(grip.visible,false);
  }
+ function trace(origin,part,dx,dy,dz){
+   const T=context.THREE;
+   // The production Three bundle omits Raycaster. Intersect a line
+   // with each projected triangle using barycentric coordinates.
+   const distances=[],d=new T.Vector3(dx,dy,dz),p=new T.Vector3();
+   const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3();
+   for(const m of root.children){
+     if(m.userData.piece!==part)continue;
+     const {attributes:{position},index}=m.geometry;
+     const vertex=(v,k)=>v.fromBufferAttribute(position,index?index.getX(k):k).sub(origin);
+     for(let k=0;k<(index||position).count;k+=3){
+       vertex(a,k);vertex(b,k+1).sub(a);vertex(c,k+2).sub(a);
+       const normal=p.crossVectors(b,c),den=normal.dot(d);
+       if(Math.abs(den)<1e-12)continue;
+       const distance=normal.dot(a)/den;
+       if(distance<=0)continue;
+       p.copy(d).multiplyScalar(distance).sub(a);
+       const bb=b.dot(b),cc=c.dot(c),bc=b.dot(c),det=bb*cc-bc*bc;
+       if(det<=0)continue;
+       const u=(cc*p.dot(b)-bc*p.dot(c))/det,v=(bb*p.dot(c)-bc*p.dot(b))/det;
+       if(Math.min(u,v,1-u-v)>-1e-5)distances.push(distance/meta.scale);
+     }
+   }
+   return distances.sort((a,b)=>a-b);
+ }
+ if(i===20){
+   const point=(...v)=>new context.THREE.Vector3(...v).sub(meta.center).multiplyScalar(meta.scale);
+   // Rays through the threaded passages must meet no end caps; a ray
+   // just outside each passage must still strike the fixed casting.
+   for(const z of [0,4]){
+     assert.equal(trace(point(-50,0,z),'base',1,0,0).filter(d=>d<50).length,0);
+     assert.equal(trace(point(63,-54,z),'jaw',0,1,0).filter(d=>d<54).length,0);
+   }
+   assert.ok(trace(point(-50,0,16),'base',1,0,0).some(d=>d<9));
+   assert.ok(trace(point(63,-54,11),'jaw',0,1,0).some(d=>d<9));
+   for(const a of [.25,.8,1,.4,0]){
+     meta.rig(a,key);
+     const pos=name=>component(name).position.clone().divideScalar(meta.scale);
+     assert.ok(pos('base').length()<1e-6);
+     assert.ok(pos('screw').sub(pos('jaw')).distanceTo(new context.THREE.Vector3(0,-49*a,0))<1e-5);
+     assert.ok(pos('lever').distanceTo(new context.THREE.Vector3(-49*a,0,0))<1e-5);
+     for(const m of root.children)if(m.isMesh)assert.ok(m.position.equals(component(m.userData.piece).position));
+   }
+ }
+ if(i===30){
+   const box=component('base').geometry.boundingBox;
+   assert.ok((box.max.z-box.min.z)/meta.scale>54,'wider fixed clamp');
+ }
  // Probe the real triangles through the centre of each shaft. Check both sides
  // of the bored sleeve, then the wheel perpendicular to that same axis.
  const joints={
    21:[['grip','clamp',0,228,7,1],['grip','clamp',0,-228,7,-1]],
+   16:[['base','clamp',0,0,8,1,-333]],
    24:[['rod','clamp',192,0,10,1]],25:[['rod','clamp',-128,16,10,1]],
    27:[['support','base',0,0,8,1]],31:[['base','clamp',0,0,7,-1]],
    33:[['support','base',0,0,8,1]],36:[['rod','clamp',-114,-85,9,-1]]
  };
  if(joints[i]){
    const T=context.THREE;
-   for(const [post,clamp,x,z,r,side] of joints[i]){
-     const origin=new T.Vector3(x,0,z).sub(meta.center).multiplyScalar(meta.scale);
-     const hits=(part,dx,dz)=>{
-       // The production Three bundle omits Raycaster. Intersect a line
-       // with each projected triangle using barycentric coordinates.
-       const distances=[],d=new T.Vector3(dx,0,dz),p=new T.Vector3();
-       const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3();
-       for(const m of root.children){
-         if(m.userData.piece!==part)continue;
-         const {attributes:{position},index}=m.geometry;
-         const vertex=(v,k)=>v.fromBufferAttribute(position,index?index.getX(k):k).sub(origin);
-         for(let k=0;k<(index||position).count;k+=3){
-           vertex(a,k);vertex(b,k+1).sub(a);vertex(c,k+2).sub(a);
-           const normal=p.crossVectors(b,c),den=normal.dot(d);
-           if(Math.abs(den)<1e-12)continue;
-           const distance=normal.dot(a)/den;
-           if(distance<=0)continue;
-           p.copy(d).multiplyScalar(distance).sub(a);
-           const bb=b.dot(b),cc=c.dot(c),bc=b.dot(c),det=bb*cc-bc*bc;
-           if(det<=0)continue;
-           const u=(cc*p.dot(b)-bc*p.dot(c))/det,v=(bb*p.dot(c)-bc*p.dot(b))/det;
-           if(Math.min(u,v,1-u-v)>-1e-5)distances.push(distance/meta.scale);
-         }
-       }
-       return distances.sort((a,b)=>a-b);
-     };
+   for(const [post,clamp,x,z,r,side,y=0] of joints[i]){
+     const origin=new T.Vector3(x,y,z).sub(meta.center).multiplyScalar(meta.scale);
+     const hits=(part,dx,dz)=>trace(origin,part,dx,0,dz);
      for(const sign of [-1,1]){
        assert.ok(Math.abs(hits(post,sign,0)[0]-r)<.15,'shaft '+i);
        const clearance=hits(clamp,sign,0)[0]-r;
        assert.ok(clearance>0&&clearance<.4,'bore '+i);
      }
      const wheel=hits(i===27||i===33?'knob':clamp,0,side);
-     assert.ok(wheel.some(d=>d>46&&d<49),'wheel '+i);
+     assert.ok(wheel.some(d=>Math.abs(d-75)<.1),'wheel '+i);
      for(const amount of [.2,.55,1,0]){
        meta.rig(amount,key);
        for(const part of [post,clamp]){
@@ -240,7 +330,7 @@ for(let i=0;i<60;i++){
 const trolley=context.smsVentilatorStand();
 assert.ok(trolley.children.every(m=>m.material&&m.geometry));
 context.smsReleaseModel(trolley);
-for(const rows of [5,6]){
+for(const rows of [4,5,6]){
  const hand=context.smsHandControl(rows);
  const size=new context.THREE.Box3().setFromObject(hand);
  assert.ok(size.min.x>=-80&&size.max.x<=80);
@@ -264,4 +354,4 @@ for(const axis of ['lift','back','trend','lateral','slide']){
  drive.start('legs',1,6300);drive.stop(6700);
  assert.ok(!('legs' in pose));
 }
-console.log('60 model transforms, five surgical lights and hold-to-move controls OK');
+console.log('59 model transforms, five surgical lights and hold-to-move controls OK');

@@ -58,6 +58,7 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
      power<0||power>1||level<0||level>100||axes[0]<0||axes.some(x=>Math.abs(x)>1000))return null;
    const feet=values.slice(7);
    if(feet.some((v,j)=>{const [lo,hi]=smsFootLimits(table,sides[j]);return v<lo||v>hi}))return null;
+   if(table===3)axes[setupAxes.indexOf('slide')]=0;
    return {table,gas,light,kit,power,level,axes,speed,arm:angle===99?null:angle,feet};
  }
  function open(i,mode,setup=null){
@@ -77,17 +78,12 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
        '<option value="'+id+'"'+(selected[key]===id?' selected':'')+'>'+modelName(id)+'</option>').join('')+'</select></div>';
    }).join('');
    dlg.id='theatre';dlg.setAttribute('aria-label',t('room'));
-   const axes=['lift','back','trend','lateral','slide'];
-   const height=axes.length*48+128,boxH=height+40;
-   const control=(k,d)=>'<button type="button" data-axis="'+k+'" data-dir="'+d+'" title="'+t(k)+'" aria-label="'+t(k)+(d>0?' +':' −')+'">'+icon(k)+'<b>'+(k==='slide'?(d<0?'←':'→'):d<0?'−':'+')+'</b></button>';
-   const keys=axes.map((k,j)=>'<div class="or-key" style="top:'+(39+j*48)*100/boxH+'%">'+control(k,-1)+control(k,1)+'</div>').join('');
    const close=smsText('close');
    dlg.innerHTML='<div class="or-top"><strong>SMSMED</strong><span>'+name+'</span><button type="button" class="or-close" aria-label="'+close+'">×</button></div>'+
      '<div class="or-view"><button class="or-pin" type="button" hidden aria-label="'+t('remote')+'">'+icon('remote')+'</button><canvas tabindex="0" aria-label="'+t('move')+'"></canvas><div class="or-zoom"><button aria-label="'+t('closer')+'">+</button><button aria-label="'+t('farther')+'">−</button><button aria-label="'+t('reset')+'">'+icon('reset')+'</button></div><div class="or-loading"><span>SMSMED</span></div></div>'+
      '<nav class="or-tabs">'+modes.map(k=>modeButton(k,i)).join('')+'</nav>'+
      '<div class="or-panel"><div data-page="room"><p>'+t('move')+'</p><div class="or-tours">'+tours+'</div><div class="or-devices"><button type="button" class="or-gas" aria-pressed="true"><i></i>'+t('gas')+'<span>'+t('powerOn')+'</span></button><label>'+t('power')+'<output>88%</output><input dir="ltr" aria-label="'+t('power')+'" type="range" min="0" max="100" value="88"></label></div></div>'+
-     '<div data-page="remote" data-for="table"><p>'+t('hold')+'</p><div class="or-holder" style="--len:'+boxH+'"><div class="or-handset" dir="ltr"><canvas aria-hidden="true"></canvas>'+keys+
-     '<div class="or-key or-foot" style="top:'+(height-80)*100/boxH+'%"><button class="or-zero" aria-label="'+t('reset')+'" title="'+t('reset')+'">'+icon('reset')+'</button></div><img alt="" src="assets/brand.svg" style="top:'+(height-37)*100/boxH+'%"></div></div><output class="or-readout" aria-live="polite">'+name+'</output></div>'+
+     '<div data-page="remote" data-for="table"><p>'+t('hold')+'</p><div class="or-holder"><div class="or-handset" dir="ltr"></div></div><output class="or-readout" aria-live="polite">'+name+'</output></div>'+
      '</div>';
    const desk=smsDesk;
    const footControl=side=>'<label class="or-leg"><span>'+t(side)+'</span><span class="or-slide" dir="ltr"><b aria-hidden="true">↓</b><input type="range" data-foot="'+side+'" aria-label="'+t(side)+'" value="0"><b aria-hidden="true">↑</b></span></label>';
@@ -260,23 +256,33 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
      stop();pressed=b;drive.start(b.dataset.axis,Number(b.dataset.dir),performance.now());b.classList.add('down');
      $('.or-readout').textContent=b.getAttribute('aria-label');dirty();
    }
-   for(const b of all('[data-axis]')){
-     b.onpointerdown=e=>{
-       if(!e.isPrimary||e.button!==0)return;
-       b.setPointerCapture(e.pointerId);start(b);
-     };
-     const release=()=>{if(pressed===b)stop()};
-     b.onlostpointercapture=b.onpointerup=b.onpointercancel=release;
-     b.onkeydown=e=>{
-       if(!['Enter',' '].includes(e.key))return;
-       e.preventDefault();if(!e.repeat)start(b);
-     };
-     b.onkeyup=e=>{if(['Enter',' '].includes(e.key))release()};
-     b.onblur=release;
-     b.oncontextmenu=e=>e.preventDefault();
-     b.onpointerenter=b.onfocus=()=>$('.or-readout').textContent=b.getAttribute('aria-label');
+   function buildHandset(){
+     const axes=['lift','back','trend','lateral',...(i===3?[]:['slide'])];
+     const height=axes.length*48+128,boxH=height+40;
+     const control=(k,d)=>'<button type="button" data-axis="'+k+'" data-dir="'+d+'" title="'+t(k)+'" aria-label="'+t(k)+(d>0?' +':' −')+'">'+icon(k)+'<b>'+(k==='slide'?(d<0?'←':'→'):d<0?'−':'+')+'</b></button>';
+     const keys=axes.map((k,j)=>'<div class="or-key" style="top:'+(39+j*48)*100/boxH+'%">'+control(k,-1)+control(k,1)+'</div>').join('');
+     $('.or-holder').style.setProperty('--len',boxH);
+     $('.or-handset').innerHTML='<canvas aria-hidden="true"></canvas>'+keys+
+       '<div class="or-key or-foot" style="top:'+(height-80)*100/boxH+'%"><button class="or-zero" aria-label="'+t('reset')+'" title="'+t('reset')+'">'+icon('reset')+'</button></div><img alt="" src="assets/brand.svg" style="top:'+(height-37)*100/boxH+'%">';
+     for(const b of all('[data-axis]')){
+       b.onpointerdown=e=>{
+         if(!e.isPrimary||e.button!==0)return;
+         b.setPointerCapture(e.pointerId);start(b);
+       };
+       const release=()=>{if(pressed===b)stop()};
+       b.onlostpointercapture=b.onpointerup=b.onpointercancel=release;
+       b.onkeydown=e=>{
+         if(!['Enter',' '].includes(e.key))return;
+         e.preventDefault();if(!e.repeat)start(b);
+       };
+       b.onkeyup=e=>{if(['Enter',' '].includes(e.key))release()};
+       b.onblur=release;
+       b.oncontextmenu=e=>e.preventDefault();
+       b.onpointerenter=b.onfocus=()=>$('.or-readout').textContent=b.getAttribute('aria-label');
+     }
+     $('.or-zero').onclick=()=>{stop();Object.assign(pose,neutral());quotation();$('.or-readout').textContent=t('reset');dirty()};
+     return {axes,boxH};
    }
-   $('.or-zero').onclick=()=>{stop();Object.assign(pose,neutral());quotation();$('.or-readout').textContent=t('reset');dirty()};
    function configuration(){
      const kit=kitKeys.reduce((mask,k,n)=>hardware.options.get(k)?.enabled?mask|(1<<n):mask,0);
      const url=desk.url('index.html');
@@ -389,6 +395,7 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
      const handPoint=new T.Vector3(),pin=$('.or-pin');
      let width=0,height=0,shadowState='';
      function buildTable(){
+       const {axes,boxH}=buildHandset();
        name=modelName(i);$('.or-readout').textContent=name;
        Object.assign(pose,neutral());
        setFeet();

@@ -24,6 +24,7 @@ for(const reduce of [true,false]){
    press('run');assert(state.tick(.1,reduce));
    if(id<4){
      assert.match(panel.innerHTML,/Up-Down/);
+     assert.equal(panel.innerHTML.includes('data-mode="slide"'),id!==3);
      press('legs');assert.equal(state.tick(.1,reduce),false);
      panel.oninput({target:{dataset:{foot:'footLeft'},value:'-55'}});
      assert.equal(state.footLeft,-.55);assert.equal(state.footRight,0);
@@ -32,7 +33,7 @@ for(const reduce of [true,false]){
    press('normal');assert.equal(state.tick(.1,reduce),false);
    assert.equal(state.footLeft,0);
  }
- for(const id of [44,45,48,49,50,53,55,56,58]){
+ for(const id of [32,34,44,45,48,49,50,53,55,56,58]){
    panel=null;
    const state=page.smsControls(host,id,()=>{});
    assert.equal(panel,null);assert.equal(state.mode,'normal');

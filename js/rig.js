@@ -58,6 +58,19 @@
    }
    // All meshes of one physical piece must share exactly the same offset.
    const shifts=new Map();
+   if(i===20){
+     // Travel in the original millimetre frame; the jaw and the lower
+     // screw stay coaxial while the serrated faces disengage.
+     shifts.set('base',V(0,0,0));
+     shifts.set('lever',V(-49*scale,0,0));
+     shifts.set('jaw',V(31*scale,0,0));
+     shifts.set('screw',V(31*scale,-49*scale,0));
+   }
+   if(i===30){
+     shifts.set('base',V(0,0,0));
+     shifts.set('lever',V(42*scale,0,0));
+     shifts.set('knob',V(0,36*scale,0));
+   }
    // Slide the handgrips out of their bores before separating the two assemblies.
    if(i===21){
      shifts.set('grip',V(0,.3,0));
@@ -85,8 +98,8 @@
      shifts.set('outlet',V(.29,.26,-.58));
    }
    // Withdraw vertical posts along their bores before spreading the pads.
-   if([24,25,27,31,33,36].includes(i)){
-     const post=({24:'rod',25:'rod',27:'support',31:'base',33:'support',36:'rod'})[i];
+   if([16,24,25,27,31,33,36].includes(i)){
+     const post=({16:'base',24:'rod',25:'rod',27:'support',31:'base',33:'support',36:'rod'})[i];
      shifts.set(post,V(0,.22,0));
      shifts.set(i===27||i===33?'base':'clamp',V(0,-.45,0));
      shifts.set('knob',V(0,-.45,.33));
@@ -138,9 +151,9 @@
          screen=display();
          mesh(new T.PlaneGeometry((i===5?132:243)*scale,(i===5?68:143)*scale),null,i===5?local(169.36,400,73):local(-62,-39,152),screen.mat);
        }
-       if(i!==7)for(const x of i===5?[-39*.73,-8*.73,23*.73]:[-56,-2]){
-         const r=(i===5?5.2:6.8)*scale;
-         floats.push(mesh(new T.SphereGeometry(r,24,16),0xf7bc41,local(x,110,i===5?67:77)));
+       if(i!==7)for(const x of i===4?[-153,-125,-97]:i===5?[-39*.73,-8*.73,23*.73]:[-56,-2]){
+         const r=(i===4?4.6:i===5?5.2:6.8)*scale;
+         floats.push(mesh(new T.SphereGeometry(r,24,16),0xf7bc41,local(x,110,i===4?118:i===5?67:77)));
        };
      }
      if(lamp){
@@ -204,12 +217,12 @@
      // Roll around the long axis of the tabletop, before pitching the whole assembly.
      const lateral=pose?motion('lateral')*(i===0?.38:.29):run&&i<4&&(demo.axis==='all'||demo.axis==='lateral')
        ?Math.sin(time*1.13)*Math.min(1,time)*(demo.axis==='all'?.12:i===0?.38:.29):0;
-     const slide=pose?motion('slide')*scale*(i===0?200:125):run&&i<4&&(demo.axis==='all'||demo.axis==='slide')
+     const slide=i===3?0:pose?motion('slide')*scale*(i===0?200:125):run&&i<4&&(demo.axis==='all'||demo.axis==='slide')
        ?scale*(i===0?200:125)*Math.sin(time*1.13):0;
-     extra.visible=run&&!demo.room;extra.position.setScalar(0);extra.quaternion.identity();
+     extra.visible=run&&(!demo.room||i===4);extra.position.setScalar(0);extra.quaternion.identity();
      if(piston)piston.position.y=local(0,(i===0?140:i===13?-618:-642)+282,0).y+height;
      if(screen&&run)screen.plot(time);
-     floats.forEach((m,j)=>m.position.y=local(0,(i===5?196:170)+49*Math.sin(time*1.8+j*1.6),0).y);
+     floats.forEach((m,j)=>m.position.y=local(0,(i===4?126:i===5?196:170)+(i===4?42:49)*Math.sin(time*1.8+j*1.6),0).y);
      const power=run?(demo.power??.85):0;
      if(lamp&&ready){
        discs.forEach(m=>m.material.uniforms.power.value=power);

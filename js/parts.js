@@ -41,7 +41,7 @@ straps|Bot kayışı|Boot strap|Ремешок
 bracket|Taşıyıcı kol|Support arm|Опора
 hook|Askı kancası|IV hook|Крючок
 strap|Kemer|Strap|Ремень
-buckle|Toka|Buckle|Пряжка
+seam|Dikiş|Stitching|Строчка
 hose|Devre hortumu|Circuit hose|Шланг
 trap|Su tutucu|Water trap|Влагоуловитель
 tank|Hazne|Chamber|Ёмкость
@@ -82,14 +82,14 @@ water|Su haznesi|Water chamber|Водосборник`.split('\n').map(row=>{
    13:'foot:foot back:back',
    14:'top:top scissors:scissors',
    15:'top:xray scissors:scissors',
-   16:'base:frameArm lock:lock',17:'cushion:head base:shaft',18:'base:head trim:trim',
+   16:'base:frameArm clamp:clamp',18:'base:head trim:trim',
    19:'pad:knee mount:lock',20:'base:adj lever:lever',
    21:'grip:grip clamp:clamp',22:'keys:keys cord:lead',23:'cup:knee base:shaft',
    24:'base:armPad clamp:clamp',25:'cushion:femur clamp:clamp',
    26:'keys:keys cord:cord',27:'support:support base:clamp',
    28:'straps:straps arm:bracket',
    29:'cushion:support base:shaft',30:'knob:lock lever:lever',
-   31:'base:hook clamp:clamp',32:'base:strap buckle:buckle',36:'cushion:support clamp:clamp',
+   31:'base:hook clamp:clamp',32:'base:strap seam:seam',36:'cushion:support clamp:clamp',
    37:'hose:hose trap:trap',40:'hose:hose cuff:port',
    42:'port:port tank:tank',43:'port:port base:bag',44:'port:port rim:rim',
    45:'plus:plus base:battery',46:'cuff:sensor hose:hose',
@@ -120,12 +120,13 @@ water|Su haznesi|Water chamber|Водосборник`.split('\n').map(row=>{
   48:{cup:[-63,32,-55],ports:[36,-24,65]},
   0:{padHeadBack:[-1129,777,30],padBack:[-650,777,94],pad:[-70,778,0],padLeft:[681,775,-137],padRight:[661,775,137],
      rails:[70,707,276],railsRight:[571,707,275],deck:[-214,709,186],frame:[0,642,190],column:[118,376,176],base:[-305,119,135],
-     hingeBack:[-969,690,270],near:[-167,792,411],nearBack:[-588,873,241],nearRight:[587,947,348],
+     hingeBack:[-969,690,190],near:[-167,792,411],nearBack:[-588,873,241],nearRight:[587,947,348],
      pole:[-999,1240,222],standBack:[-877,1253,-315],remote:[-445,639,366],leadBack:[-361,255,346]},
   1:{back:[-580,28,110],column:[52,-385,166],headBack:[-1012,30,0],seat:[0,30,106],footLeft:[672,30,-147],footRight:[672,30,147],railBack:[-520,-52,278],base:[287,-681,206]},
   2:{back:[-562,28,111],bootRight:[1180,132,242],headBack:[-967,29,0],column:[62,-389,166],railBack:[-562,-52,295]},
   3:{back:[-420,330,165],headBack:[-610,670,60],column:[58,-388,166],footLeft:[592,-5,-144],footRight:[348,-369,144],railBack:[-441,320,295]},
-  4:{flow:[-56,141,75],vapor:[100,207,119],gauges:[-106,-49,132],tray:[103,-110,203],drawers:[0,-272,157],absorber:[-262,-246,57],base:[166,-506,164]},
+  4:{flow:[-125,128,125],vapor:[22,157,96],gauges:[84,-22,144],tray:[103,-71,211],drawers:[29,-272,134],absorber:[-221,-212,162],base:[197,-506,164]},
+  6:{flow:[-56,141,75],vapor:[100,207,119],gauges:[-106,-49,132]},
   5:{frame:[310,221,-33],tray:[91,-40,247],drawers:[126,-233,109],base:[290,-479,163]},
   7:{screen:[-62,-39,151],glass:[109,196,32],bellows:[0,257,91]},
   9:{lampL:[-498,-175,192],handleL:[-498,-331,44]},
@@ -134,15 +135,19 @@ water|Su haznesi|Water chamber|Водосборник`.split('\n').map(row=>{
   12:{lampR:[550,-385,58],handleR:[427,-537,69]},
   13:{seat:[8,32,80],base:[257,-666,227]},
   14:{top:[-384,13,118],scissors:[0,-319,308],wheels:[504,-623,257],pedal:[537,-568,0]},
+  42:{port:[-68,68,119],tank:[0,-88,65]},
+  45:{plus:[63,94,38],base:[0,-21,59],minus:[-63,94,38]},
+  51:{dial:[0,64,111],base:[-77,-27,73],port:[43,-10,-98],tank:[0,-90,132]},
+  47:{hooks:[129,-239,74],lock:[95,-166,65]},
+  20:{base:[-19,17,31],lever:[-95,-31,3],jaw:[68,-38,16]},
   22:{cord:[-105,-91,-10],keys:[-78,24,28],base:[145,46,18]},
   24:{rod:[192,55,10]},
   25:{rod:[-128,119,26]},
-  37:{hose:[42,-157,11],trap:[377,-48,15],cuff:[384,-427,8]},
+  37:{hose:[42,-157,11],trap:[377,-48,15],cuff:[409,-389,8]},
   38:{hose:[128,-135,10],trap:[256,-39,18],trapB:[275,-115,-9],cuff:[404,-362,18]},
   39:{hose:[221,-397,16],trap:[74,-66,21],cuff:[447,-170,12]},
   40:{hose:[160,-327,40],cuff:[420,-55,28]},41:{hose:[424,-417,4],cuff:[311,-26,22]}
  };
- anchors[6]={...anchors[4],basket:[14,-312,115],mount:[-243,168,24]};
  const maps=Object.fromEntries(Object.entries(designs).map(([id,row])=>[id,row.split(' ').map(s=>s.split(':'))]));
  window.smsPartNames=(i,lang)=>maps[i].map(([,name])=>description(name,lang));
  window.smsOverview=window.smsPartNames;

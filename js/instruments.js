@@ -5,10 +5,12 @@ window.smsModel=i=>{
   try{return smsInstrument([0,5,8,13,15,22][i])}finally{window.smsSeparating=0}
 };
 window.smsInstrument=function(i){
+  if(i===17)return null;
   const precision=smsPrecision(i);
   if(precision)return precision;
   const T=THREE;
-  const {block:b,disc:d,rod:r,ring,rail,pipe:p,ball,grid,build,mix,turn,skin,rect,pivot,part,push}=smsModelKit(i);
+  const kit=smsModelKit(i);
+  const {block:b,disc:d,rod:r,ring,rail,pipe:p,ball,grid,build,mix,turn,skin,rect,pivot,part,push,print,mount}=kit;
   const S=[-1,1], C='chrome', M='steel', W='white', B='leather', K='rubber', G='graphite', P='pearl';
   let model, pins, heading=.38,elevation=.23;
   function wheel(x,y,z,R=27){
@@ -33,27 +35,36 @@ window.smsInstrument=function(i){
   }
   function pad(x,y,length,width,a=0,z=0,mat=B){
     const at=(u,v,w)=>[x+u*Math.cos(a)-v*Math.sin(a),y+u*Math.sin(a)+v*Math.cos(a),z+w];
-    b(mat,...at(0,-1,0),length,55,width,15,a);
-    b('thread',...at(0,29,0),length-5,9,width-5,4,a);
-    for(const s of S){
-      b('thread',...at(0,14,s*(width*.5-.3)),length-32,3,3,1,a);
-      b('thread',...at(s*(length*.5-.3),14,0),3,3,width-32,1,a);
+    const kind=z?Math.sign(z):x>-260?'seat':(i===3?y<-550:x<-900)?'head':'back';
+    const leaf=(m,dy,h,r,inset)=>push(m,smsLeaf(kind,length,width,h,r,inset).rotateZ(a).translate(...at(0,dy,0)));
+    if(i<4){
+      leaf(mat,-1,55,11,0);
+      leaf('thread',29,9,2,4);
+    }else{
+      b(mat,...at(0,-1,0),length,55,width,15,a);
+      b('thread',...at(0,29,0),length-5,9,width-5,4,a);
+      for(const s of S){
+        b('thread',...at(0,14,s*(width*.5-.3)),length-32,3,3,1,a);
+        b('thread',...at(s*(length*.5-.3),14,0),3,3,width-32,1,a);
+      }
     }
     if(i===13)part(x<0?'footDeck':'deck');
     const backPad=i<4&&x<-260;
     const headPad=backPad&&(i===3?y<-550:x<-900);
     if(backPad)part(headPad?'headPlateBack':'plateBack');
-    b(M,...at(0,47,0),length-12,28,width-14,6,a);
+    if(i<4)leaf(M,47,28,3,7);else b(M,...at(0,47,0),length-12,28,width-14,6,a);
     if(i===13)part(x<0?'footRails':'rails');
     if(backPad)part(headPad?'headRailBack':'railBack');
     for(const s of S){
-      if(i===1&&z*s<0)continue;
-      b(C,...at(0,52,s*(width/2+13)),length-44,26,11,2,a);
+      if(z*s<0)continue;
+      const cut=kind==='back'?18:0;
+      b(C,...at(cut/2,52,s*(width/2+13)),length-44-cut,26,11,2,a);
       for(const t of S){
-        const q=at(t*(length*.5-55),52,s*width/2);
+        const offset=t*(length*.5-(t<0&&kind==='back'?60:55));
+        const q=at(offset,52,s*width/2);
         d(M,...q,15,36);
-        d(G,...at(t*(length*.5-55),52,s*(width/2+19)),7,4);
-        d(C,...at(t*(length*.5-55),52,s*(width/2+22)),4,3);
+        d(G,...at(offset,52,s*(width/2+19)),7,4);
+        d(C,...at(offset,52,s*(width/2+22)),4,3);
       }
     }
     if(backPad)part('back');
@@ -100,15 +111,10 @@ window.smsInstrument=function(i){
       for(const side of S)rail(M,[-250,74,190*side],[-525,71,190*side],28);
       pins=[back(275,-52,0),[0,390,187]];return;
     }
-    b(G,0,732,0,814,40,404,17);
-    b(frame,0,692,0,863,80,433,22);
-    for(const s of S){
-      b(frame,s*387,694,0,150,83,582,25);
-      for(const t of S)wheel(s*387,737,t*239,32);
-      b(K,s*254,646,0,108,24,105,8);
-      for(let j=-3;j<=3;j++)b(G,s*254+j*11,632,0,5,4,90,2);
-    }
-    b(frame,0,631,0,406,80,384,19);
+    push(frame,smsTableBase(924,408,620,100,5).translate(0,702,0));
+    push(G,smsTableBase(912,396,608,12,2).translate(0,757,0));
+    for(const s of S)for(const t of S)wheel(s*374,737,t*(s>0?247:146),32);
+    b(frame,0,631,0,372,80,354,12);
     part('column');b(frame,0,437,0,348,369,331,13);
     b(C,0,259,0,357,18,338,5);
     b(M,0,201,0,302,121,293,8);
@@ -124,7 +130,7 @@ window.smsInstrument=function(i){
     for(const s of S){
       d(M,0,106,s*175,41,19);
       d(C,0,106,s*186,23,5);
-      for(let j=-3;j<=3;j++)b(G,j*14,505,s*166,6,57,4,2);
+
     }
 
     part('seat');pad(-9,0,496,565);
@@ -160,12 +166,12 @@ window.smsInstrument=function(i){
     part('back');
     if(up){
       pad(-404,-292,625,565,1.135);
-      part('headBack');pad(-606,-660,241,509,.41);
+      part('headBack');pad(-606,-660,241,410,.41);
       rail(M,[-260,56,0],[-568,-530,0],42,116);
       rail(C,[-560,-528,0],[-640,-585,0],28,120);
     }else{
       if(i===1){pad(-577,0,625,530);part('headBack');pad(-1012,0,225,355)}
-      else {pad(-563,0,590,565);part('headBack');pad(-967,0,200,490)}
+      else {pad(-563,0,590,565);part('headBack');pad(-967,0,200,410)}
       b(M,i===1?-616:-578,68,0,i===1?954:878,28,i===1?310:390,6);
     }
     for(const s of S){
@@ -174,17 +180,29 @@ window.smsInstrument=function(i){
     }
     pins=[up?[-419,-321,268]:[-602,-31,116],[50,446,166]];
     if(ortho){
+      // Independent carrier just beyond the T plinth. All castors share the same floor.
+      part('traction');
+      b(M,531,706,0,82,61,558,6);
+      b(P,531,667,0,76,18,554,4);
       for(const s of S){
         part('traction');
         const z=s*245;
-        rail(M,[0,548,z*.57],[1305,548,z],36);
-        rail(M,[0,436,z*.57],[1280,436,z],32);
-        r(M,[1210,205,z],[1210,572,z],23);
+        wheel(531,737,z,32);
+        b(M,531,624,z,67,135,67,6);
+        b(G,531,554,z,64,8,64,3);
+        rail(M,[531,583,z],[1260,583,z],29);
+        rail(M,[531,702,z],[1305,702,z],35);
+        for(const y of [583,702]){
+          b(M,579,y,z,45,46,46,4);
+          bolt(531,y,s*279,s,10);
+          bolt(579,y,s*268,s,7);
+          b(M,1210,y,z,64,60,64,6);
+        }
+        r(M,[1210,205,z],[1210,715,z],23);
         r(G,[1210,195,z],[1210,214,z],27);
-        b(M,1210,433,z,59,62,62,6);
-        b(M,1210,548,z,65,65,65,6);
-        d(K,1210,433,s*282,18,31);bolt(1210,548,s*278,s,11);
-        wheel(1230,665,z,57);r(M,[1230,548,z],[1230,659,z],22);
+        d(K,1210,583,s*282,18,31);bolt(1210,702,s*278,s,11);
+        b(M,1281,721,z,48,22,42,4);
+        wheel(1281,731,z,35);
         // The sliding post ends at the heel cradle. The adjuster is outside the boot.
         part(s>0?'bootRight':'bootLeft');
         r(C,[1210,46,z],[1210,386,z],16);
@@ -201,7 +219,7 @@ window.smsInstrument=function(i){
         r(C,[1361,-56,z],[1365,-56,z],12);
       }
       part('traction');
-      r(M,[1210,548,-245],[1210,548,245],24);
+      r(M,[1210,702,-245],[1210,702,245],17);
       pins[1]=[1210,-150,245];
     }
     for(const s of S){
@@ -216,26 +234,30 @@ window.smsInstrument=function(i){
       }
     }
     part('base');p(K,[[-204,105,104],[-270,194,106],[-259,511,99],[-154,664,99]],5);
-    r(C,[-265,598,214],[-312,527,214],7);b(K,-314,518,214,55,22,28,7,-.33);
+
   }
   function vet(){
     const xray=i===15;
     heading=-.58;elevation=.38;
-    part('top');b(xray?G:M,0,0,0,1390,xray?14:32,687,6);
+    part('top');b(xray?G:M,0,0,0,1390,xray?14:16,687,4);
     if(xray){
       b('pewter',-41,12,0,1290,14,633,3);
       part('frame');for(const x of [-335,95,355])b('steel',x,593,0,27,26,505,3);
       p(K,[[310,45,-229],[355,348,-183],[429,545,-187],[497,585,-103]],4);
     }else{
-      b(P,0,36,0,1376,69,681,7);
-      for(const x of [-452,452])for(const z of [-1,1])b(K,x,-30,z*339,128,31,52,7);
-      r('pewter',[477,-18,0],[477,-12,0],32);
+      b(P,0,28,0,1376,42,681,6);
+      for(const x of [-452,452])for(const z of S)b(K,x,-11,z*341,128,19,43,6);
+      r('pewter',[477,-9,0],[477,-7,0],28);
+      for(const s of S){
+        // Shallow folded sheet edge, 10 mm above the flat work surface.
+        b(M,0,-12,s*338,1390,12,11,3);
+        b(M,s*689,-12,0,12,12,670,3);
+      }
     }
     part('top');b(xray?K:'zinc',0,23,0,1380,10,679,4);
     for(const s of S){
       if(!xray){
-        b(M,0,-51,s*327,1390,87,24,8);
-        b(M,s*683,-51,0,24,87,663,8);
+        part('frame');
         b('brushed',s*222,581,0,432,24,513,4);
       }
       for(const y of [41,596]){
@@ -258,7 +280,6 @@ window.smsInstrument=function(i){
       part('scissors');bolt(0,319,s*311,s,11);
       for(const k of S){
         bolt(410*k,593,s*302,s,9);bolt(410*k,43,s*302,s,9);
-        if(!xray)b(C,0,-94,s*327,1392,9,26,4);
       }
       part('frame');b(C,0,585,s*240,943,6,9,2);
     }
@@ -322,7 +343,86 @@ window.smsInstrument=function(i){
     }
     pins=mobile?[targets[0],[0,1000,100]]:targets;
   }
+  function manualAnaesthesia(){
+    heading=-.11;elevation=.105;
+    part('base');
+    // Open bridge above the flow meter, as on the white trolley.
+    b(W,0,-382,0,455,21,316,6);
+    b(P,0,-248,0,395,13,243,4);
+    b(P,0,-126,-105,392,235,23,4);
+    b(P,0,474,0,500,35,384,10);
+    for(const s of S){
+      b(W,195*s,42,-4,33,831,241,5);
+      b('grey',195*s,42,-120,24,828,7,2);
+      b(P,197*s,484,0,58,30,381,7);
+      for(const t of S)wheel(197*s,510,159*t,32);
+    }
+    part('drawers');
+    b('grey',29,270,-9,284,377,251,5);
+    for(let j=0;j<4;j++){
+      const y=128+93*j;
+      b('ivory',29,y,116,278,90,38,6);
+      b(M,29,y-32,138,271,12,12,3);
+      b(P,29,y-29,143,271,8,9,2);
+    }
+    part('tray');
+    b(W,0,23,0,397,76,267,8);
+    b(M,0,71,33,428,15,361,6);
+    b(W,0,84,33,418,15,352,5);
+    b(G,0,66,214,431,6,8,3);
+    for(const s of S){
+      r(C,[202*s,76,130],[242*s,76,130],8);
+      r(C,[242*s,76,130],[242*s,76,201],8);
+    }
+    part('gauges');
+    for(const [x,face] of [[-139,'red'],[-89,'teal'],[24,'pearl'],[84,'sky'],[142,'bluegrey']]){
+      b(face,x,22,134,43,42,5,4);
+      d(M,x,22,138,20,5);d(W,x,22,141,17,2);ring(C,x,22,142,18,1.5);
+      if(x===-139){dial(x,22,144,11,'teal');continue}
+      for(let j=0;j<=16;j++){
+        const a=Math.PI*(.75+1.5*j/16);
+        b(G,x+13*Math.cos(a),22+13*Math.sin(a),142.3,j%4?2:4,.7,.6,0,a);
+      }
+      b(K,x-3,18,143,16,1.1,1,.4,.9);d(G,x,22,144,2,1.7);
+    }
+    // All three glass tubes, scales and controls live on one black backplate.
+    part('flow');
+    b(P,-125,-129,1,105,226,197,4);
+    b(K,-125,-129,101,105,226,9,2);
+    b(W,-125,-128,106,92,166,5,2);
+    print(-125,-128,109,90,163,(ctx,t)=>{
+      for(let n=0;n<3;n++){
+        const x=(n-1)*28;
+        t(['O₂','N₂O','AIR'][n],x,-73,6,'#2b4054');
+        ctx.fillStyle='#394651';
+        for(let j=0;j<=40;j++){
+          ctx.fillRect(x-13,-60+3*j,j%5?2:5,.65);
+          if(!(j%10))t((40-j)/10,x+10,-60+j*3,4.4,'#213a48');
+        }
+      }
+    });
+    for(let j=-1;j<=1;j++){
+      const x=-125+28*j;
+      r('clear',[x,-194,118],[x,-58,118],8.2);
+      r('clear',[x,-194,118],[x,-58,118],5.6);
+      for(const y of [-194,-58])r(M,[x,y-3,118],[x,y+3,118],8.7);
+      b('red',x,-63,118,5,7,5,2);
+      dial(x,-31,108,9,j===0?'blue':j<0?'pearl':'graphite');
+    }
+    part('vapor');
+    b('bluegrey',53,-146,-70,208,32,55,3);
+    b(M,22,-147,-27,56,31,44,3);
+    for(const x of [106,144])bolt(x,-146,-42,1,5);
+    mount(22,-126,42,.55,'vapor',()=>smsVaporizer(kit));
+    part('absorber');
+    r(C,[-163,454,127],[-163,88,127],7);
+    r(M,[-163,455,127],[-163,448,127],14);
+    b(M,-189,160,129,66,15,22,3);
+    mount(-221,192,137,.38,'absorber',()=>smsAbsorber(kit,false));
+    pins=[[-125,-120,124],[22,-157,98]];
+  }
   function breathing(){
+    if(i===4)return manualAnaesthesia();
     heading=-.31;elevation=.17;
     if(i===7){
       b(P,0,38,0,422,203,283,18);
@@ -349,29 +449,13 @@ window.smsInstrument=function(i){
       for(let k=-5;k<=5;k++)b(G,k*31,48,-142,18,3,3);
       pins=[[0,-273,121],[-77,39,153]];return;
     }
-    const compact=i===6;
-    if(!compact){
-      b(P,0,32,-97,433,822,69,8);
-      b(W,0,-382,0,481,26,299,9);
-      for(const s of S)b(P,s*206,31,0,43,811,238,8);
-      part('drawers');b('bezel',0,289,25,335,360,185,9);
-      for(let j=0;j<3;j++){
-        b('sand',0,184+111*j,42,314,105,232,9);
-        b(M,0,154+111*j,167,243,13,22,4);
-      }
-      part('base');b(P,0,478,0,510,39,368,8);
-      b(K,-129,-97,-5,93,343,179,9);
-      part('absorber');r(M,[-175,155,5],[-225,155,5],18);
-      r('glass',[-262,144,5],[-262,310,5],54);
-      r(K,[-262,139,5],[-262,168,5],64);
-    }else{
-      r(M,[0,83,0],[0,478,0],23);
-      b(M,0,475,0,334,29,46,8);
-      part('basket');for(let j=-5;j<=5;j++)p(M,[[j*24,244,116],[j*24,362,116],[j*24,362,-10]],3);
-      b(M,0,359,0,280,7,215,3);
-      part('mount');r(M,[-131,0,0],[-131,-289,0],15);r(C,[-131,-144,0],[-243,-144,0],12);
-      r(G,[-243,-190,0],[-243,-112,0],28);
-    }
+    // Portable stand.
+    r(M,[0,83,0],[0,478,0],23);
+    b(M,0,475,0,334,29,46,8);
+    part('basket');for(let j=-5;j<=5;j++)p(M,[[j*24,244,116],[j*24,362,116],[j*24,362,-10]],3);
+    b(M,0,359,0,280,7,215,3);
+    part('mount');r(M,[-131,0,0],[-131,-289,0],15);r(C,[-131,-144,0],[-243,-144,0],12);
+    r(G,[-243,-190,0],[-243,-112,0],28);
     for(const s of S){
       part('base');b(P,166*s,476,0,52,47,383,12);
       for(const t of S)wheel(s*166,509,t*161,32);
@@ -406,30 +490,15 @@ window.smsInstrument=function(i){
     r(M,[100,-306,0],[100,-327,0],32);
     for(const s of S){
       part('tray');bolt(s*162,83,121,1,5);
-      if(!compact)for(let k=0;k<3;k++){
-        part('drawers');const y=154+k*111;
-        r(M,[s*108,y,145],[s*108,y,178],7);
-        bolt(s*108,y,178,1,5);
-      }
     }
-    if(compact){
-      part('basket');for(let k=0;k<6;k++)b(M,0,242+k*23,116,246,4,5,2);
-      part('mount');r(M,[-243,-146,0],[-307,-146,0],12);dial(-243,-168,24,22);
-    }else{
-      part('absorber');r(M,[-262,291,5],[-262,303,5],58);r(K,[-262,304,5],[-262,314,5],54,49);
-      for(const s of S)r(C,[-262+48*s,161,33],[-262+48*s,299,33],4);
-    }
+    part('basket');for(let k=0;k<6;k++)b(M,0,242+k*23,116,246,4,5,2);
+    part('mount');r(M,[-243,-146,0],[-307,-146,0],12);dial(-243,-168,24,22);
     pins=[[-55,-155,80],[100,-207,97]];
   }
   function spares(){
     heading=i===28?-.7:i===36?.75:-.36;
     if(i===28)elevation=.65;
-    if(i===16){
-      p(C,[[0,422,0],[0,55,0],[3,22,0],[19,4,0],[56,0,0],[365,0,0],[408,-3,0],[430,-17,0],[439,-47,0]],8,80,18);
-      part('lock');b(M,0,333,0,44,53,44,5);dial(0,331,24,19);
-      b(C,0,349,-31,54,8,28,2);bolt(0,351,24);
-    }
-    else if(i===18||i===35){
+    if(i===18||i===35){
       elevation=.93;
       const R=i===18?52:68;
       const H=R*.47;
@@ -440,8 +509,16 @@ window.smsInstrument=function(i){
       const loop=t=>[w*Math.cos(t),47-127*Math.sin(t),0];
       grid(B,96,6,(u,v)=>[...loop(Math.PI*u).slice(0,2),v*43-21.5]);
       for(const z of S)p(K,Array.from({length:49},(_,j)=>[...loop(Math.PI*j/48).slice(0,2),22*z]),2.1,80);
-      b(K,0,48,0,w*2,8,44,4);part('buckle');b(M,w-21,44,0,42,16,50,5);
-      b(B,w-22,34,0,34,6,43,2);bolt(w-10,44,26,1,4);
+      b(K,0,48,0,w*2,8,44,4);
+      part('seam');
+      for(const side of S){
+        const z=side*17;
+        for(let j=0;j<64;j++){
+          const pt=t=>[...loop(Math.PI*t/64).slice(0,2),z];
+          r('thread',pt(j),pt(j+.68),.85,.85,5);
+        }
+        for(let x=-w+4;x<w-4;x+=7)r('thread',[x,43.8,z],[x+4,43.8,z],.7,.7,5);
+      }
     }else if(i===26){
       b(P,0,0,0,366,217,59,28);b('blue',0,0,27,327,187,10,5);b(W,0,0,32,311,171,6,3);
       part('keys');for(let k=-2;k<=2;k++)for(const s of S){
@@ -467,24 +544,59 @@ window.smsInstrument=function(i){
       }
       part('base');r(C,[149,-298,0],[149,331,0],10);
     }else if(i===47){
-      r(C,[0,0,0],[0,455,0],9);
-      r(C,[0,0,0],[-245,140,0],8);
-      for(const [x,y] of [[0,0],[-245,140],[0,353]]){
-        part('lock');b(M,x,y,0,52,36,54,5);dial(x,y,29,18);
-        if(y===353)continue;
-        part('hooks');for(const s of S)for(const q of S)p(C,[[x,y,0],[x+31*s,y+15,30*q],[x+35*s,y+72,34*q],[x+57*s,y+81,32*q],[x+64*s,y+54,31*q]],3.4);
+      // Trace both hinges and the two pairs of hose cradles in the supplied
+      // front view. Extend the main boom towards the viewer in depth.
+      heading=-.065;elevation=.085;
+      const arm=[184,34,7],tip=[96,165,57],at=t=>mix(arm,tip,t);
+      const post=t=>mix([202,31,0],[183,277,0],t);
+      part('base');
+      r(W,post(0),post(.7),3.65);r(P,post(.7),post(1),2.85);
+      r('ivory',arm,tip,4.8);
+      part('lock');
+      for(const t of [.015,.69,1]){
+        const [x,y,z]=post(t);
+        r(K,post(t-.038),post(t+.04),5.7);
+        r(G,[x-12,y,z],[x+6,y,z],6);
+        r(M,[x-17,y,z],[x-12,y,z],2.7);
+        ball(K,x-18,y,z,5,4.6,5.3);
+        bolt(x+3,y,5,1,1.65);
       }
-    }else{
-      r(C,[0,0,0],[0,244,0],10);
-      b(M,0,198,0,62,51,63,7);d(K,0,187,44,21,28);
-      r(M,[-52,0,0],[92,0,0],10);
-      dial(0,198,47,20);
-      for(const s of S)bolt(22*s,215,32,1,4);
-      part('cushion');if(i===17){
-        ball(B,0,-43,0,111,47,82);
-        ball(B,-62,-77,0,67,38,82);
-        part('base');r(C,[0,78,0],[95,78,0],12);d(K,90,78,18,20,19);
-      }else {b(B,-67,0,0,61,146,179,17);b(M,-35,0,0,5,93,126,2);}
+      b('pewter',196,277,1,34,9,12,2,.36);
+      r(K,[211,281,1],[208,291,1],6);
+      b(K,190,33,4,29,12,13,4);
+      d(G,...arm,7.7,12);bolt(184,34,13,1,2.7);
+      r(M,at(.036),at(.067),5.5);
+      // Machined clevis with twin lugs and the black locking handle.
+      part('lock');
+      r(M,at(.91),tip,8);
+      for(const side of S){
+        const x=96+side*12;
+        b('zinc',x,163,57,10,27,28,3,.39);
+        r(C,[x-6,166,57],[x+6,166,57],8.5);
+      }
+      r(M,[75,166,57],[115,166,57],4);
+      r(K,[70,166,57],[80,166,57],8.8);
+      b(K,72,166,57,7,20,17,2.5);
+      ball(C,96,166,57,9);
+      r(M,[96,169,57],[103,207,64],4.9);
+      r(C,[101,197,62],[103,204,64],8);
+      ball(G,103,207,64,5,4,5);
+      const mid=at(.34);
+      r(M,at(.287),at(.405),7);
+      r('zinc',[mid[0]-8,mid[1]-15,mid[2]],[mid[0]+9,mid[1]+15,mid[2]],5.8);
+      ball(G,mid[0]-8,mid[1]-14,mid[2],11,7.5,9);
+      r(C,[mid[0]+6,mid[1]+10,mid[2]],[mid[0]+9,mid[1]+16,mid[2]],7);
+      part('hooks');
+      function cradle(x,y,z,scale){
+        for(const side of S){
+          const line=[[0,0],[9,2],[12,8],[10,14],[12,20],[13,24],[12,31],[17,36],[26,37],[32,34],[34,29],[32,22],[34,16],[32,10],[34,5],[39,1]]
+            .map(([u,v])=>[x+side*u*scale,y+v*scale,z+v*.29*scale]);
+          p('brushed',line,1.55*scale,80,10);
+          ball(M,...line[line.length-1],1.7*scale);
+        }
+      }
+      cradle(103,203,64,1);
+      cradle(mid[0]+9,mid[1]+15,mid[2],.68);
     }
   }
   if(i===5||i===8){
