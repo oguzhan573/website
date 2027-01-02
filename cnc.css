@@ -150,8 +150,8 @@ h1{margin:clamp(26px,3vw,48px) 0 12px;background:linear-gradient(110deg,#fff,#c4
 .machine-info dd{margin:0;text-align:right;font-weight:700}
 .machine-info p{font-size:13px}
 .film{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:space-between;min-height:clamp(420px,61svh,760px)}
-.film :is(video,.film-loop),.film:before{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mask-image:linear-gradient(to bottom,#000 55%,#000e 68%,#0008 81%,#0002 93%,transparent 100%)}
-.film :is(video,.film-loop){object-fit:cover;object-position:50% 39%;opacity:.84;z-index:-2}
+.film :is(video,.film-loop,.film-poster),.film:before{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mask-image:linear-gradient(to bottom,#000 55%,#000e 68%,#0008 81%,#0002 93%,transparent 100%)}
+.film :is(video,.film-loop,.film-poster){object-fit:cover;object-position:50% 39%;opacity:.84;z-index:-2}
 .film:before{content:"";z-index:-1;background:linear-gradient(90deg,#06161ed9,transparent 65%),linear-gradient(180deg,#081922dc,transparent 29%,#091b2422 52%,#091b24f5)}
 .film .top{color:white;border-bottom-color:#bdddff30}
 .film-copy{margin:0 var(--edge);padding:95px 0 clamp(35px,6vh,82px);position:relative}
@@ -168,7 +168,7 @@ footer{flex-wrap:wrap}
 #machines .detail[aria-pressed=true]{background:#b7efff;color:#061b32}
 @media(max-width:640px){
  .film{min-height:470px}
- .film :is(video,.film-loop){object-position:57% 40%}
+ .film :is(video,.film-loop,.film-poster){object-position:57% 40%}
  .film-copy{padding-bottom:30px}
  .film .introText{max-width:none;font-size:14px}
  #machines .model .caption{letter-spacing:.04em;font-size:10px;gap:3px}

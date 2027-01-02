@@ -11,6 +11,20 @@ window.smsCoverFilm=function(video,{src,mobile,loop,paused}){
   video.loop=true;
   video.setAttribute('webkit-playsinline','');
 
+  // A mobile browser can draw its play badge before the first decoded frame.
+  // Keep a separate still visible until the video or the animated copy is ready.
+  const poster=new Image();
+  poster.className='film-poster';
+  poster.alt='';
+  if(video.dataset.shot)poster.dataset.shot=video.dataset.shot;
+  poster.src=video.poster;
+  video.before(poster);
+  function revealFrame(){
+    if(backup||video.paused||!active()||video.readyState<2)return;
+    video.classList.add('film-ready');
+    poster.remove();
+  }
+
   function useLoop(id){
     if(id!==attempt||backup||!active())return;
     clearTimeout(timer);
@@ -18,6 +32,7 @@ window.smsCoverFilm=function(video,{src,mobile,loop,paused}){
     backup.className='film-loop';
     backup.alt='';
     if(video.dataset.shot)backup.dataset.shot=video.dataset.shot;
+    backup.onload=()=>poster.remove();
     backup.src=loop;
     video.after(backup);
     video.autoplay=false;
@@ -38,7 +53,15 @@ window.smsCoverFilm=function(video,{src,mobile,loop,paused}){
       return;
     }
     video.autoplay=run;
-    if(!run){video.pause();return}
+    if(!run){
+      // Navigation can pause an already decoded frame while the logo opens.
+      if(window.smsPassage?.preparing&&!poster.isConnected){
+        video.classList.remove('film-ready');
+        video.before(poster);
+      }
+      video.pause();
+      return;
+    }
     // Some mobile browsers leave play() pending instead of rejecting it.
     const before=video.currentTime;
     timer=setTimeout(()=>{
@@ -50,7 +73,13 @@ window.smsCoverFilm=function(video,{src,mobile,loop,paused}){
   }
 
   video.addEventListener('playing',()=>{
-    if(backup||!active())video.pause();
+    if(backup||!active()){video.pause();return}
+    if(video.classList.contains('film-ready'))return;
+    if(video.requestVideoFrameCallback)video.requestVideoFrameCallback(revealFrame);
+    else requestAnimationFrame(()=>requestAnimationFrame(revealFrame));
+  });
+  video.addEventListener('timeupdate',()=>{
+    if(video.currentTime>0&&!video.classList.contains('film-ready'))revealFrame();
   });
   video.addEventListener('pause',()=>{
     if(!backup&&video.paused&&active())useLoop(attempt);

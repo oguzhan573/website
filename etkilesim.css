@@ -285,6 +285,10 @@ body.away .grain-shade:after{opacity:1}
 #iletisim .reach h3,#iletisim .write-intro h2{font-size:clamp(28px,3vw,50px);margin:0 0 22px;letter-spacing:-.03em}
 #iletisim #bize-yazin{padding:50px 0 0;border-top:1px solid #b5daff40;scroll-margin-top:90px}
 #bize-yazin .spread{width:100%;align-items:start;gap:32px 6%}
+/* Keep the video in the layout for inline autoplay, even before JS loads. */
+.film video:not(.film-ready){opacity:0!important}
+.film video::-webkit-media-controls-start-playback-button{display:none!important}
+.film video::-webkit-media-controls-overlay-play-button{display:none!important}
 .film.full-catalog{grid-template-columns:100%;min-height:61svh}
 .film.full-catalog h1{max-width:18ch}
 @media(max-width:600px),(max-height:550px){
