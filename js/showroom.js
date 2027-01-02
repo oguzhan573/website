@@ -28,21 +28,10 @@
   const filmPath='assets/films/'+shot;
   film.dataset.shot=shot;
   film.poster=filmPath+'.jpg';
-  film.muted=true;
-  film.src=filmPath+'.mp4';
-  let filmVisible=false;
-  function updateFilm(){
-    if(window.smsPassage?.held||paused||!filmVisible||document.hidden||document.querySelector('dialog[open]'))film.pause();
-    // A browser may block autoplay on mobile. This only affects the cover film.
-    else film.play().catch(()=>{});
-  }
-  new IntersectionObserver(([entry])=>{
-    filmVisible=entry.isIntersecting;
-    updateFilm();
-  }).observe(film);
-  document.addEventListener('visibilitychange',updateFilm);
-  addEventListener('pageshow',updateFilm);
-  addEventListener('sms-passage',updateFilm);
+  const coverFilm=smsCoverFilm(film,{
+    lang,src:filmPath+'.mp4',mobile:'assets/films/mobile/'+shot+'.mp4',
+    paused:()=>paused,onStart:()=>setPaused(false)
+  });
   document.title=(spare?t(sections[spare.section]):title)+' | SMSMED';
   $('#family').textContent='SMSMED  /  '+label('products');
   $('h1').textContent=title;
@@ -87,19 +76,21 @@
   const views=new Map(),active=new Set(),cache=new Map();
   let dirty=true,frame,last=0,time=0;
   function refresh(){dirty=true;if(!frame)frame=requestAnimationFrame(render)}
-  function playback(){
+  function playback(userGesture=false){
     document.body.classList.toggle('paused',paused);
     $('#play').textContent=paused?'▷':'Ⅱ';
     $('#play').title=label(paused?'play':'pause');
     $('#play').setAttribute('aria-label',$('#play').title);
-    updateFilm();
+    if(userGesture&&!paused)coverFilm.playFromTap();
+    else coverFilm.update();
     refresh();
   }
-  $('#play').onclick=()=>{
-    paused=!paused;
+  function setPaused(value){
+    paused=value;
     for(const v of views.values())if(v.demo?.mode==='run')v.demo.suspended=paused;
-    playback();
-  };
+    playback(true);
+  }
+  $('#play').onclick=()=>setPaused(!paused);
   function get(i){
     if(!cache.has(i)){
       if(cache.size>=Math.max(active.size,smsBudget.small?3:6)){
@@ -398,6 +389,6 @@
   playback();filter();
   select.onchange=()=>smsPassage.visit(catalogHref(+select.value));
   search.oninput=()=>{filter();scrollTo({top:$('.film').offsetHeight,behavior:'instant'})};
-  addEventListener('motionchange',()=>{updateFilm();refresh()});addEventListener('resize',refresh);
+  addEventListener('motionchange',()=>{coverFilm.update();refresh()});addEventListener('resize',refresh);
   document.fonts.ready.then(refresh);
 })();

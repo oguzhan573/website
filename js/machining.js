@@ -47,16 +47,10 @@
   const label=k=>t(words[k]);
   document.querySelectorAll('[data-t]').forEach(el=>el.textContent=label(el.dataset.t));
   document.title=label('title')+' | SMSMED Medikal';
-  const film=$('#cut-film');
-  let inView=false;
-  const updateFilm=()=>{
-    if(!window.smsPassage?.held&&!still&&inView&&!document.hidden)film.play().catch(()=>{});
-    else film.pause();
-  };
-  film.muted=true;
-  new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;updateFilm()}).observe(film);
-  document.addEventListener('visibilitychange',updateFilm);
-  addEventListener('sms-passage',updateFilm);
+  let filmPaused=still;
+  const coverFilm=smsCoverFilm($('#cut-film'),{
+    lang,paused:()=>filmPaused,onStart:()=>{filmPaused=false;coverFilm.update()}
+  });
   const operations=[
     ['Tasarım ve prototip|Design and prototyping|Проектирование и прототип',
      'Tasarımda parçanın nereye bağlanacağı, hangi yüzeylerin temas edeceği ve ölçülerde izin verilen sapmalar belirlenir. Prototip, seri üretimden önce montajı ve hareketli parçaların boşluklarını kontrol etmeyi sağlar.|The mounting points, contact faces and dimensional tolerances guide the design. A prototype lets the team check fit and clearance before production.|На первом этапе определяют точки крепления, контактные поверхности и допуски. На прототипе проверяют сборку и зазоры.'],
