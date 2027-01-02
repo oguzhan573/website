@@ -343,6 +343,7 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
    };
    function tick(now){
      frame=0;if(!alive||document.hidden)return;
+     if(window.smsPassage?.defer(dirty)){prev=lastBeat=0;return}
      if(prev&&smsBudget.sample(now-prev))resizeRoom=true;
      const dt=Math.min(.06,(now-(prev||now-17))/1000);prev=now;
      if(pressed)drive.update(performance.now());

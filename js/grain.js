@@ -642,7 +642,7 @@ void main(){
     const running = () => !document.hidden && !document.body.classList.contains("paused") && !document.querySelector("dialog[open],.product-focus");
     function tick(now) {
       frame = 0;
-      if (!renderer || !running()) {
+      if (window.smsPassage?.defer(refresh) || !renderer || !running()) {
         previous = 0;
         return;
       }
@@ -654,7 +654,7 @@ void main(){
       frame = requestAnimationFrame(tick);
     }
     function refresh() {
-      if (!renderer || document.hidden) return;
+      if (window.smsPassage?.defer(refresh) || !renderer || document.hidden) return;
       renderer.render(elapsed);
       if (!frame && running()) frame = requestAnimationFrame(tick);
     }

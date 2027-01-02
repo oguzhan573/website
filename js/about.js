@@ -208,6 +208,7 @@
     let frame=0,visible=false,elapsed=0,last=0;
     function draw(now){
       frame=0;if(!visible)return;
+      if(window.smsPassage?.defer(redraw)){last=0;return}
       const paused=document.body.classList.contains('paused')||!!document.querySelector('dialog[open]');
       if(!paused)elapsed+=Math.min(.05,(now-last)/1000);last=now;
       if(target){

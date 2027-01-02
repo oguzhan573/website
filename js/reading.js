@@ -62,6 +62,7 @@
   }
   function draw(now){
     frame=0;
+    if(window.smsPassage?.defer(schedule)){last=0;return}
     const dt=Math.max(1,now-last);
     last=now;
     const still=reduced.matches||document.body.classList.contains('paused');
@@ -86,7 +87,7 @@
       const delta=target-state.value;
       if(!reset&&!state.fresh&&delta===0)continue;
       state.fresh=false;
-      if(still||reset||Math.abs(delta)<.001)state.value=target;
+      if(still||reset||window.smsPassage?.preparing||Math.abs(delta)<.001)state.value=target;
       else{
         const speed=Math.min(Math.abs(delta)*(1-Math.exp(-dt/105)),dt/820);
         state.value+=Math.sign(delta)*speed;

@@ -19,8 +19,9 @@
 @media screen and (prefers-reduced-motion:no-preference){
   :root{
     --sms-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-1 -1 150 110'%3E%3Cpath d='M0 96 10 22Q13 1 38 0L63 58Q66 31 94 31L121 73Q122 55 136 55C144 55 149 61 148 70L145 85Q142 108 116 107L90 65 87 85Q84 108 57 107L33 50 26 96C24 111 -2 111 0 96Z'/%3E%3C/svg%3E");
-    --mark-width:clamp(80px,9vmax,128px);
-    --passage:1.6s;
+    --sms-cutout:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-901 -921 1950 1950'%3E%3Cpath fill='%2306141c' fill-rule='evenodd' d='M-901 -921h1950v1950h-1950ZM0 96 10 22Q13 1 38 0L63 58Q66 31 94 31L121 73Q122 55 136 55C144 55 149 61 148 70L145 85Q142 108 116 107L90 65 87 85Q84 108 57 107L33 50 26 96C24 111 -2 111 0 96Z'/%3E%3C/svg%3E");
+    --mark-width:max(80px,9vmax);
+    --passage:2.15s;
     --mark-fill:linear-gradient(90deg,#214352 49.8%,#90e1dc 50%,#f1fcff 50.25%);
   }
   ::view-transition{
@@ -38,6 +39,9 @@
     animation:sms-close var(--passage) linear both;
   }
   ::view-transition-new(root){animation-name:sms-open}
+  html.sms-preparing::view-transition-image-pair(root),
+  html.sms-preparing::view-transition-old(root),
+  html.sms-preparing::view-transition-new(root){animation-play-state:paused}
   @keyframes sms-close{0%,28%{opacity:1}34%,100%{opacity:0}}
   @keyframes sms-open{0%,56%{opacity:0}62%,100%{opacity:1}}
   @keyframes sms-fill{
@@ -56,43 +60,46 @@
     .sms-portal,html.sms-arrival::after,html.sms-arrival::before{
       position:fixed;inset:0;z-index:2147483646;pointer-events:none;
     }
-    .sms-portal{pointer-events:auto;touch-action:none;cursor:progress}
+    .sms-portal{pointer-events:auto;touch-action:none;cursor:progress;overflow:clip}
     .sms-portal::before,.sms-portal::after{position:absolute;inset:0}
     .sms-portal::before,html.sms-arrival::after{
-      content:"";background:#06141c;
-      mask:linear-gradient(black,black),var(--sms-mask) center no-repeat;
-      mask-composite:exclude;
-      mask-size:100% 100%,var(--mark-width) auto;
+      content:"";inset:50% auto auto 50%;
+      width:calc(var(--mark-width)*13);height:calc(var(--mark-width)*13);
+      translate:-50% -50%;background:var(--sms-cutout) center / 100% 100% no-repeat;
+      transform-origin:center;
+      will-change:transform;
     }
     .sms-portal::after,html.sms-arrival::before{
       content:"";mask:var(--sms-mask) center / var(--mark-width) auto no-repeat;
+      margin:auto;width:calc(var(--mark-width)*1.2);height:var(--mark-width);
       background:var(--mark-fill) calc(50% - var(--mark-width)*.55) 0 / 200% 100%;
     }
-    .sms-portal:not(.opening,.covered)::before{animation:sms-contract calc(var(--passage)*.34) both}
-    .sms-portal:not(.opening,.covered)::after{animation:sms-charge calc(var(--passage)*.56) both}
-    .sms-portal.opening::before,html.sms-arrival::after{animation:sms-arrive calc(var(--passage)*.44) both}
+    .sms-portal.pending::before,.sms-portal.pending::after{opacity:0}
+    .sms-portal:not(.opening,.covered,.pending)::before{animation:sms-contract calc(var(--passage)*.38) linear both}
+    .sms-portal:not(.opening,.covered,.pending)::after{animation:sms-charge calc(var(--passage)*.56) both}
+    .sms-portal.opening::before,html.sms-arrival::after{animation:sms-contract calc(var(--passage)*.44) linear reverse both}
     .sms-portal.opening::after,html.sms-arrival::before{animation:sms-uncover calc(var(--passage)*.08) both}
+    html.sms-arrival.sms-preparing::before,html.sms-arrival.sms-preparing::after{animation:none}
+    /* The 1950-unit square leaves a 150-unit aperture. Scale the layer, not the mask. */
     @keyframes sms-contract{
-      0%{mask-size:100% 100%,1150vmax auto;animation-timing-function:cubic-bezier(.25,.06,.085,.93)}
-      68%{mask-size:100% 100%,53vmax auto;animation-timing-function:cubic-bezier(.29,.27,.31,1)}
-      100%{mask-size:100% 100%,var(--mark-width) auto}
+      0%{transform:scale(112);animation-timing-function:cubic-bezier(.23,.57,.53,.9)}
+      20%{transform:scale(21);animation-timing-function:cubic-bezier(.25,.41,.6,.8)}
+      40%{transform:scale(7.3);animation-timing-function:cubic-bezier(.28,.44,.63,.78)}
+      60%{transform:scale(3);animation-timing-function:cubic-bezier(.29,.44,.63,.8)}
+      80%{transform:scale(1.43);animation-timing-function:cubic-bezier(.3,.6,.63,1)}
+      100%{transform:scale(1)}
     }
     @keyframes sms-charge{
-      0%,50%{opacity:0}
-      60%{opacity:1}
-      0%,60%{background-position:calc(50% + var(--mark-width)*.55) 0}
+      0%,58%{opacity:0}
+      69%{opacity:1}
+      0%,69%{background-position:calc(50% + var(--mark-width)*.55) 0}
       95%,100%{background-position:calc(50% - var(--mark-width)*.55) 0}
     }
     @keyframes sms-uncover{from{opacity:1}to{opacity:0}}
-    @keyframes sms-arrive{
-      0%,10%{mask-size:100% 100%,var(--mark-width) auto;animation-timing-function:cubic-bezier(.58,0,.74,.63)}
-      42%{mask-size:100% 100%,53vmax auto;animation-timing-function:cubic-bezier(.53,.05,.65,.96)}
-      100%{mask-size:100% 100%,1150vmax auto;visibility:hidden}
-    }
   }
 }
 @media screen and (max-width:760px){
-  :root{--passage:1.34s}
+  :root{--passage:1.92s}
 }
 @media screen and (prefers-reduced-motion:no-preference){
   body:not(.paused) .sms-reading{mask:var(--reading-mask)}

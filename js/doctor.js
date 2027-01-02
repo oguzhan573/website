@@ -128,6 +128,7 @@ window.smsDoctor=function(launcher,header,reduced){
   }
   function paint(now){
     frame=0;
+    if(window.smsPassage?.defer(wake))return;
     const still=paused();
     const ease=1-Math.exp(-Math.min(48,now-last)/62);
     last=now;

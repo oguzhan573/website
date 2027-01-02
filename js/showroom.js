@@ -32,7 +32,7 @@
   film.src=filmPath+'.mp4';
   let filmVisible=false;
   function updateFilm(){
-    if(paused||!filmVisible||document.hidden||document.querySelector('dialog[open]'))film.pause();
+    if(window.smsPassage?.held||paused||!filmVisible||document.hidden||document.querySelector('dialog[open]'))film.pause();
     // A browser may block autoplay on mobile. This only affects the cover film.
     else film.play().catch(()=>{});
   }
@@ -42,6 +42,7 @@
   }).observe(film);
   document.addEventListener('visibilitychange',updateFilm);
   addEventListener('pageshow',updateFilm);
+  addEventListener('sms-passage',updateFilm);
   document.title=(spare?t(sections[spare.section]):title)+' | SMSMED';
   $('#family').textContent='SMSMED  /  '+label('products');
   $('h1').textContent=title;
@@ -234,6 +235,7 @@
   }
   function render(now){
     frame=0;
+    if(window.smsPassage?.defer(refresh)){last=0;return}
     if(document.hidden||gl?.isContextLost()||document.querySelector('#theatre[open],.sms-sheet[open]'))return;
     if(!paused)smsBudget.sample(now-last);
     const dt=Math.min(.055,(now-last)*.001);if(!paused)time+=dt;

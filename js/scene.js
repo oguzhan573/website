@@ -278,6 +278,8 @@
   // Prepare the next mesh between frames so crossing a section is inexpensive.
   if(window.requestIdleCallback){
     const warm=i=>requestIdleCallback(()=>{
+      if(window.smsPassage?.defer(()=>warm(i)))return;
+      if(window.smsPassage?.preparing){setTimeout(()=>warm(i),200);return}
       if(!document.hidden&&!smsBudget.small&&!document.querySelector('dialog[open]')&&i<2)loadProduct(i);
       if(i+1<Math.min(2,figures.length))warm(i+1);
     });
@@ -431,6 +433,7 @@
 
   function draw(stamp) {
     frame=0;
+    if(window.smsPassage?.defer(schedule)){last=0;return}
     if(gl.isContextLost()||document.hidden||document.querySelector('dialog[open]:not(#viewer)'))return;
     if(smsBudget.small&&stamp-last<30&&!dirty&&!paused()&&stamp-lastScroll>130){schedule();return}
     if(!innerWidth||!innerHeight){dirty=true;return}
@@ -523,7 +526,8 @@
     document.body.classList.remove('ready');callouts.hide();
   });
   addEventListener('pageshow',e=>{
-    if(e.persisted&&!gl.isContextLost()){
+    if(!e.persisted)return;
+    if(!gl.isContextLost()){
       renderer.resetState?.();
       canvas.width=1;canvas.height=1;
       renderer.autoClear=false;

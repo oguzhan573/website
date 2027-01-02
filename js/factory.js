@@ -43,6 +43,7 @@
  const schedule=()=>{if(show&&!frame&&!document.hidden&&stage>0)frame=requestAnimationFrame(render)};
  function render(now){
    frame=0;if(!show||!stage)return;
+   if(window.smsPassage?.defer(schedule))return;
    const moving=!reduced.matches&&document.querySelector('.road').classList.contains('running');
    if(moving&&now-last<32){schedule();return}last=now;
    if(!renderer){
