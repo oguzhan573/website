@@ -28,9 +28,11 @@
   const filmPath='assets/films/'+shot;
   film.dataset.shot=shot;
   film.poster=filmPath+'.jpg';
+  // Reduced motion still applies to the 3D scenes independently of the mobile film.
+  let filmPaused=paused&&!matchMedia('(max-width:760px), (pointer:coarse)').matches;
   const coverFilm=smsCoverFilm(film,{
     src:filmPath+'.mp4',mobile:'assets/films/mobile/'+shot+'.mp4',
-    paused:()=>paused,onStart:()=>{if(!manualPause)setPaused(false)}
+    loop:'assets/films/loops/'+shot+'.webp',paused:()=>filmPaused
   });
   document.title=(spare?t(sections[spare.section]):title)+' | SMSMED';
   $('#family').textContent='SMSMED  /  '+label('products');
@@ -76,11 +78,10 @@
   const views=new Map(),active=new Set(),cache=new Map();
   let dirty=true,frame,last=0,time=0;
   function refresh(){dirty=true;if(!frame)frame=requestAnimationFrame(render)}
-  let manualPause=false;
   function playback(){
     document.body.classList.toggle('paused',paused);
-    $('#play').textContent=paused?'▷':'Ⅱ';
-    $('#play').title=label(paused?'play':'pause');
+    $('#play').textContent=filmPaused?'▷':'Ⅱ';
+    $('#play').title=label(filmPaused?'play':'pause');
     $('#play').setAttribute('aria-label',$('#play').title);
     coverFilm.update();
     refresh();
@@ -88,10 +89,10 @@
   function setPaused(value){
     paused=value;
     for(const v of views.values())if(v.demo?.mode==='run')v.demo.suspended=paused;
-    manualPause=value;
+    filmPaused=value;
     playback();
   }
-  $('#play').onclick=()=>setPaused(!paused);
+  $('#play').onclick=()=>setPaused(!filmPaused);
   function get(i){
     if(!cache.has(i)){
       if(cache.size>=Math.max(active.size,smsBudget.small?3:6)){

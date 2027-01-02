@@ -11,16 +11,16 @@ header{position:absolute;width:100%;top:0}
 #brand img{width:108px;display:block;animation:tilt 4s ease-in-out infinite alternate}
 #play,.tools button{border:1px solid var(--line);border-radius:50px;min-width:42px;height:42px}
 .film{position:relative;isolation:isolate;display:grid;grid-template-columns:42% 58%;align-items:center;min-height:86svh;padding:110px var(--edge) 60px;overflow:hidden}
-#product-film,.film:before{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mask-image:linear-gradient(to bottom,#000 60%,#000e 71%,#0008 83%,#0002 94%,transparent)}
-#product-film{z-index:-2;object-fit:cover;object-position:var(--shot,50% 45%);opacity:.78}
+:is(#product-film,.film-loop),.film:before{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mask-image:linear-gradient(to bottom,#000 60%,#000e 71%,#0008 83%,#0002 94%,transparent)}
+:is(#product-film,.film-loop){z-index:-2;object-fit:cover;object-position:var(--shot,50% 45%);opacity:.78}
 .film:before{content:"";z-index:-1;background:linear-gradient(180deg,#06161edc,transparent 31%,#081c252e 52%,#091b24f5),linear-gradient(100deg,#06171fca 0%,#0a1e288a 36%,#1029323b 54%,#0b202b8c)}
 .spot:before{content:"";position:absolute;inset:-6%;background:radial-gradient(ellipse,#102c389c,transparent 68%);pointer-events:none}
 #play{background:#0c26338f;border-color:#c9ebff9c}
-#product-film[data-shot="ameliyat-masalari"]{--shot:50% 68%}
-#product-film[data-shot="lambalar"]{--shot:50% 21%}
-#product-film[data-shot="veteriner-masalari"]{--shot:33% 50%}
-#product-film[data-shot="jinekolojik-masalar"]{--shot:28% 46%}
-#product-film[data-shot="anestezi-cihazlari"]{--shot:69% 48%}
+:is(#product-film,.film-loop)[data-shot="ameliyat-masalari"]{--shot:50% 68%}
+:is(#product-film,.film-loop)[data-shot="lambalar"]{--shot:50% 21%}
+:is(#product-film,.film-loop)[data-shot="veteriner-masalari"]{--shot:33% 50%}
+:is(#product-film,.film-loop)[data-shot="jinekolojik-masalar"]{--shot:28% 46%}
+:is(#product-film,.film-loop)[data-shot="anestezi-cihazlari"]{--shot:69% 48%}
 small,#caption,#next,.tag{font:600 13px/1.5 'Chakra Petch',Manrope,sans-serif;letter-spacing:.15em;text-transform:uppercase;color:var(--sky)}
 small:before{content:"";width:36px;height:1px;display:inline-block;vertical-align:middle;margin-right:14px;background:currentColor}
 .copy{position:relative;z-index:2;animation:rise 1s both}

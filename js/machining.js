@@ -47,9 +47,9 @@
   const label=k=>t(words[k]);
   document.querySelectorAll('[data-t]').forEach(el=>el.textContent=label(el.dataset.t));
   document.title=label('title')+' | SMSMED Medikal';
-  let filmPaused=still;
-  const coverFilm=smsCoverFilm($('#cut-film'),{
-    paused:()=>filmPaused,onStart:()=>{filmPaused=false;coverFilm.update()}
+  const filmPaused=still&&!matchMedia('(max-width:760px), (pointer:coarse)').matches;
+  smsCoverFilm($('#cut-film'),{
+    loop:'assets/films/loops/cnc-cut.webp',paused:()=>filmPaused
   });
   const operations=[
     ['Tasarım ve prototip|Design and prototyping|Проектирование и прототип',
