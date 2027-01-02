@@ -49,7 +49,7 @@
   document.title=label('title')+' | SMSMED Medikal';
   let filmPaused=still;
   const coverFilm=smsCoverFilm($('#cut-film'),{
-    lang,paused:()=>filmPaused,onStart:()=>{filmPaused=false;coverFilm.update()}
+    paused:()=>filmPaused,onStart:()=>{filmPaused=false;coverFilm.update()}
   });
   const operations=[
     ['Tasarım ve prototip|Design and prototyping|Проектирование и прототип',

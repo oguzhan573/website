@@ -29,8 +29,8 @@
   film.dataset.shot=shot;
   film.poster=filmPath+'.jpg';
   const coverFilm=smsCoverFilm(film,{
-    lang,src:filmPath+'.mp4',mobile:'assets/films/mobile/'+shot+'.mp4',
-    paused:()=>paused,onStart:()=>setPaused(false)
+    src:filmPath+'.mp4',mobile:'assets/films/mobile/'+shot+'.mp4',
+    paused:()=>paused,onStart:()=>{if(!manualPause)setPaused(false)}
   });
   document.title=(spare?t(sections[spare.section]):title)+' | SMSMED';
   $('#family').textContent='SMSMED  /  '+label('products');
@@ -76,19 +76,20 @@
   const views=new Map(),active=new Set(),cache=new Map();
   let dirty=true,frame,last=0,time=0;
   function refresh(){dirty=true;if(!frame)frame=requestAnimationFrame(render)}
-  function playback(userGesture=false){
+  let manualPause=false;
+  function playback(){
     document.body.classList.toggle('paused',paused);
     $('#play').textContent=paused?'▷':'Ⅱ';
     $('#play').title=label(paused?'play':'pause');
     $('#play').setAttribute('aria-label',$('#play').title);
-    if(userGesture&&!paused)coverFilm.playFromTap();
-    else coverFilm.update();
+    coverFilm.update();
     refresh();
   }
   function setPaused(value){
     paused=value;
     for(const v of views.values())if(v.demo?.mode==='run')v.demo.suspended=paused;
-    playback(true);
+    manualPause=value;
+    playback();
   }
   $('#play').onclick=()=>setPaused(!paused);
   function get(i){
