@@ -307,7 +307,7 @@
     if(index>=0&&chapters[current]?.id===groups[index].slug){
       try{history.replaceState(history.state,'','#'+groups[index].slug)}catch{}
     }
-    location.href='urunler.html'+(index<0?'':'?grup='+groups[index].slug);
+    smsPassage.visit('urunler.html'+(index<0?'':'?grup='+groups[index].slug));
   }
 
   function mountForm(host,service){

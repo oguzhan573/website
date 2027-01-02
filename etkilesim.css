@@ -20,16 +20,17 @@
   :root{
     --sms-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-1 -1 150 110'%3E%3Cpath d='M0 96 10 22Q13 1 38 0L63 58Q66 31 94 31L121 73Q122 55 136 55C144 55 149 61 148 70L145 85Q142 108 116 107L90 65 87 85Q84 108 57 107L33 50 26 96C24 111 -2 111 0 96Z'/%3E%3C/svg%3E");
     --mark-width:clamp(80px,9vmax,128px);
+    --passage:1.6s;
+    --mark-fill:linear-gradient(90deg,#214352 49.8%,#90e1dc 50%,#f1fcff 50.25%);
   }
   ::view-transition{
-    --passage:1.6s;
     background:#06141c;
   }
   ::view-transition-group(root){animation:none}
   ::view-transition-image-pair(root){
     isolation:isolate;
     mask:var(--sms-mask) center / 1150vmax auto no-repeat;
-    background:linear-gradient(90deg,#214352 49.8%,#90e1dc 50%,#f1fcff 50.25%) 50% 0 / 200% 100%;
+    background:var(--mark-fill) 50% 0 / 200% 100%;
     animation:sms-aperture var(--passage) linear both,sms-fill var(--passage) ease-in-out both;
   }
   ::view-transition-old(root),::view-transition-new(root){
@@ -51,47 +52,50 @@
     100%{mask-size:1150vmax auto}
   }
   @supports (mask-composite:exclude){
-    html.sms-arrival::after{
-      content:"";position:fixed;inset:0;background:#06141c;z-index:1100;pointer-events:none;
+
+    .sms-portal,html.sms-arrival::after,html.sms-arrival::before{
+      position:fixed;inset:0;z-index:2147483646;pointer-events:none;
+    }
+    .sms-portal{pointer-events:auto;touch-action:none;cursor:progress}
+    .sms-portal::before,.sms-portal::after{position:absolute;inset:0}
+    .sms-portal::before,html.sms-arrival::after{
+      content:"";background:#06141c;
       mask:linear-gradient(black,black),var(--sms-mask) center no-repeat;
       mask-composite:exclude;
-      animation:sms-arrive .78s both;
+      mask-size:100% 100%,var(--mark-width) auto;
     }
+    .sms-portal::after,html.sms-arrival::before{
+      content:"";mask:var(--sms-mask) center / var(--mark-width) auto no-repeat;
+      background:var(--mark-fill) calc(50% - var(--mark-width)*.55) 0 / 200% 100%;
+    }
+    .sms-portal:not(.opening,.covered)::before{animation:sms-contract calc(var(--passage)*.34) both}
+    .sms-portal:not(.opening,.covered)::after{animation:sms-charge calc(var(--passage)*.56) both}
+    .sms-portal.opening::before,html.sms-arrival::after{animation:sms-arrive calc(var(--passage)*.44) both}
+    .sms-portal.opening::after,html.sms-arrival::before{animation:sms-uncover calc(var(--passage)*.08) both}
+    @keyframes sms-contract{
+      0%{mask-size:100% 100%,1150vmax auto;animation-timing-function:cubic-bezier(.25,.06,.085,.93)}
+      68%{mask-size:100% 100%,53vmax auto;animation-timing-function:cubic-bezier(.29,.27,.31,1)}
+      100%{mask-size:100% 100%,var(--mark-width) auto}
+    }
+    @keyframes sms-charge{
+      0%,50%{opacity:0}
+      60%{opacity:1}
+      0%,60%{background-position:calc(50% + var(--mark-width)*.55) 0}
+      95%,100%{background-position:calc(50% - var(--mark-width)*.55) 0}
+    }
+    @keyframes sms-uncover{from{opacity:1}to{opacity:0}}
     @keyframes sms-arrive{
       0%,10%{mask-size:100% 100%,var(--mark-width) auto;animation-timing-function:cubic-bezier(.58,0,.74,.63)}
-      45%{mask-size:100% 100%,53vmax auto;animation-timing-function:cubic-bezier(.53,.05,.65,.96)}
+      42%{mask-size:100% 100%,53vmax auto;animation-timing-function:cubic-bezier(.53,.05,.65,.96)}
       100%{mask-size:100% 100%,1150vmax auto;visibility:hidden}
     }
   }
 }
 @media screen and (max-width:760px){
-  ::view-transition{--passage:1.34s}
+  :root{--passage:1.34s}
 }
-/* Sweep across the actual lines, without splitting words or breaking Arabic shaping. */
 @media screen and (prefers-reduced-motion:no-preference){
-  body:not(.paused) .sms-reading{
-    --start-x:100%;
-    --end-x:0%;
-    --sweep:to bottom right;
-    mask-image:linear-gradient(var(--sweep),#000 34%,#0002 62%);
-    mask-size:300% 300%;
-    mask-repeat:no-repeat;
-    mask-position:var(--end-x) 0%;
-    animation:sms-read .98s cubic-bezier(.28,.08,.32,1) backwards;
-  }
-  body:not(.paused) .sms-reading:dir(rtl){
-    --start-x:0%;
-    --end-x:100%;
-    --sweep:to bottom left;
-  }
-  body:not(.paused) :is(p,dl).sms-reading{
-    animation-duration:1.16s;
-    animation-delay:85ms;
-  }
-  @keyframes sms-read{
-    from{mask-position:var(--start-x) 100%;translate:0 .32em}
-    to{mask-position:var(--end-x) 0%;translate:0 0}
-  }
+  body:not(.paused) .sms-reading{mask:var(--reading-mask)}
 }
 @media(prefers-reduced-motion:reduce){
   html:root{scroll-behavior:auto}

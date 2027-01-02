@@ -147,7 +147,9 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
    }
    function exit(){dlg.close();clean()}
    const resize=new ResizeObserver(dirty);
-   dlg.onclose=clean;$('.or-close').onclick=exit;
+   const leave=()=>smsPassage.swap(exit);
+   dlg.onclose=clean;$('.or-close').onclick=leave;
+   dlg.oncancel=e=>{e.preventDefault();leave()};
    addEventListener('blur',stop);addEventListener('pagehide',exit);addEventListener('motionchange',dirty);
    document.addEventListener('visibilitychange',visibility);
    resize.observe(canvas);
@@ -590,14 +592,16 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
      dirty();
    }
    canvas.addEventListener('webglcontextlost',()=>{if(alive)exit()});
-   requestAnimationFrame(()=>requestAnimationFrame(()=>{
+   return new Promise(resolve=>requestAnimationFrame(()=>{
      try{init()}catch(err){console.error(err);load.textContent=t('unavailable')}
+     requestAnimationFrame(resolve);
    }));
  }
- window.smsTheatre={links,open};
+ const enter=(i,mode,setup)=>smsPassage.swap(()=>open(i,mode,setup));
+ window.smsTheatre={links,open:enter};
  document.addEventListener('click',e=>{
    const b=e.target.closest('[data-or-mode]');if(!b||b.closest('#theatre'))return;
-   e.preventDefault();open(+b.dataset.model,b.dataset.orMode);
+   e.preventDefault();enter(+b.dataset.model,b.dataset.orMode);
  });
  const mainLink=document.querySelector('#or-open span');
  if(mainLink){

@@ -62,7 +62,9 @@
     dialog.showModal();
     update();
   }
-  $('#exit-view').onclick=()=>dialog.close();
+  const leave=()=>smsPassage.swap(()=>dialog.close());
+  $('#exit-view').onclick=leave;
+  dialog.oncancel=e=>{e.preventDefault();leave()};
   dialog.addEventListener('close',()=>{
     pointers.clear();
     Object.assign(angles[view.index],{yaw:0,pitch:0});
@@ -118,7 +120,7 @@
     button.onclick=e=>{
       if(!document.body.classList.contains('ready'))return;
       e.stopPropagation();
-      open(Number(button.dataset.inspect));
+      smsPassage.swap(()=>open(Number(button.dataset.inspect)));
     };
   }
   addEventListener('resize',()=>{if(dialog.open)update()});

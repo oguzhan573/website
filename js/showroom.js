@@ -394,7 +394,7 @@
     resume();
   });
   playback();filter();
-  select.onchange=()=>{location.href=catalogHref(+select.value)};
+  select.onchange=()=>smsPassage.visit(catalogHref(+select.value));
   search.oninput=()=>{filter();scrollTo({top:$('.film').offsetHeight,behavior:'instant'})};
   addEventListener('motionchange',()=>{updateFilm();refresh()});addEventListener('resize',refresh);
   document.fonts.ready.then(refresh);

@@ -7,6 +7,9 @@ assert.equal(products.length,59);
 assert.ok(!products.includes('urun/yedek_parca-2.html')&&!sitemap.includes('/yedek_parca-2.html'));
 for(const f of ['index.html','cnc.html','arka-plan-taslak.html','urunler.html',...products]){
  const html=read(f);
+ for(const file of ['js/passage.js','js/reading.js','etkilesim.css']){
+   assert.ok(html.includes(file+'?v='),f+' missing '+file);
+ }
  for(const m of html.matchAll(/(?:src|href)="((?:js|assets)\/[^"?]+|[a-z-]+\.css)(?:\?v=([a-f0-9]+))?"/g)){
    const path=m[1];
    assert.ok(fs.existsSync(path),path);
