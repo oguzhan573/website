@@ -73,7 +73,7 @@
     for(const [el,state] of active){
       const box=el.getBoundingClientRect();
       const travel=Math.max(0,height*.965-box.top);
-      const span=Math.min(height*.36,340)+box.height*.66;
+      const span=Math.min(height*.30,285)+box.height*.55;
       // At a chapter's resting position even its lowest visible line must
       // be complete. In the DNA sequence the product only enters at 43%.
       const section=state.chapter?.getBoundingClientRect();
@@ -81,7 +81,8 @@
       const limit=section?Math.min(remaining,Math.max(distance,box.bottom-height*.94)):remaining;
       let target=limit<1?1:Math.min(1,travel/Math.min(span,travel+limit));
       if(state.product&&distance>0&&remaining>1&&document.body.classList.contains('ready')){
-        target=Math.min(target,Math.max(0,1-distance/(section.height*.43-height*.04)));
+        const entered=1-distance/(section.height*.43-height*.04);
+        target=Math.min(target,Math.max(0,entered/.83));
       }
       if(still)target=1;
       const delta=target-state.value;
@@ -89,7 +90,7 @@
       state.fresh=false;
       if(still||reset||window.smsPassage?.preparing||Math.abs(delta)<.001)state.value=target;
       else{
-        const speed=Math.min(Math.abs(delta)*(1-Math.exp(-dt/105)),dt/820);
+        const speed=Math.min(Math.abs(delta)*(1-Math.exp(-dt/82)),dt/640);
         state.value+=Math.sign(delta)*speed;
         moving=true;
       }
