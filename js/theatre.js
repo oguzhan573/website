@@ -5,6 +5,7 @@ room|Sanal ameliyathane|Virtual operating room|Виртуальная опера
 tryRoom|Sanal ameliyathanede dene|Try in the virtual OR|Попробовать в виртуальной операционной|在虚拟手术室中体验|جرّب في غرفة العمليات الافتراضية|Essayer au bloc virtuel|Im virtuellen OP testen|Probar en el quirófano virtual
 remote|Kontroller|Controls|Управление|控制|عناصر التحكم|Commandes|Steuerung|Controles
 home|Genel görünüm|Overview|Общий вид|全景|نظرة عامة|Vue générale|Übersicht|Vista general
+overviewHint|Genel görünüme dönmek için “{room}” sekmesine dokunun.|Tap “{room}” to return to the overview.|Нажмите «{room}», чтобы вернуться к общему виду.|点按“{room}”返回全景。|اضغط على «{room}» للعودة إلى العرض العام.|Touchez « {room} » pour revenir à la vue générale.|Tippen Sie auf „{room}“, um zur Übersicht zurückzukehren.|Toque «{room}» para volver a la vista general.
 table|Masa|Table|Стол|手术台|الطاولة|Table|Tisch|Mesa
 gas|Anestezi cihazı|Anaesthesia machine|Наркозный аппарат|麻醉机|جهاز التخدير|Appareil d’anesthésie|Narkosegerät|Máquina de anestesia
 light|Lamba|Light|Лампа|手术灯|المصباح|Éclairage|Leuchte|Lámpara
@@ -96,6 +97,16 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
    hint.type='button';hint.className='or-guide';hint.setAttribute('aria-live','polite');
    hint.onclick=()=>{if(active!=='home')page('remote')};
    dlg.querySelector('.or-view').append(hint);
+   const overview=dlg.querySelector('.or-tabs [data-or-mode="room"]');
+   const back=document.createElement('button');
+   back.type='button';back.className='or-return';back.hidden=true;
+   back.setAttribute('aria-live','polite');
+   back.textContent=t('overviewHint').replace('{room}',t('room'));
+   back.onclick=()=>{
+     page('room');
+     overview.focus({preventScroll:true});
+   };
+   dlg.querySelector('.or-view').append(back);
    const devicePanel=(type,key)=>{
      const power='<button type="button" class="or-switch" data-power="'+type+'">'+icon('switch')+t(type)+'<span></span></button>';
      const settings=type==='gas'?range('speed','playback',0,150,'%'):range('level','power',0,100,'%')+range('arm','direction',-35,35,'°');
@@ -157,6 +168,8 @@ unavailable|3D görünüm için WebGL 2 gerekiyor.|WebGL 2 is required for 3D.|�
    let inspect,detailIndex=-1;
    const focus=(key,part=-1)=>{
      active=key;detailIndex=part;
+     back.hidden=key==='home';
+     overview.classList.toggle('or-overview-target',!back.hidden);
      const [gx,gz,turn]=plan.gas;
      hint.hidden=mode!=='room';
      hint.disabled=key==='home';
